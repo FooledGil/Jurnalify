@@ -1,0 +1,508 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  TEACHER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum HolidayType {
+  NATIONAL
+  SCHOOL
+  COMPANY
+  SPECIAL
+}
+
+enum AttendanceStatus {
+  PRESENT
+  SICK
+  PERMITTED
+  ABSENT
+  HOLIDAY
+  NON_WORKING_DAY
+}
+
+enum CorrectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum JournalStatus {
+  EMPTY
+  DRAFT
+  AI_GENERATED
+  REVIEW_REQUIRED
+  COMPLETED
+  APPROVED
+}
+
+enum ActivityStatus {
+  IN_PROGRESS
+  COMPLETED
+  NEEDS_FOLLOWUP
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+  ON_HOLD
+  ARCHIVED
+}
+
+enum ActivityNoteStatus {
+  DRAFT
+  FINALIZED
+  REVIEWED
+}
+
+enum DocumentType {
+  IDENTITY
+  ATTENDANCE_FORM
+  ATTENDANCE_RECAP
+  DAILY_JOURNAL
+  ACTIVITY_NOTE
+  COMPLETE_BUNDLE
+}
+
+enum DocumentFormat {
+  DOCX
+  PDF
+}
+
+enum DocumentJobStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  username     String?       @unique
+  passwordHash String
+  role         Role          @default(STUDENT)
+  status       AccountStatus @default(ACTIVE)
+  avatarUrl    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  refreshTokens          RefreshToken[]
+  studentProfile         StudentProfile?        @relation("StudentUser")
+  instructedStudents     StudentProfile[]       @relation("InstructorStudents")
+  supervisedStudents     StudentProfile[]       @relation("TeacherStudents")
+  recordedAttendances    Attendance[]           @relation("AttendanceRecorder")
+  reviewedCorrections    AttendanceCorrection[] @relation("CorrectionReviewer")
+  approvedJournals       DailyJournal[]         @relation("JournalApprover")
+  journalRevisions       JournalRevision[]      @relation("RevisionActor")
+  authoredInstructorNote ActivityNote[]         @relation("ActivityNoteInstructor")
+  requestedDocuments     GeneratedDocument[]    @relation("DocumentRequester")
+  auditLogs              AuditLog[]             @relation("AuditActor")
+
+  @@index([role])
+}
+
+model RefreshToken {
+  id              String    @id @default(uuid())
+  userId          String
+  tokenHash       String    @unique
+  familyId        String
+  userAgent       String?
+  ipAddress       String?
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  replacedByToken String?
+  createdAt       DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model StudentProfile {
+  id               String  @id @default(uuid())
+  userId           String  @unique
+  instructorUserId String?
+  teacherUserId    String?
+
+  // Identitas Peserta PKL (Form-1)
+  fullName         String
+  gender           String?
+  nisn             String?
+  className        String?
+  expertiseProgram String?
+  birthPlaceDate   String?
+  bloodType        String?
+  schoolName       String?
+  schoolAddress    String?
+  studentPhone     String?
+  parentName       String?
+  parentAddress    String?
+  parentPhone      String?
+
+  // Identitas Dunia Kerja / IDUKA (Form-1)
+  companyName       String?
+  businessField     String?
+  companyAddress    String?
+  companyPhone      String?
+  companyLeaderName String?
+  instructorName    String?
+  teacherName       String?
+  city              String?
+
+  // Periode & Zona Waktu PKL
+  pklStartDate String?
+  pklEndDate   String?
+  timezone     String  @default("Asia/Jakarta")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user           User            @relation("StudentUser", fields: [userId], references: [id], onDelete: Cascade)
+  instructorUser User?           @relation("InstructorStudents", fields: [instructorUserId], references: [id], onDelete: SetNull)
+  teacherUser    User?           @relation("TeacherStudents", fields: [teacherUserId], references: [id], onDelete: SetNull)
+
+  workSchedule          WorkSchedule?
+  holidays              Holiday[]
+  attendances           Attendance[]
+  attendanceCorrections AttendanceCorrection[]
+  projects              Project[]
+  workTemplates         WorkTemplate[]
+  dailyJournals         DailyJournal[]
+  activities            Activity[]
+  journalEntries        JournalEntry[]
+  activityNotes         ActivityNote[]
+  attachments           Attachment[]
+  generatedDocuments    GeneratedDocument[]
+  auditLogs             AuditLog[]
+
+  @@index([instructorUserId])
+  @@index([teacherUserId])
+}
+
+model WorkSchedule {
+  id               String   @id @default(uuid())
+  studentId        String   @unique
+  // ISO weekday numbers: 1 = Senin ... 7 = Minggu
+  activeWorkdays   Int[]    @default([1, 2, 3, 4, 5])
+  startTime        String?  @default("08:00")
+  endTime          String?  @default("16:00")
+  specialWorkDates String[] @default([])
+  customOffDates   String[] @default([])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Holiday {
+  id          String      @id @default(uuid())
+  studentId   String?
+  date        String
+  name        String
+  type        HolidayType @default(NATIONAL)
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  student StudentProfile? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+  @@index([studentId, date])
+}
+
+model Attendance {
+  id                String           @id @default(uuid())
+  studentId         String
+  date              String
+  status            AttendanceStatus
+  notes             String?
+  proofAttachmentId String?
+  recordedById      String
+  recordedAt        DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  student         StudentProfile         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  recordedBy      User                   @relation("AttendanceRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  proofAttachment Attachment?            @relation("AttendanceProof", fields: [proofAttachmentId], references: [id], onDelete: SetNull)
+  corrections     AttendanceCorrection[]
+
+  @@unique([studentId, date])
+  @@index([studentId, date])
+}
+
+model AttendanceCorrection {
+  id                String           @id @default(uuid())
+  studentId         String
+  attendanceId      String?
+  date              String
+  requestedStatus   AttendanceStatus
+  reason            String
+  proofAttachmentId String?
+  status            CorrectionStatus @default(PENDING)
+  reviewedById      String?
+  reviewNote        String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  student         StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attendance      Attendance?    @relation(fields: [attendanceId], references: [id], onDelete: SetNull)
+  reviewedBy      User?          @relation("CorrectionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  proofAttachment Attachment?    @relation("CorrectionProof", fields: [proofAttachmentId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, status])
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  studentId   String
+  name        String
+  description String?
+  workUnit    String?
+  startDate   String
+  endDate     String?
+  status      ProjectStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  activities Activity[]
+
+  @@index([studentId, status])
+}
+
+model WorkTemplate {
+  id              String   @id @default(uuid())
+  studentId       String?
+  name            String
+  category        String
+  defaultWorkUnit String?
+  promptHint      String?
+  structureHint   String?
+  isSystem        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  student    StudentProfile? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  activities Activity[]
+
+  @@index([studentId])
+}
+
+model DailyJournal {
+  id                 String        @id @default(uuid())
+  studentId          String
+  date               String
+  status             JournalStatus @default(DRAFT)
+  title              String?
+  summary            String?
+  workUnit           String?
+  agenda             Json?
+  implementation     String?
+  workResult         String?
+  journalNotes       String?
+  instructorNote     String?
+  missingInformation Json?
+  approvedById       String?
+  approvedAt         DateTime?
+  revisionCount      Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  student      StudentProfile    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  approvedBy   User?             @relation("JournalApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  activities   Activity[]
+  journalEntry JournalEntry?
+  revisions    JournalRevision[]
+
+  @@unique([studentId, date])
+  @@index([studentId, date])
+  @@index([studentId, status])
+}
+
+model Activity {
+  id              String         @id @default(uuid())
+  studentId       String
+  dailyJournalId  String?
+  projectId       String?
+  templateId      String?
+  date            String
+  orderIndex      Int            @default(0)
+  title           String
+  rawNote         String
+  workUnit        String?
+  structuredNote  String?
+  agenda          Json?
+  implementation  String?
+  workResult      String?
+  additionalNotes String?
+  status          ActivityStatus @default(IN_PROGRESS)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  student           StudentProfile     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  dailyJournal      DailyJournal?      @relation(fields: [dailyJournalId], references: [id], onDelete: Cascade)
+  project           Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  template          WorkTemplate?      @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  attachments       Attachment[]       @relation("ActivityAttachments")
+  activityNoteLinks ActivityNoteLink[]
+
+  @@index([studentId, date])
+  @@index([dailyJournalId])
+  @@index([projectId])
+}
+
+model JournalEntry {
+  id                String   @id @default(uuid())
+  studentId         String
+  dailyJournalId    String   @unique
+  sequenceNumber    Int
+  dayName           String
+  date              String
+  workUnit          String
+  activityNote      String
+  instructorComment String?
+  validationStatus  String   @default("PENDING")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  dailyJournal DailyJournal   @relation(fields: [dailyJournalId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, date])
+  @@index([studentId, sequenceNumber])
+}
+
+model ActivityNote {
+  id             String             @id @default(uuid())
+  studentId      String
+  date           String
+  activityName   String
+  agenda         String
+  implementation String
+  workProcess    String
+  workResult     String?
+  instructorNote String?
+  instructorId   String?
+  status         ActivityNoteStatus @default(DRAFT)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  student       StudentProfile     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  instructor    User?              @relation("ActivityNoteInstructor", fields: [instructorId], references: [id], onDelete: SetNull)
+  activityLinks ActivityNoteLink[]
+  attachments   Attachment[]       @relation("ActivityNoteAttachments")
+
+  @@index([studentId, date])
+}
+
+model ActivityNoteLink {
+  id             String   @id @default(uuid())
+  activityNoteId String
+  activityId     String
+  createdAt      DateTime @default(now())
+
+  activityNote ActivityNote @relation(fields: [activityNoteId], references: [id], onDelete: Cascade)
+  activity     Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([activityNoteId, activityId])
+}
+
+model Attachment {
+  id             String   @id @default(uuid())
+  studentId      String
+  activityId     String?
+  activityNoteId String?
+  originalName   String
+  sanitizedName  String
+  mimeType       String
+  size           Int
+  storageKey     String   @unique
+  createdAt      DateTime @default(now())
+
+  student           StudentProfile         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  activity          Activity?              @relation("ActivityAttachments", fields: [activityId], references: [id], onDelete: SetNull)
+  activityNote      ActivityNote?          @relation("ActivityNoteAttachments", fields: [activityNoteId], references: [id], onDelete: SetNull)
+  attendanceProofs  Attendance[]           @relation("AttendanceProof")
+  correctionProofs  AttendanceCorrection[] @relation("CorrectionProof")
+
+  @@index([studentId])
+  @@index([activityId])
+  @@index([activityNoteId])
+}
+
+model GeneratedDocument {
+  id            String            @id @default(uuid())
+  studentId     String
+  requestedById String
+  type          DocumentType
+  format        DocumentFormat
+  status        DocumentJobStatus @default(PROCESSING)
+  title         String
+  filterParams  Json
+  previewData   Json?
+  storageKey    String?
+  fileName      String?
+  mimeType      String?
+  fileSize      Int?
+  errorMessage  String?
+  createdAt     DateTime          @default(now())
+  completedAt   DateTime?
+
+  student     StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  requestedBy User           @relation("DocumentRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+
+  @@index([studentId, createdAt])
+}
+
+model JournalRevision {
+  id             String        @id @default(uuid())
+  dailyJournalId String
+  revisedById    String
+  previousStatus JournalStatus
+  newStatus      JournalStatus
+  reason         String?
+  snapshot       Json
+  createdAt      DateTime      @default(now())
+
+  dailyJournal DailyJournal @relation(fields: [dailyJournalId], references: [id], onDelete: Cascade)
+  revisedBy    User         @relation("RevisionActor", fields: [revisedById], references: [id], onDelete: Restrict)
+
+  @@index([dailyJournalId])
+}
+
+model AuditLog {
+  id              String   @id @default(uuid())
+  actorId         String?
+  targetStudentId String?
+  action          String
+  entityType      String
+  entityId        String
+  beforeData      Json?
+  afterData       Json?
+  ipAddress       String?
+  createdAt       DateTime @default(now())
+
+  actor         User?           @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  targetStudent StudentProfile? @relation(fields: [targetStudentId], references: [id], onDelete: SetNull)
+
+  @@index([targetStudentId, createdAt])
+  @@index([actorId, createdAt])
+}
