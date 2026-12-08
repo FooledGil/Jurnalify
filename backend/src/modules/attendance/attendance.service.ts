@@ -1,4 +1,4 @@
-import { AttendanceStatus, CorrectionStatus, Prisma, Role } from '@prisma/client';
+import { Attendance, AttendanceStatus, CorrectionStatus, Prisma, Role } from '@prisma/client';
 import { getPrisma } from '../../config/database';
 import { AuthenticatedUser, resolveAuthorizedStudentProfile } from '../../utils/accessControl';
 import { AppError } from '../../utils/AppError';
@@ -334,7 +334,7 @@ export async function getAttendanceSummary(
     })
   ]);
 
-  const attMap = new Map(attendances.map((a) => [a.date, a]));
+  const attMap = new Map<string, Attendance>(attendances.map((a) => [a.date, a]));
 
   let present = 0;
   let sick = 0;
@@ -361,7 +361,7 @@ export async function getAttendanceSummary(
       }
     }
 
-    let effectiveStatus: AttendanceStatus;
+    let effectiveStatus: AttendanceStatus | null = null;
     if (rec) {
       effectiveStatus = rec.status;
       if (rec.status === AttendanceStatus.PRESENT) present++;
@@ -373,7 +373,7 @@ export async function getAttendanceSummary(
     } else if (!rule.isEffectiveWorkday) {
       effectiveStatus = AttendanceStatus.NON_WORKING_DAY;
     } else {
-      effectiveStatus = AttendanceStatus.NON_WORKING_DAY;
+      effectiveStatus = null;
       if (rule.isPast) {
         unrecordedElapsedWorkdays++;
       }

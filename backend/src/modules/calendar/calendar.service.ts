@@ -97,6 +97,46 @@ export function evaluateDateRule(
   };
 }
 
+export function evaluateSingleDateRules(
+  date: string,
+  profile: StudentProfileWithSchedule,
+  holidayMap: Map<string, Holiday>,
+  todayLocal: string
+) {
+  const holiday = holidayMap.get(date);
+  const rule = evaluateDateRule(date, todayLocal, profile, holiday);
+  return {
+    ...rule,
+    dayName: getIndonesianDayName(date),
+    holiday: holiday ?? null,
+    isScheduledWorkday: rule.isWorkday,
+    isEffectiveWorkday: rule.isWorkday
+  };
+}
+
+export async function loadHolidaysForRange(
+  studentId: string,
+  startDate: string,
+  endDate: string
+): Promise<Map<string, Holiday>> {
+  const prisma = getPrisma();
+  const holidays = await prisma.holiday.findMany({
+    where: {
+      date: { gte: startDate, lte: endDate },
+      OR: [{ studentId: null }, { studentId }]
+    },
+    orderBy: { createdAt: 'asc' }
+  });
+
+  const map = new Map<string, Holiday>();
+  for (const h of holidays) {
+    if (!map.has(h.date) || h.studentId === studentId) {
+      map.set(h.date, h);
+    }
+  }
+  return map;
+}
+
 export async function getCalendarMonth(
   actor: AuthenticatedUser,
   params: { year?: number; month?: number; studentId?: string }
