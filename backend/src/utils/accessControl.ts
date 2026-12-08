@@ -64,7 +64,7 @@ export async function resolveAuthorizedStudentProfile(
     throw new AppError(403, 'FORBIDDEN', 'Guru pembimbing tidak memiliki akses ubah pada sumber daya ini');
   }
 
-  let profile: StudentProfileWithSchedule | null = null;
+  let profile: StudentProfileWithSchedule | null;
   if (requestedStudentId) {
     profile = await prisma.studentProfile.findUnique({
       where: { id: requestedStudentId },

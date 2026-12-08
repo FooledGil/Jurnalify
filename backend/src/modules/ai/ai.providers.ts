@@ -155,7 +155,7 @@ export class DeterministicIndonesianAiProvider implements IAiProvider {
     );
     const mentionsInProgress = /(masih|lanjut|belum selesai|proses|tahap)/.test(lower);
 
-    let workResult = '';
+    let workResult: string;
     if (input.knownWorkResult && input.knownWorkResult.trim()) {
       workResult = formalizeClause(input.knownWorkResult) + '.';
     } else if (extraClarifications.length > 0) {
