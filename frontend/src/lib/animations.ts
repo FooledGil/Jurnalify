@@ -4,18 +4,30 @@ const REDUCED_MOTION_STORAGE_KEY = 'jurnal_pkl_reduced_motion';
 
 export function isReducedMotionPreferred(): boolean {
   if (typeof window === 'undefined') return true;
-  if (window.localStorage.getItem(REDUCED_MOTION_STORAGE_KEY) === 'true') return true;
+  try {
+    if (window.localStorage?.getItem?.(REDUCED_MOTION_STORAGE_KEY) === 'true') return true;
+  } catch {
+    // Ignore unavailable localStorage
+  }
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
 export function setReducedMotionPreference(enabled: boolean): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(REDUCED_MOTION_STORAGE_KEY, enabled ? 'true' : 'false');
+  try {
+    window.localStorage?.setItem?.(REDUCED_MOTION_STORAGE_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore unavailable localStorage
+  }
 }
 
 export function getReducedMotionSetting(): boolean {
   if (typeof window === 'undefined') return false;
-  return window.localStorage.getItem(REDUCED_MOTION_STORAGE_KEY) === 'true';
+  try {
+    return window.localStorage?.getItem?.(REDUCED_MOTION_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
 }
 
 /**

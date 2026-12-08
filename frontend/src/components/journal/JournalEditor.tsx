@@ -113,6 +113,10 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
   // Sync state when date or backend existing journal loads
   useEffect(() => {
     const j = dayData.journal;
+    const nextKey = `${date}:${j?.id ?? 'new'}`;
+    if (hydratedDateRef.current === nextKey) {
+      return;
+    }
     setJournalId(j?.id ?? null);
     setStatus(j?.status ?? 'EMPTY');
     setAutoSaveState(j ? 'saved' : 'idle');
@@ -254,10 +258,11 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
         );
         setAutoSaveState('saved');
         setLastSavedAt(formatTime24(new Date()));
+        hydratedDateRef.current = `${date}:${saved.id}`;
         onJournalUpdated(saved);
         void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
         void queryClient.invalidateQueries({ queryKey: ['calendar'] });
-        void queryClient.invalidateQueries({ queryKey: ['journals'] });
+        void queryClient.invalidateQueries({ queryKey: ['journals', 'list'] });
         return saved;
       } catch (err) {
         const msg = getApiErrorMessage(
@@ -402,10 +407,11 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
     },
     onSuccess: (res) => {
       setStatus(res.status);
+      hydratedDateRef.current = `${date}:${res.id}`;
       onJournalUpdated(res);
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['calendar'] });
-      void queryClient.invalidateQueries({ queryKey: ['journals'] });
+      void queryClient.invalidateQueries({ queryKey: ['journals', 'list'] });
       toast.success('Jurnal harian ditandai Selesai!');
     },
     onError: (err) => toast.error(getApiErrorMessage(err))
@@ -418,9 +424,10 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
     },
     onSuccess: (res) => {
       setStatus(res.status);
+      hydratedDateRef.current = `${date}:${res.id}`;
       onJournalUpdated(res);
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      void queryClient.invalidateQueries({ queryKey: ['journals'] });
+      void queryClient.invalidateQueries({ queryKey: ['journals', 'list'] });
       toast.success('Jurnal disetujui.');
     },
     onError: (err) => toast.error(getApiErrorMessage(err))
@@ -433,8 +440,9 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
     },
     onSuccess: (res) => {
       setStatus(res.status);
+      hydratedDateRef.current = `${date}:${res.id}`;
       onJournalUpdated(res);
-      void queryClient.invalidateQueries({ queryKey: ['journals'] });
+      void queryClient.invalidateQueries({ queryKey: ['journals', 'list'] });
       toast.info('Jurnal dibuka kembali untuk revisi.');
     },
     onError: (err) => toast.error(getApiErrorMessage(err))
