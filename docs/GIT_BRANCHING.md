@@ -35,7 +35,8 @@ flowchart TD
   MB --> F1 --> F2 --> F3 --> F4 --> FT
   FT -->|"merge --no-ff ke develop"| MF["frontend (Milestone Frontend)"]
   MF --> DOC["docs/architecture-api-setup (Docker & Docs)"]
-  DOC -->|"merge --no-ff ke develop"| REL["main (Rilis v1.0.0)"]
+  DOC -->|"merge --no-ff ke develop"| FIX["fix/docker-build-and-deps (Dockerignore & Multer/ESLint)"]
+  FIX -->|"merge --no-ff ke develop"| REL["main (Rilis v1.0.1)"]
 ```
 
 ---
@@ -73,8 +74,9 @@ flowchart TD
 | `feat/frontend-notes-documents-profile` | `ActivityNotesPage` (Form-5 + tautan aktivitas + pembatasan `instructorNote` sesuai peran), `DocumentsPage` (`DocumentPreview` + `ExportDialog` DOCX/PDF), `ProfilePage`, `SettingsPage` (jadwal PKL & libur + ganti kata sandi), dan `SupervisionPage` |
 | `test/frontend-suite` | Suite pengujian React Testing Library + Vitest (`auth-and-navigation.test.tsx`, `calendar-attendance-documents.test.tsx`, `journal-and-ai.test.tsx`) + perbaikan guard hidrasi `JournalEditor.tsx` — total 8 pengujian |
 
-### Branch Dokumentasi & Deployment
+### Branch Dokumentasi, Deployment & Perbaikan
 
 | Branch | Cakupan Implementasi |
 | :--- | :--- |
 | `docs/architecture-api-setup` | Konfigurasi container (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`), `README.md` root/backend/frontend, serta seluruh panduan teknis di `docs/*.md` |
+| `fix/docker-build-and-deps` | Penambahan `.dockerignore` backend/frontend, mode non-interaktif `DEBIAN_FRONTEND=noninteractive` untuk `apt-get`, serta pembaruan `multer` v2.5 & `eslint` v10 |

@@ -361,7 +361,7 @@ export async function getAttendanceSummary(
       }
     }
 
-    let effectiveStatus: AttendanceStatus | null = null;
+    let effectiveStatus: AttendanceStatus | null;
     if (rec) {
       effectiveStatus = rec.status;
       if (rec.status === AttendanceStatus.PRESENT) present++;
