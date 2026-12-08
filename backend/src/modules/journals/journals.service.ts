@@ -71,16 +71,20 @@ export async function syncStudentJournalEntries(
   let seq = 1;
   for (const j of journals) {
     const dayName = getIndonesianDayName(j.date);
-    const combinedUnit =
-      j.workUnit ||
+    const baseUnit =
+      j.workUnit?.trim() ||
       Array.from(
         new Set(
           j.activities
             .map((a) => a.workUnit || a.title)
             .filter((v): v is string => Boolean(v && v.trim()))
         )
-      ).join('; ') ||
-      'Kegiatan PKL';
+      ).join('; ');
+    const titleStr = j.title?.trim();
+    const combinedUnit =
+      baseUnit && titleStr && baseUnit.toLowerCase() !== titleStr.toLowerCase()
+        ? `${baseUnit} — ${titleStr}`
+        : baseUnit || titleStr || 'Kegiatan PKL';
 
     const combinedActivityText =
       j.implementation ||

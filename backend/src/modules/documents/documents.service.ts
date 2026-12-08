@@ -173,7 +173,7 @@ async function collectDocumentData(
   });
 
   const journalRows: DocxJournalRowData[] = journals.map((j, idx) => {
-    const combinedUnit =
+    const baseUnit =
       j.workUnit?.trim() ||
       Array.from(
         new Set(
@@ -181,8 +181,12 @@ async function collectDocumentData(
             .map((a) => a.workUnit || a.title)
             .filter((v): v is string => Boolean(v && v.trim()))
         )
-      ).join('; ') ||
-      'Kegiatan PKL';
+      ).join('; ');
+    const titleStr = j.title?.trim();
+    const combinedUnit =
+      baseUnit && titleStr && baseUnit.toLowerCase() !== titleStr.toLowerCase()
+        ? `${baseUnit} — ${titleStr}`
+        : baseUnit || titleStr || 'Kegiatan PKL';
 
     const combinedNote =
       j.journalNotes?.trim() ||
