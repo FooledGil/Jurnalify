@@ -1,0 +1,80 @@
+# Strategi & Peta Branch Git — Jurnal PKL Smart
+
+Repositori **Jurnal PKL Smart** disusun mengikuti alur percabangan modular agar setiap lapisan sistem (inti basis data, modul fitur backend, suite pengujian backend, modul antarmuka frontend, suite pengujian frontend, dan dokumentasi/deployment) memiliki riwayat komit yang bersih, teraudit, dan terintegrasi melalui *merge commit* (`--no-ff`) ke `develop` lalu dirilis ke `main`.
+
+> **Catatan:** Seluruh branch fitur, pengujian, dan dokumentasi sengaja **dipertahankan** di repositori Git agar struktur modular proyek dapat ditelusuri kapan saja.
+
+---
+
+## Diagram Alur Percabangan (*Git Branch Graph*)
+
+```mermaid
+flowchart TD
+  M0["main (Init Monorepo & Referensi)"] --> D1["develop (Integrasi Utama)"]
+
+  subgraph BE["Backend Modules & Verifikasi"]
+    B1["feat/backend-core-db"]
+    B2["feat/backend-auth-profile"]
+    B3["feat/backend-calendar-attendance"]
+    B4["feat/backend-journals-ai"]
+    B5["feat/backend-projects-notes-attachments"]
+    B6["feat/backend-documents-dashboard"]
+    BT["test/backend-suite (12 Uji)"]
+  end
+
+  subgraph FE["Frontend Modules & Verifikasi"]
+    F1["feat/frontend-core-auth"]
+    F2["feat/frontend-dashboard-journal"]
+    F3["feat/frontend-calendar-attendance-projects"]
+    F4["feat/frontend-notes-documents-profile"]
+    FT["test/frontend-suite (8 Uji)"]
+  end
+
+  D1 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> BT
+  BT -->|"merge --no-ff ke develop"| MB["backend (Milestone Backend)"]
+  MB --> F1 --> F2 --> F3 --> F4 --> FT
+  FT -->|"merge --no-ff ke develop"| MF["frontend (Milestone Frontend)"]
+  MF --> DOC["docs/architecture-api-setup (Docker & Docs)"]
+  DOC -->|"merge --no-ff ke develop"| REL["main (Rilis v1.0.0)"]
+```
+
+---
+
+## Daftar Lengkap Branch
+
+### Branch Utama & Rilis
+
+| Branch | Peran |
+| :--- | :--- |
+| `main` | Branch rilis produksi stabil v1.0.0 (gabungan akhir dari `develop`) |
+| `develop` | Branch integrasi utama tempat seluruh fitur, pengujian, dan dokumentasi digabungkan |
+| `backend` | Penanda (*milestone branch*) kondisi lengkap backend beserta seluruh tes terverifikasi |
+| `frontend` | Penanda (*milestone branch*) kondisi lengkap frontend beserta seluruh tes terverifikasi |
+
+### Branch Fitur & Pengujian Backend
+
+| Branch | Cakupan Implementasi |
+| :--- | :--- |
+| `feat/backend-core-db` | Skema PostgreSQL Prisma (`schema.prisma`), migrasi DDL `20261208000000_init`, adapter dual-mode `PostgreSQL`/`PGlite`, utilitas tanggal lokal, RBAC `accessControl`, audit log, skrip sanitasi template `prepare-template.cjs` -> `templates/jurnal_pkl_template.docx`, dan middleware inti |
+| `feat/backend-auth-profile` | Autentikasi JWT + *rotating refresh token cookie* (`jurnal_pkl_refresh`), deteksi token reuse, profil Form-1 murid & IDUKA, daftar murid binaan & penetapan pembimbing |
+| `feat/backend-calendar-attendance` | Mesin kalender PKL sadar zona waktu (`evaluateDateRule`), hari libur nasional/sekolah/perusahaan/khusus, pencatatan kehadiran eksplisit, rekap bulanan, dan pengajuan/persetujuan koreksi |
+| `feat/backend-journals-ai` | Jurnal harian unik per tanggal, aktivitas harian & CRUD aktivitas terpisah, sinkronisasi nomor urut kronologis `JournalEntry`, riwayat revisi `JournalRevision`, dan layanan AI abstrak + fallback bahasa formal |
+| `feat/backend-projects-notes-attachments` | Proyek PKL multi-hari dengan referensi konteks baca-saja, template kegiatan sistem & murid, Catatan Kegiatan Form-5 + tautan multi-aktivitas + RBAC `instructorNote`, serta unggahan berkas privat bertanda tangan HMAC |
+| `feat/backend-documents-dashboard` | Builder OOXML `docxBuilder.ts` (Sampul, Form 1–5, Bundel Lengkap), penyematan foto Form-5, konverter PDF headless LibreOffice (`pdfConverter.ts`), API dashboard & laporan bulanan, bootstrap `app.ts`/`server.ts`, dan `seed.ts` |
+| `test/backend-suite` | Pengujian unit (`calendar-date.test.ts`) dan pengujian integrasi Supertest API + DOCX/PDF (`backend-api.test.ts`) — total 12 pengujian |
+
+### Branch Fitur & Pengujian Frontend
+
+| Branch | Cakupan Implementasi |
+| :--- | :--- |
+| `feat/frontend-core-auth` | Setup Vite + TypeScript + Tailwind + ESLint, `models.ts`, `apiClient.ts` (*single-flight refresh*), `dateFormat.ts`, `animations.ts` (GSAP), 14 modul layanan REST, `AuthContext`, `ToastContext`, layout shell (`Sidebar` & `Header`), dan halaman `Login` / `Register` |
+| `feat/frontend-dashboard-journal` | Halaman `Dashboard` + statistik + `QuickJournalEntry`, template selector, dan `DailyJournalPage` + `JournalEditor` (*debounced auto-save*, multi-aktivitas, *progressive disclosure*, pratinjau/klarifikasi AI, foto) |
+| `feat/frontend-calendar-attendance-projects` | `CalendarPage` + `CalendarView` (indikator warna + label aksesibel), `AttendancePage` (`AttendanceCalendar` + `AttendanceTable` + koreksi RBAC), serta `WorkHistoryPage` (`ProjectCard` + manajemen template kustom) |
+| `feat/frontend-notes-documents-profile` | `ActivityNotesPage` (Form-5 + tautan aktivitas + pembatasan `instructorNote` sesuai peran), `DocumentsPage` (`DocumentPreview` + `ExportDialog` DOCX/PDF), `ProfilePage`, `SettingsPage` (jadwal PKL & libur + ganti kata sandi), dan `SupervisionPage` |
+| `test/frontend-suite` | Suite pengujian React Testing Library + Vitest (`auth-and-navigation.test.tsx`, `calendar-attendance-documents.test.tsx`, `journal-and-ai.test.tsx`) + perbaikan guard hidrasi `JournalEditor.tsx` — total 8 pengujian |
+
+### Branch Dokumentasi & Deployment
+
+| Branch | Cakupan Implementasi |
+| :--- | :--- |
+| `docs/architecture-api-setup` | Konfigurasi container (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`), `README.md` root/backend/frontend, serta seluruh panduan teknis di `docs/*.md` |
