@@ -59,7 +59,7 @@ export async function initDatabase(options?: { inMemory?: boolean }): Promise<Pr
       await pgliteInstance.waitReady;
       await applyMigrationsToPglite(pgliteInstance);
       const adapter = new PrismaPGlite(pgliteInstance);
-      prismaInstance = new PrismaClient({ adapter });
+      prismaInstance = new PrismaClient({ adapter: adapter as never });
     } else {
       prismaInstance = new PrismaClient();
       await prismaInstance.$connect();
