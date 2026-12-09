@@ -1,6 +1,6 @@
-# Jurnal PKL Smart
+# Jurnalify (Jurnal PKL Smart)
 
-Aplikasi **Jurnal PKL Smart** adalah platform web produktivitas untuk membantu murid SMK mencatat kegiatan **Praktik Kerja Lapangan (PKL)** setiap hari secara cepat, menyusun draf jurnal otomatis menggunakan AI yang terikat konteks nyata (*zero-hallucination*), mengelola kalender kerja dan kehadiran PKL, mendokumentasikan riwayat proyek/pekerjaan, serta menghasilkan dokumen resmi **DOCX** dan **PDF** (Sampul & Form-1 hingga Form-5) sesuai format buku jurnal PKL sekolah.
+Aplikasi **Jurnalify (Jurnal PKL Smart)** adalah platform web & mobile Flutter bergaya **Matte Obsidian Bento** khusus untuk membantu murid SMK mencatat kegiatan **Praktik Kerja Lapangan (PKL)** setiap hari secara cepat, mengelola kalender kerja dan kehadiran PKL, mendokumentasikan riwayat proyek/pekerjaan, serta menghasilkan dokumen resmi **DOCX** dan **PDF** (Sampul & Form-1 hingga Form-5) sesuai format buku jurnal PKL sekolah.
 
 > **Penting:** Seluruh data bawaan pada `seed` menggunakan identitas fiktif sintetis. Dokumen template resmi pada `backend/templates/jurnal_pkl_template.docx` telah disanitasi agar bebas dari data pribadi contoh.
 
@@ -195,7 +195,7 @@ docker compose exec -T backend ./node_modules/.bin/tsx prisma/seed.ts
 Aplikasi ditujukan langsung untuk **murid SMK** melalui alur pendaftaran mandiri:
 
 1. Buka aplikasi (`http://localhost:8080` atau `http://localhost:5173`), lalu klik **`Buat Akun Murid Baru (Daftar)`** pada halaman masuk.
-2. Setelah masuk pertama kali, sistem otomatis membuka **Panduan Interaktif Penggunaan** berisi pengenalan tombol-tombol utama (`Profil PKL`, `Jurnal AI`, `Kehadiran`, `Catatan Form-5`, dan `Download DOCX`).
+2. Setelah masuk pertama kali, sistem otomatis membuka **Panduan Interaktif Penggunaan** berisi pengenalan tombol-tombol utama (`Profil PKL`, `Jurnal Harian`, `Kehadiran`, `Catatan Form-5`, dan `Download DOCX`).
 
 Jika menjalankan `npm run db:seed`, tersedia juga satu akun contoh murid sintetis untuk uji cepat:
 
@@ -230,19 +230,30 @@ flutter pub get
 flutter analyze --no-fatal-infos
 flutter test
 flutter build apk --debug
+flutter build apk --release --android-skip-build-dependency-validation
 flutter build web --release
 ```
 
 ---
 
+## Integrasi GitHub & Build APK Otomatis (`FooledGil/Jurnalify`)
+
+Repositori GitHub resmi: **https://github.com/FooledGil/Jurnalify**
+
+Alur GitHub Actions sudah disiapkan di direktori `.github/workflows/`:
+
+- **[`build-apk.yml`](.github/workflows/build-apk.yml)**: Membangun **Release APK Android** (`Jurnalify-<versi>.apk` + `SHA256SUMS.txt`) secara otomatis dan mengunggahnya sebagai artifact **`Jurnalify-Android-APK`** setiap ada push ke `main` atau pemicuan manual (`workflow_dispatch`, termasuk opsi `api_base_url`). Saat push tag versi `v*` (mis. `v1.4.1`), workflow otomatis menerbitkan **GitHub Release** beserta file `.apk` siap unduh.
+- **[`ci.yml`](.github/workflows/ci.yml)**: Menjalankan `typecheck`, `lint`, `test`, dan `build` untuk `backend/`, `frontend/`, serta `flutter analyze --no-fatal-infos` dan `flutter test` untuk `mobile/` pada setiap push/PR ke `main` dan `develop`.
+
+---
+
 ## Dokumentasi Lengkap
 
-- [Dokumentasi Aplikasi Flutter (`mobile/`)](file:///home/archgil/Proyek/jurnal-pkl-smart/mobile/README.md)
-
-- [Dokumentasi Backend](file:///home/archgil/Proyek/jurnal-pkl-smart/backend/README.md)
-- [Dokumentasi Frontend](file:///home/archgil/Proyek/jurnal-pkl-smart/frontend/README.md)
-- [Arsitektur Sistem & Diagram ER Basis Data](file:///home/archgil/Proyek/jurnal-pkl-smart/docs/ARCHITECTURE.md)
-- [Referensi Lengkap REST API (`/api/v1`)](file:///home/archgil/Proyek/jurnal-pkl-smart/docs/API_REFERENCE.md)
-- [Konfigurasi AI & Aturan Anti-Halusinasi](file:///home/archgil/Proyek/jurnal-pkl-smart/docs/AI_CONFIGURATION.md)
-- [Mekanisme Generator Dokumen Resmi DOCX & PDF](file:///home/archgil/Proyek/jurnal-pkl-smart/docs/DOCUMENT_GENERATION.md)
-- [Struktur Branch Git & Alur Penggabungan](file:///home/archgil/Proyek/jurnal-pkl-smart/docs/GIT_BRANCHING.md)
+- [Dokumentasi Aplikasi Flutter (`mobile/`)](mobile/README.md)
+- [Dokumentasi Backend](backend/README.md)
+- [Dokumentasi Frontend](frontend/README.md)
+- [Arsitektur Sistem & Diagram ER Basis Data](docs/ARCHITECTURE.md)
+- [Referensi Lengkap REST API (`/api/v1`)](docs/API_REFERENCE.md)
+- [Konfigurasi AI & Aturan Anti-Halusinasi](docs/AI_CONFIGURATION.md)
+- [Mekanisme Generator Dokumen Resmi DOCX & PDF](docs/DOCUMENT_GENERATION.md)
+- [Struktur Branch Git & Alur Penggabungan](docs/GIT_BRANCHING.md)
