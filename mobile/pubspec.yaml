@@ -1,7 +1,7 @@
 name: jurnal_pkl_smart
 description: Aplikasi Flutter Jurnal PKL Smart — Catat kegiatan PKL harian & ekspor otomatis DOCX/PDF.
 publish_to: 'none'
-version: 1.4.1+2
+version: 1.4.2+3
 
 environment:
   sdk: ^3.5.0

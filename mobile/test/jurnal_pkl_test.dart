@@ -71,6 +71,37 @@ void main() {
         equals('Tanggal kegiatan tidak valid'),
       );
     });
+
+    test('normalizes API base URLs with scheme and /api/v1 suffix', () {
+      expect(
+        normalizeApiBaseUrl('192.168.17.86:3000'),
+        equals('http://192.168.17.86:3000/api/v1'),
+      );
+      expect(
+        normalizeApiBaseUrl('http://192.168.17.86:3000/'),
+        equals('http://192.168.17.86:3000/api/v1'),
+      );
+      expect(
+        normalizeApiBaseUrl('https://example.trycloudflare.com'),
+        equals('https://example.trycloudflare.com/api/v1'),
+      );
+      expect(
+        normalizeApiBaseUrl('example.trycloudflare.com'),
+        equals('https://example.trycloudflare.com/api/v1'),
+      );
+      expect(
+        normalizeApiBaseUrl('https://api.sekolah.sch.id/api'),
+        equals('https://api.sekolah.sch.id/api/v1'),
+      );
+      expect(
+        normalizeApiBaseUrl('http://192.168.17.86:3000/api/v1/'),
+        equals('http://192.168.17.86:3000/api/v1'),
+      );
+      expect(
+        kDefaultAndroidApiBaseUrl,
+        equals('http://192.168.17.86:3000/api/v1'),
+      );
+    });
   });
 
   group('4-Step Form-1 Registration Wizard & Custom PKL Start Date', () {
