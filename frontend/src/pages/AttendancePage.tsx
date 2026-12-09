@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, CheckCircle2, ClipboardCheck, Loader2, X } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-react';
 import { AttendanceCalendar } from '../components/attendance/AttendanceCalendar';
 import { AttendanceTable } from '../components/attendance/AttendanceTable';
-import { AttendanceStatusBadge } from '../components/common/AttendanceStatusBadge';
 import { ErrorState } from '../components/common/ErrorState';
 import { LoadingState } from '../components/common/LoadingState';
 import { PageContainer } from '../components/common/PageContainer';
@@ -14,8 +13,35 @@ import { formatIndonesianDate, getLocalIsoDate, getMonthNameId } from '../lib/da
 import { attendanceService } from '../services/attendance.service';
 import type { AttendanceStatus } from '../types/models';
 
+const QUICK_STATUS_OPTIONS: Array<{
+  value: 'PRESENT' | 'SICK' | 'PERMITTED' | 'ABSENT';
+  label: string;
+  activeClass: string;
+}> = [
+  {
+    value: 'PRESENT',
+    label: 'Hadir',
+    activeClass: 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-500'
+  },
+  {
+    value: 'SICK',
+    label: 'Sakit',
+    activeClass: 'border-amber-500 bg-amber-50 text-amber-800 ring-1 ring-amber-500'
+  },
+  {
+    value: 'PERMITTED',
+    label: 'Izin',
+    activeClass: 'border-blue-500 bg-blue-50 text-blue-800 ring-1 ring-blue-500'
+  },
+  {
+    value: 'ABSENT',
+    label: 'Tanpa Keterangan',
+    activeClass: 'border-rose-500 bg-rose-50 text-rose-800 ring-1 ring-rose-500'
+  }
+];
+
 export function AttendancePage() {
-  const { user, activeStudentId } = useAuth();
+  const { activeStudentId } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -32,34 +58,19 @@ export function AttendancePage() {
   );
   const [checkinNotes, setCheckinNotes] = useState('');
 
-  // Student correction modal
-  const [correctionDate, setCorrectionDate] = useState<string | null>(null);
-  const [correctionStatus, setCorrectionStatus] = useState<
-    'PRESENT' | 'SICK' | 'PERMITTED' | 'ABSENT'
-  >('PRESENT');
-  const [correctionReason, setCorrectionReason] = useState('');
-
-  // Supervisor status modal
+  // Direct status edit modal
   const [editingRow, setEditingRow] = useState<{
     date: string;
     attendanceId: string | null;
     status: AttendanceStatus | null;
     notes: string | null;
   } | null>(null);
-  const [supStatus, setSupStatus] = useState<AttendanceStatus>('PRESENT');
-  const [supNotes, setSupNotes] = useState('');
-
-  const isSupervisor =
-    user?.role === 'INSTRUCTOR' || user?.role === 'TEACHER' || user?.role === 'ADMIN';
+  const [editStatus, setEditStatus] = useState<AttendanceStatus>('PRESENT');
+  const [editNotes, setEditNotes] = useState('');
 
   const summaryQuery = useQuery({
     queryKey: ['attendance', 'summary', year, month, activeStudentId],
     queryFn: () => attendanceService.getSummary({ year, month, studentId: activeStudentId })
-  });
-
-  const correctionsQuery = useQuery({
-    queryKey: ['attendance', 'corrections', activeStudentId],
-    queryFn: () => attendanceService.listCorrections(activeStudentId)
   });
 
   const invalidateAll = () => {
@@ -79,40 +90,24 @@ export function AttendancePage() {
     onSuccess: () => {
       invalidateAll();
       setCheckinNotes('');
-      toast.success('Kehadiran berhasil dicatat.');
+      toast.success('Kehadiran berhasil disimpan untuk rekap & Form-2 DOCX.');
     },
     onError: (err) => toast.error(getApiErrorMessage(err))
   });
 
-  const submitCorrectionMutation = useMutation({
-    mutationFn: () =>
-      attendanceService.submitCorrection({
-        date: correctionDate!,
-        requestedStatus: correctionStatus,
-        reason: correctionReason
-      }),
-    onSuccess: () => {
-      invalidateAll();
-      setCorrectionDate(null);
-      setCorrectionReason('');
-      toast.success('Pengajuan koreksi kehadiran dikirim untuk ditinjau instruktur.');
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err))
-  });
-
-  const supervisorUpdateMutation = useMutation({
+  const directUpdateMutation = useMutation({
     mutationFn: async () => {
       if (!editingRow) return;
       if (editingRow.attendanceId) {
         return attendanceService.updateStatus(editingRow.attendanceId, {
-          status: supStatus,
-          notes: supNotes || null
+          status: editStatus,
+          notes: editNotes || null
         });
       }
       return attendanceService.record({
         date: editingRow.date,
-        status: supStatus,
-        notes: supNotes || null,
+        status: editStatus,
+        notes: editNotes || null,
         studentId: activeStudentId
       });
     },
@@ -124,22 +119,10 @@ export function AttendancePage() {
     onError: (err) => toast.error(getApiErrorMessage(err))
   });
 
-  const reviewCorrectionMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'APPROVED' | 'REJECTED' }) =>
-      attendanceService.reviewCorrection(id, { status }),
-    onSuccess: (_res, vars) => {
-      invalidateAll();
-      toast.success(
-        vars.status === 'APPROVED' ? 'Koreksi kehadiran disetujui.' : 'Pengajuan koreksi ditolak.'
-      );
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err))
-  });
-
   return (
     <PageContainer
       title="Kehadiran PKL"
-      description="Pantau rekap kehadiran bulanan, catat absensi harian, dan kelola pengajuan koreksi."
+      description="Catat dan perbarui status kehadiran harian secara langsung untuk mengisi Form-2 & Rekap Form-3 DOCX otomatis."
       actions={
         <div className="flex items-center gap-2">
           <select
@@ -218,260 +201,115 @@ export function AttendancePage() {
             </div>
           </div>
 
-          {/* Explicit Student Attendance Check-in Card */}
-          {user?.role === 'STUDENT' && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center gap-2">
-                <ClipboardCheck className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-                <h2 className="text-base font-semibold text-slate-900">Catat Kehadiran Harian</h2>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                Kehadiran dicatat secara eksplisit dan tidak otomatis terisi hanya karena menulis jurnal.
-              </p>
+          {/* 1-Click Student Attendance Card */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center gap-2">
+              <ClipboardCheck className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-slate-900">Catat Kehadiran Harian</h2>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Pilih status kehadiran lalu simpan. Data otomatis masuk ke rekap Form-3 saat ekspor DOCX.
+            </p>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                <div>
-                  <label htmlFor="att-date" className="block text-xs font-medium text-slate-700">
-                    Tanggal
-                  </label>
-                  <input
-                    id="att-date"
-                    type="date"
-                    max={todayIso}
-                    value={checkinDate}
-                    onChange={(e) => setCheckinDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="att-status" className="block text-xs font-medium text-slate-700">
-                    Status Kehadiran
-                  </label>
-                  <select
-                    id="att-status"
-                    value={checkinStatus}
-                    onChange={(e) =>
-                      setCheckinStatus(
-                        e.target.value as 'PRESENT' | 'SICK' | 'PERMITTED' | 'ABSENT'
-                      )
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-                  >
-                    <option value="PRESENT">Hadir</option>
-                    <option value="SICK">Sakit</option>
-                    <option value="PERMITTED">Izin</option>
-                    <option value="ABSENT">Tanpa Keterangan</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="att-notes" className="block text-xs font-medium text-slate-700">
-                    Catatan (opsional)
-                  </label>
-                  <input
-                    id="att-notes"
-                    type="text"
-                    value={checkinNotes}
-                    onChange={(e) => setCheckinNotes(e.target.value)}
-                    placeholder="Keterangan izin/sakit..."
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div className="flex items-end">
+            <div className="mt-3 flex flex-wrap gap-2">
+              {QUICK_STATUS_OPTIONS.map((opt) => {
+                const selected = checkinStatus === opt.value;
+                return (
                   <button
+                    key={opt.value}
                     type="button"
-                    disabled={recordMutation.isPending}
-                    onClick={() => recordMutation.mutate()}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                    onClick={() => setCheckinStatus(opt.value)}
+                    className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                      selected
+                        ? opt.activeClass
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    }`}
                   >
-                    {recordMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4" />
-                    )}
-                    <span>Simpan Kehadiran</span>
+                    {opt.label}
                   </button>
-                </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="att-date" className="block text-xs font-medium text-slate-700">
+                  Tanggal
+                </label>
+                <input
+                  id="att-date"
+                  type="date"
+                  max={todayIso}
+                  value={checkinDate}
+                  onChange={(e) => setCheckinDate(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
               </div>
-            </section>
-          )}
+              <div>
+                <label htmlFor="att-notes" className="block text-xs font-medium text-slate-700">
+                  Catatan (opsional)
+                </label>
+                <input
+                  id="att-notes"
+                  type="text"
+                  value={checkinNotes}
+                  onChange={(e) => setCheckinNotes(e.target.value)}
+                  placeholder="Keterangan izin/sakit..."
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  disabled={recordMutation.isPending}
+                  onClick={() => recordMutation.mutate()}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                >
+                  {recordMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" />
+                  )}
+                  <span>Simpan Kehadiran</span>
+                </button>
+              </div>
+            </div>
+          </section>
 
           <AttendanceCalendar dailyBreakdown={summaryQuery.data.dailyBreakdown} />
 
           <AttendanceTable
             rows={summaryQuery.data.dailyBreakdown}
-            userRole={user?.role ?? 'STUDENT'}
-            onRequestCorrection={(d) => {
-              setCorrectionDate(d);
-              setCorrectionStatus('PRESENT');
-              setCorrectionReason('');
-            }}
-            onSupervisorEdit={(row) => {
+            onEditStatus={(row) => {
               setEditingRow(row);
-              setSupStatus(row.status ?? 'PRESENT');
-              setSupNotes(row.notes ?? '');
+              setEditStatus(row.status ?? 'PRESENT');
+              setEditNotes(row.notes ?? '');
             }}
           />
-
-          {/* Corrections History & Review Queue */}
-          {correctionsQuery.data && correctionsQuery.data.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-base font-semibold text-slate-900">
-                Riwayat Pengajuan Koreksi Kehadiran
-              </h2>
-              <div className="mt-3 divide-y divide-slate-100">
-                {correctionsQuery.data.map((c) => (
-                  <div
-                    key={c.id}
-                    className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900">
-                          {formatIndonesianDate(c.date, true)}
-                        </span>
-                        <AttendanceStatusBadge status={c.requestedStatus} />
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            c.status === 'APPROVED'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : c.status === 'REJECTED'
-                                ? 'bg-rose-100 text-rose-800'
-                                : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {c.status === 'APPROVED'
-                            ? 'Disetujui'
-                            : c.status === 'REJECTED'
-                              ? 'Ditolak'
-                              : 'Menunggu Peninjauan'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600">{c.reason}</p>
-                    </div>
-
-                    {isSupervisor && c.status === 'PENDING' && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={reviewCorrectionMutation.isPending}
-                          onClick={() =>
-                            reviewCorrectionMutation.mutate({ id: c.id, status: 'APPROVED' })
-                          }
-                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                        >
-                          <Check className="h-3.5 w-3.5" /> Setujui
-                        </button>
-                        <button
-                          type="button"
-                          disabled={reviewCorrectionMutation.isPending}
-                          onClick={() =>
-                            reviewCorrectionMutation.mutate({ id: c.id, status: 'REJECTED' })
-                          }
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                        >
-                          <X className="h-3.5 w-3.5" /> Tolak
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       )}
 
-      {/* Student Correction Request Modal */}
-      {correctionDate && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="corr-modal-title"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 id="corr-modal-title" className="text-base font-bold text-slate-900">
-              Ajukan Koreksi Kehadiran
-            </h3>
-            <p className="mt-1 text-xs text-slate-600">
-              Tanggal: <strong>{formatIndonesianDate(correctionDate, true)}</strong>
-            </p>
-            <div className="mt-4 space-y-3">
-              <div>
-                <label htmlFor="corr-status" className="block text-xs font-medium text-slate-700">
-                  Status Seharusnya
-                </label>
-                <select
-                  id="corr-status"
-                  value={correctionStatus}
-                  onChange={(e) =>
-                    setCorrectionStatus(
-                      e.target.value as 'PRESENT' | 'SICK' | 'PERMITTED' | 'ABSENT'
-                    )
-                  }
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="PRESENT">Hadir</option>
-                  <option value="SICK">Sakit</option>
-                  <option value="PERMITTED">Izin</option>
-                  <option value="ABSENT">Tanpa Keterangan</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="corr-reason" className="block text-xs font-medium text-slate-700">
-                  Alasan Koreksi
-                </label>
-                <textarea
-                  id="corr-reason"
-                  rows={3}
-                  value={correctionReason}
-                  onChange={(e) => setCorrectionReason(e.target.value)}
-                  placeholder="Jelaskan alasan koreksi kehadiran (minimal 5 karakter)..."
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setCorrectionDate(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={correctionReason.trim().length < 5 || submitCorrectionMutation.isPending}
-                onClick={() => submitCorrectionMutation.mutate()}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {submitCorrectionMutation.isPending ? 'Mengirim...' : 'Kirim Pengajuan'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Supervisor Direct Edit Modal */}
+      {/* Direct Status Edit Modal */}
       {editingRow && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="edit-att-title"
         >
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 id="edit-att-title" className="text-base font-bold text-slate-900">
               Ubah Status Kehadiran ({formatIndonesianDate(editingRow.date, true)})
             </h3>
             <div className="mt-4 space-y-3">
               <div>
-                <label htmlFor="sup-att-status" className="block text-xs font-medium text-slate-700">
-                  Status
+                <label htmlFor="edit-att-status" className="block text-xs font-medium text-slate-700">
+                  Status Kehadiran
                 </label>
                 <select
-                  id="sup-att-status"
-                  value={supStatus}
-                  onChange={(e) => setSupStatus(e.target.value as AttendanceStatus)}
+                  id="edit-att-status"
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as AttendanceStatus)}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="PRESENT">Hadir</option>
@@ -483,14 +321,14 @@ export function AttendancePage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="sup-att-notes" className="block text-xs font-medium text-slate-700">
-                  Catatan
+                <label htmlFor="edit-att-notes" className="block text-xs font-medium text-slate-700">
+                  Catatan (opsional)
                 </label>
                 <input
-                  id="sup-att-notes"
+                  id="edit-att-notes"
                   type="text"
-                  value={supNotes}
-                  onChange={(e) => setSupNotes(e.target.value)}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
@@ -505,11 +343,11 @@ export function AttendancePage() {
               </button>
               <button
                 type="button"
-                disabled={supervisorUpdateMutation.isPending}
-                onClick={() => supervisorUpdateMutation.mutate()}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                disabled={directUpdateMutation.isPending}
+                onClick={() => directUpdateMutation.mutate()}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
-                {supervisorUpdateMutation.isPending ? 'Menyimpan...' : 'Simpan Status'}
+                {directUpdateMutation.isPending ? 'Menyimpan...' : 'Simpan Status'}
               </button>
             </div>
           </div>

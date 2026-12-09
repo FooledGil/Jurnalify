@@ -604,7 +604,7 @@ function fillForm5Section(
     const instrText =
       note.instructorNote && note.instructorNote.trim().length > 0
         ? note.instructorNote.trim()
-        : '(Diisi oleh instruktur dunia kerja)';
+        : '';
     setTextboxParagraphs(doc, shapeParagraphs[3], instrText, { sizeHalfPoints: 19 });
   }
 

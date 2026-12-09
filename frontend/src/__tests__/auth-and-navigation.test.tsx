@@ -8,6 +8,7 @@ import { AuthProvider } from '../contexts/AuthContext';
 import { ToastProvider } from '../contexts/ToastContext';
 import { authService } from '../services/auth.service';
 import { dashboardService } from '../services/dashboard.service';
+import { documentsService } from '../services/documents.service';
 import { projectsService } from '../services/projects.service';
 import type { AuthUser, DashboardSummaryResponse } from '../types/models';
 
@@ -35,6 +36,16 @@ vi.mock('../services/projects.service', () => ({
     create: vi.fn(),
     update: vi.fn(),
     remove: vi.fn()
+  }
+}));
+
+vi.mock('../services/documents.service', () => ({
+  documentsService: {
+    getTemplates: vi.fn(),
+    preview: vi.fn(),
+    generate: vi.fn(),
+    history: vi.fn(),
+    downloadFile: vi.fn()
   }
 }));
 
@@ -75,23 +86,6 @@ const MOCK_STUDENT: AuthUser = {
     timezone: 'Asia/Jakarta',
     workSchedule: null
   }
-};
-
-const MOCK_INSTRUCTOR: AuthUser = {
-  id: 'u-instr',
-  name: 'Hendra Saputra',
-  email: 'instruktur@pklsmart.id',
-  username: 'instruktur.hendra',
-  role: 'INSTRUCTOR',
-  supervisedStudents: [
-    {
-      id: 'sp-1',
-      fullName: 'Nadia Putri',
-      className: 'XII PPLG 1',
-      schoolName: 'SMK Nusantara',
-      companyName: 'PT Sinar Digital'
-    }
-  ]
 };
 
 const MOCK_DASHBOARD: DashboardSummaryResponse = {
@@ -153,15 +147,16 @@ function renderWithApp(initialEntry = '/dashboard') {
   );
 }
 
-describe('Authentication, Route Protection & Role-Based Responsive Navigation', () => {
+describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     vi.mocked(dashboardService.getSummary).mockResolvedValue(MOCK_DASHBOARD);
     vi.mocked(dashboardService.getRecentActivities).mockResolvedValue([]);
     vi.mocked(projectsService.list).mockResolvedValue([]);
   });
 
-  it('redirects unauthenticated users to /login, validates inputs, and logs in cleanly', async () => {
+  it('redirects unauthenticated users to student-only /login with Register button and launches first-time onboarding guide after login', async () => {
     vi.mocked(authService.refresh).mockRejectedValue(new Error('No session'));
     vi.mocked(authService.login).mockResolvedValue({
       user: MOCK_STUDENT,
@@ -176,12 +171,21 @@ describe('Authentication, Route Protection & Role-Based Responsive Navigation', 
       expect(screen.getByRole('heading', { name: /Masuk ke Jurnal PKL Smart/i })).toBeInTheDocument();
     });
 
+    // No Admin / Guru / Instruktur demo buttons; clear Register CTA is shown instead
+    expect(screen.queryByRole('button', { name: /Admin/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Guru Pembimbing/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Instruktur/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Buat Akun Murid Baru/i })).toHaveAttribute(
+      'href',
+      '/register'
+    );
+
     // Empty submit shows Zod validation errors
     await user.click(screen.getByRole('button', { name: /^Masuk$/i }));
     expect(await screen.findByText(/Masukkan email atau username Anda/i)).toBeInTheDocument();
     expect(screen.getByText(/Password wajib diisi/i)).toBeInTheDocument();
 
-    // Valid login submits and opens Dashboard
+    // Valid login opens Dashboard and triggers first-time onboarding guide automatically
     await user.type(screen.getByLabelText(/Email atau Username/i), 'murid@pklsmart.id');
     await user.type(screen.getByLabelText(/^Password$/i), 'Password123!');
     await user.click(screen.getByRole('button', { name: /^Masuk$/i }));
@@ -189,14 +193,45 @@ describe('Authentication, Route Protection & Role-Based Responsive Navigation', 
     await waitFor(() => {
       expect(screen.getByText(/Selamat pagi, Nadia Putri/i)).toBeInTheDocument();
     });
+
+    const guideDialog = await screen.findByRole('dialog', {
+      name: /Panduan Penggunaan Jurnal PKL Smart/i
+    });
+    expect(guideDialog).toBeInTheDocument();
+    expect(screen.getByText(/Selamat Datang di Jurnal PKL Smart!/i)).toBeInTheDocument();
+
+    // Step forward through the guide, then close and verify persistence
+    await user.click(screen.getByRole('button', { name: /Lanjut/i }));
+    expect(screen.getByText(/1\. Isi Identitas PKL Cukup Sekali/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Lewati Panduan/i }));
+    expect(
+      screen.queryByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
+    ).not.toBeInTheDocument();
+    expect(window.localStorage.getItem('jurnal_pkl_guide_done_u-student')).toBe('true');
   });
 
-  it('hides supervisor-only navigation for STUDENT and toggles responsive mobile drawer', async () => {
+  it('reopens guide from Header button, triggers 1-click Dashboard DOCX download, and toggles responsive drawer without supervisor menus', async () => {
+    window.localStorage.setItem('jurnal_pkl_guide_done_u-student', 'true');
     vi.mocked(authService.refresh).mockResolvedValue({
       user: MOCK_STUDENT,
       accessToken: 'tok-student'
     });
     vi.mocked(authService.me).mockResolvedValue(MOCK_STUDENT);
+    vi.mocked(documentsService.generate).mockResolvedValue({
+      id: 'doc-bundle',
+      type: 'COMPLETE_BUNDLE',
+      format: 'DOCX',
+      status: 'COMPLETED',
+      title: 'Bundel Lengkap Jurnal PKL',
+      fileName: 'jurnal-pkl-lengkap.docx',
+      fileSize: 92000,
+      errorMessage: null,
+      downloadUrl: '/api/v1/documents/doc-bundle/download',
+      createdAt: '2026-12-08T02:00:00Z',
+      completedAt: '2026-12-08T02:00:01Z'
+    });
+    vi.mocked(documentsService.downloadFile).mockResolvedValue(undefined);
 
     const user = userEvent.setup();
     renderWithApp('/dashboard');
@@ -205,37 +240,42 @@ describe('Authentication, Route Protection & Role-Based Responsive Navigation', 
       expect(screen.getByText(/Selamat pagi, Nadia Putri/i)).toBeInTheDocument();
     });
 
-    // Student sees Profil PKL & standard menus, NOT Panel Pembimbing
+    // Guide does NOT auto-open once already completed
+    expect(
+      screen.queryByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
+    ).not.toBeInTheDocument();
+
+    // Clean student navigation only (no Panel Pembimbing)
     expect(screen.getByRole('link', { name: /Profil PKL/i })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Panel Pembimbing/i })).not.toBeInTheDocument();
+
+    // 1-click Dashboard DOCX bundle download button
+    await user.click(screen.getByRole('button', { name: /Download DOCX Bulan Ini/i }));
+    await waitFor(() => {
+      expect(documentsService.generate).toHaveBeenCalledWith({
+        type: 'COMPLETE_BUNDLE',
+        format: 'DOCX',
+        year: 2026,
+        month: 12,
+        includeDraftJournals: true
+      });
+      expect(documentsService.downloadFile).toHaveBeenCalledWith(
+        'doc-bundle',
+        'jurnal-pkl-lengkap.docx'
+      );
+    });
+
+    // Reopen guide via Header button
+    await user.click(screen.getByRole('button', { name: /Buka panduan penggunaan/i }));
+    expect(
+      screen.getByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Lewati Panduan/i }));
 
     // Mobile drawer opens and closes
     await user.click(screen.getByRole('button', { name: /Buka menu navigasi/i }));
     expect(screen.getByRole('dialog', { name: /Menu navigasi mobile/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Tutup menu navigasi/i }));
     expect(screen.queryByRole('dialog', { name: /Menu navigasi mobile/i })).not.toBeInTheDocument();
-  });
-
-  it('shows Panel Pembimbing and hides student-only Profil PKL menu for INSTRUCTOR', async () => {
-    vi.mocked(authService.refresh).mockResolvedValue({
-      user: MOCK_INSTRUCTOR,
-      accessToken: 'tok-instr'
-    });
-    vi.mocked(authService.me).mockResolvedValue(MOCK_INSTRUCTOR);
-    vi.mocked(dashboardService.getSummary).mockResolvedValue({
-      ...MOCK_DASHBOARD,
-      supervisionOverview: {
-        totalAssignedStudents: 1,
-        pendingJournalApprovals: 2,
-        pendingAttendanceCorrections: 1
-      }
-    });
-
-    renderWithApp('/dashboard');
-
-    await waitFor(() => {
-      expect(screen.getByRole('link', { name: /Panel Pembimbing/i })).toBeInTheDocument();
-    });
-    expect(screen.queryByRole('link', { name: /Profil PKL/i })).not.toBeInTheDocument();
   });
 });

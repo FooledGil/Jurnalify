@@ -78,10 +78,10 @@ export function RegisterPage() {
             <BookOpenCheck className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-            Daftar Akun Peserta PKL
+            Daftar Akun Jurnal PKL
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Mulai catat kegiatan PKL harian dan hasilkan laporan resmi secara otomatis.
+            Buat akunmu dalam hitungan detik — isi jurnal harian lebih gampang daripada ketik manual di DOCX.
           </p>
         </div>
 

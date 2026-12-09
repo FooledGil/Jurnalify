@@ -44,11 +44,10 @@ export function ActivityNoteEditor({
   onSave,
   onCancel
 }: ActivityNoteEditorProps) {
-  const { user, activeStudentId } = useAuth();
+  const { activeStudentId } = useAuth();
   const toast = useToast();
 
-  const canEditInstructorNote = user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN';
-  const canEditBody = user?.role === 'STUDENT' || user?.role === 'ADMIN';
+  const canEditBody = true;
 
   const [date, setDate] = useState(initialNote?.date || getLocalIsoDate());
   const [selectedActivityIds, setSelectedActivityIds] = useState<string[]>(
@@ -396,30 +395,14 @@ export function ActivityNoteEditor({
           )}
         </div>
 
-        {/* Instructor Note — STRICTLY editable ONLY by INSTRUCTOR / ADMIN */}
+        {/* Instructor Note Box Info (automatically kept empty for print/signing) */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <label
-            htmlFor="note-instructor"
-            className="block text-xs font-semibold text-slate-800"
-          >
-            Catatan Instruktur Dunia Kerja
-          </label>
-          {canEditInstructorNote ? (
-            <textarea
-              id="note-instructor"
-              rows={2}
-              value={instructorNote}
-              onChange={(e) => setInstructorNote(e.target.value)}
-              placeholder="Tuliskan catatan evaluasi instruktur untuk kegiatan ini..."
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-            />
-          ) : (
-            <p className="mt-1.5 text-sm text-slate-600">
-              {instructorNote.trim()
-                ? instructorNote
-                : 'Belum ada catatan instruktur. Bagian ini hanya dapat diisi oleh instruktur dunia kerja yang berwenang.'}
-            </p>
-          )}
+          <p className="block text-xs font-semibold text-slate-800">
+            Catatan Instruktur Dunia Kerja (Form-5 DOCX)
+          </p>
+          <p className="mt-1.5 text-sm text-slate-600">
+            Kolom Catatan Instruktur dan Paraf pada file DOCX otomatis dikosongkan agar siap diisi/diparaf pembimbing saat dicetak.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">

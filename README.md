@@ -8,13 +8,14 @@ Aplikasi **Jurnal PKL Smart** adalah platform web produktivitas untuk membantu m
 
 ## Fitur Utama
 
-- **Quick Journal Entry & Editor Jurnal Harian**: Input catatan kerja harian yang ringan dengan *auto-save* berbasis *debounce* (menyimpan draf otomatis dengan indikasi `Menyimpan...` / `Tersimpan • HH:mm`, retry terbatas, dan perlindungan isi form saat koneksi terputus), dukungan multi-aktivitas dalam satu hari, pengungkapan bertahap (*progressive disclosure*), lampiran foto, dan *template* pekerjaan.
-- **Penyusunan Draf AI Berbahasa Indonesia Formal**: Mengubah catatan singkat sehari-hari menjadi draf terstruktur (Judul Kegiatan, Unit Kerja, Agenda, Pelaksanaan, Hasil Pekerjaan, Catatan Jurnal) tanpa mengarang fakta/metrik baru, menjaga catatan asli murid tetap utuh, mengajukan pertanyaan klarifikasi bila catatan terlalu singkat, dan tidak pernah otomatis menandai jurnal menjadi `COMPLETED`.
-- **Kalender PKL Sadar Zona Waktu (*Timezone-Safe*)**: Mengevaluasi jadwal kerja aktif (`activeWorkdays`), tanggal khusus (`specialWorkDates` / `customOffDates`), hari libur (`Holiday`), rentang periode PKL (`pklStartDate` s.d. `pklEndDate`), status jurnal, dan status kehadiran per tanggal `YYYY-MM-DD` sesuai zona waktu profil (`Asia/Jakarta` default) — tanpa mengasumsikan semua Senin–Jumat adalah hari kerja.
-- **Kehadiran & Pengajuan Koreksi**: Pencatatan status `PRESENT`, `SICK`, `PERMITTED`, `ABSENT`, `HOLIDAY`, dan `NON_WORKING_DAY` secara eksplisit (membuat jurnal **tidak pernah** otomatis mencatat kehadiran `PRESENT`), lengkap dengan alur pengajuan koreksi oleh murid dan persetujuan/penolakan oleh instruktur/admin.
-- **Riwayat Pekerjaan & Proyek Multi-Hari**: Pengelolaan proyek PKL dan *work template*. Memilih proyek aktif hanya menampilkan ringkasan pekerjaan sebelumnya sebagai referensi baca-saja (*read-only*) tanpa menyalin isi jurnal hari kemarin secara otomatis.
-- **Catatan Kegiatan PKL (Form-5) & RBAC Pembimbing**: Menghubungkan beberapa aktivitas harian yang sudah tercatat menjadi lembar Catatan Kegiatan terperinci lengkap dengan foto lampiran dan kolom **Catatan Instruktur** yang terkunci secara ketat untuk `INSTRUCTOR` / `TEACHER` / `ADMIN` yang berwenang.
-- **Generator Dokumen Resmi DOCX & PDF (Form 1–5 + Bundel Lengkap)**: Mengisi template OOXML resmi sekolah beserta penomoran kronologis `JournalEntry`, pemecahan tabel multi-halaman (Form-2 & Form-4), penyematan foto pada kotak teks Form-5, kebijakan kolom tanda tangan/paraf kosong (tidak memalsukan tanda tangan), dan konversi ke PDF melalui **LibreOffice headless** (`soffice`).
+- **Quick Journal Entry & Panduan Interaktif Login Pertama**: Antarmuka sederhana khusus murid PKL. Saat pengguna baru pertama kali masuk, panduan interaktif 5 langkah langsung memperkenalkan tombol-tombol utama (`Profil PKL`, `Catat & Rapikan AI`, `Kehadiran`, `Catatan Form-5`, dan `Download DOCX`).
+- **Editor Jurnal Harian & Auto-Save**: Input catatan kerja harian yang ringan dengan *auto-save* berbasis *debounce* (indikasi `Menyimpan...` / `Tersimpan • HH:mm`, retry terbatas, dan perlindungan isi form saat koneksi terputus), dukungan multi-aktivitas dalam satu hari, dan lampiran foto.
+- **Penyusunan Draf AI Berbahasa Indonesia Formal**: Mengubah catatan singkat sehari-hari menjadi draf siap tabel Form-4 DOCX (Judul Kegiatan, Unit Kerja/Pekerjaan, Uraian Kegiatan) tanpa mengarang fakta/metrik baru, menjaga catatan asli murid tetap utuh, mengajukan pertanyaan klarifikasi bila perlu, dan tidak pernah otomatis menandai jurnal menjadi `COMPLETED`.
+- **Kalender PKL Sadar Zona Waktu (*Timezone-Safe*)**: Mengevaluasi jadwal kerja aktif (`activeWorkdays`), tanggal khusus (`specialWorkDates` / `customOffDates`), hari libur (`Holiday`), rentang periode PKL (`pklStartDate` s.d. `pklEndDate`), status jurnal, dan status kehadiran per tanggal `YYYY-MM-DD` sesuai zona waktu profil (`Asia/Jakarta` default).
+- **Absensi Langsung 1-Klik**: Pencatatan status `PRESENT`, `SICK`, `PERMITTED`, `ABSENT`, `HOLIDAY`, dan `NON_WORKING_DAY` secara eksplisit langsung oleh murid (dapat diubah kapan saja pada tanggal hari kerja tanpa antrean birokrasi), dan mengisi jurnal **tidak pernah** otomatis mencatat kehadiran `PRESENT`.
+- **Riwayat Pekerjaan & Proyek Multi-Hari**: Pengelolaan proyek PKL dan *work template*. Memilih proyek aktif hanya menampilkan ringkasan pekerjaan sebelumnya sebagai referensi baca-saja (*read-only*).
+- **Catatan Kegiatan PKL (Form-5)**: Menghubungkan beberapa aktivitas harian yang sudah tercatat menjadi lembar Catatan Kegiatan terperinci lengkap dengan foto lampiran, dengan kolom **Catatan Instruktur** dikosongkan otomatis pada `.docx` agar siap ditulis atau diparaf di dunia kerja.
+- **Ekspor 1-Klik DOCX & PDF Resmi (Form 1–5 + Bundel Lengkap)**: Mengisi template OOXML resmi sekolah beserta penomoran kronologis `JournalEntry`, pemecahan tabel multi-halaman (Form-2 & Form-4), penyematan foto Form-5, tombol **Download DOCX Bulan Ini** langsung dari Dashboard, unduhan otomatis setelah dokumen selesai dibuat, kolom tanda tangan/paraf dibiarkan kosong siap cetak, serta konversi PDF melalui **LibreOffice headless** (`soffice`).
 
 ---
 
@@ -172,25 +173,28 @@ Akses layanan melalui:
 - **Frontend SPA + Reverse Proxy API**: `http://localhost:8080`
 - **Backend REST API Langsung**: `http://localhost:3000/api/v1/health`
 
-Untuk mengisi data awal pada container backend setelah container berjalan:
+Untuk mengisi data contoh awal pada container backend setelah container berjalan:
 
 ```bash
-docker compose exec backend npx tsx prisma/seed.ts
+docker compose exec -T backend ./node_modules/.bin/tsx prisma/seed.ts
 ```
 
 ---
 
-## Akun Demonstrasi (*Seed Data Sintetis*)
+## Pendaftaran Akun Murid & Data Contoh (*Seed Sintetis*)
 
-Setelah menjalankan `npm run db:seed`, akun berikut siap digunakan untuk menguji seluruh alur RBAC. **Semua akun memakai kata sandi `Password123!`**.
+Aplikasi ditujukan langsung untuk **murid SMK** melalui alur pendaftaran mandiri:
 
-| Peran | Email | Username | Hak Akses Utama |
-| :--- | :--- | :--- | :--- |
-| **Murid PKL 1** | `murid@pklsmart.id` | `nadia.putri` | Kelola profil PKL, jurnal harian, kehadiran, koreksi, proyek, catatan kegiatan, ekspor DOCX/PDF |
-| **Murid PKL 2** | `murid2@pklsmart.id` | `bima.sakti` | Murid kedua untuk verifikasi isolasi data antar-murid (`403 FORBIDDEN`) |
-| **Instruktur IDUKA** | `instruktur@pklsmart.id` | `instruktur.hendra` | Memantau murid binaan, menyetujui/merevisi jurnal, mengulas koreksi kehadiran, mengisi `Catatan Instruktur` Form-5 |
-| **Guru Pembimbing** | `guru@pklsmart.id` | `guru.ratna` | Memantau jurnal, kehadiran, catatan kegiatan, dan ekspor dokumen murid binaan |
-| **Administrator** | `admin@pklsmart.id` | `admin.pkl` | Akses penuh lintas profil peserta, penetapan pembimbing, dan hari libur global |
+1. Buka aplikasi (`http://localhost:8080` atau `http://localhost:5173`), lalu klik **`Buat Akun Murid Baru (Daftar)`** pada halaman masuk.
+2. Setelah masuk pertama kali, sistem otomatis membuka **Panduan Interaktif Penggunaan** berisi pengenalan tombol-tombol utama (`Profil PKL`, `Jurnal AI`, `Kehadiran`, `Catatan Form-5`, dan `Download DOCX`).
+
+Jika menjalankan `npm run db:seed`, tersedia juga satu akun contoh murid sintetis untuk uji cepat:
+
+| Peran | Email | Username | Kata Sandi | Hak Akses |
+| :--- | :--- | :--- | :--- | :--- |
+| **Murid PKL (Contoh)** | `murid@pklsmart.id` | `nadia.putri` | `Password123!` | Mengelola profil Form-1, jurnal harian, kehadiran langsung, proyek, catatan Form-5, dan ekspor DOCX/PDF pribadi |
+
+> Tidak ada akun Administrator, Guru Pembimbing, atau Instruktur — seluruh data terisolasi ketat per akun murid.
 
 ---
 

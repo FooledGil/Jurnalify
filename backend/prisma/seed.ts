@@ -14,54 +14,73 @@ import { syncStudentJournalEntries } from '../src/modules/journals/journals.serv
 import { ensureSystemTemplatesExist } from '../src/modules/projects/projects.service';
 
 /**
- * Safe synthetic development seed data.
- * Uses strictly fictional personas & organizations (zero real sample personal data).
+ * Safe synthetic development seed data (student-only workflow).
+ * Automatically purges legacy non-student accounts (ADMIN / INSTRUCTOR / TEACHER)
+ * and keeps strictly fictional student sample data (zero real personal PII).
  */
 async function seed() {
   const prisma = await initDatabase();
   await ensureSystemTemplatesExist();
 
-  const existing = await prisma.user.findUnique({ where: { email: 'murid@pklsmart.id' } });
+  // Purge any legacy non-student or secondary demo accounts safely
+  const legacyUsers = await prisma.user.findMany({
+    where: {
+      OR: [
+        { role: { not: Role.STUDENT } },
+        { email: { in: ['instruktur@pklsmart.id', 'guru@pklsmart.id', 'admin@pklsmart.id', 'murid2@pklsmart.id'] } }
+      ]
+    },
+    select: { id: true }
+  });
+
+  if (legacyUsers.length > 0) {
+    const legacyIds = legacyUsers.map((u) => u.id);
+    await prisma.studentProfile.updateMany({
+      where: {
+        OR: [{ instructorUserId: { in: legacyIds } }, { teacherUserId: { in: legacyIds } }]
+      },
+      data: { instructorUserId: null, teacherUserId: null }
+    });
+    await prisma.dailyJournal.updateMany({
+      where: { approvedById: { in: legacyIds } },
+      data: { status: JournalStatus.COMPLETED, approvedById: null, approvedAt: null, instructorNote: null }
+    });
+    await prisma.activityNote.updateMany({
+      where: { instructorId: { in: legacyIds } },
+      data: { instructorId: null, instructorNote: null, status: ActivityNoteStatus.FINALIZED }
+    });
+    await prisma.attendance.deleteMany({ where: { recordedById: { in: legacyIds } } });
+    await prisma.generatedDocument.deleteMany({ where: { requestedById: { in: legacyIds } } });
+    await prisma.journalRevision.deleteMany({ where: { revisedById: { in: legacyIds } } });
+    await prisma.user.deleteMany({ where: { id: { in: legacyIds } } });
+    console.log(`Purged ${legacyIds.length} legacy non-student/secondary demo account(s).`);
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { email: 'murid@pklsmart.id' },
+    include: { studentProfile: true }
+  });
   if (existing) {
-    console.log('Seed data already present; skipping duplicate seed.');
+    if (existing.studentProfile) {
+      await prisma.studentProfile.update({
+        where: { id: existing.studentProfile.id },
+        data: { instructorUserId: null, teacherUserId: null }
+      });
+      await prisma.dailyJournal.updateMany({
+        where: { studentId: existing.studentProfile.id, status: JournalStatus.APPROVED },
+        data: { status: JournalStatus.COMPLETED, approvedById: null, approvedAt: null, instructorNote: null }
+      });
+      await prisma.activityNote.updateMany({
+        where: { studentId: existing.studentProfile.id },
+        data: { instructorId: null, instructorNote: null, status: ActivityNoteStatus.FINALIZED }
+      });
+    }
+    console.log('Seed data murid sudah tersedia dan disinkronkan.');
     await closeDatabase();
     return;
   }
 
   const passwordHash = await bcrypt.hash('Password123!', 10);
-
-  const instructor = await prisma.user.create({
-    data: {
-      name: 'Hendra Saputra, S.Kom.',
-      email: 'instruktur@pklsmart.id',
-      username: 'instruktur.hendra',
-      passwordHash,
-      role: Role.INSTRUCTOR,
-      status: AccountStatus.ACTIVE
-    }
-  });
-
-  const teacher = await prisma.user.create({
-    data: {
-      name: 'Dra. Ratna Sari, M.Pd.',
-      email: 'guru@pklsmart.id',
-      username: 'guru.ratna',
-      passwordHash,
-      role: Role.TEACHER,
-      status: AccountStatus.ACTIVE
-    }
-  });
-
-  await prisma.user.create({
-    data: {
-      name: 'Administrator Sistem',
-      email: 'admin@pklsmart.id',
-      username: 'admin.pkl',
-      passwordHash,
-      role: Role.ADMIN,
-      status: AccountStatus.ACTIVE
-    }
-  });
 
   const studentUser1 = await prisma.user.create({
     data: {
@@ -74,22 +93,9 @@ async function seed() {
     }
   });
 
-  const studentUser2 = await prisma.user.create({
-    data: {
-      name: 'Bima Sakti Wijaya',
-      email: 'murid2@pklsmart.id',
-      username: 'bima.sakti',
-      passwordHash,
-      role: Role.STUDENT,
-      status: AccountStatus.ACTIVE
-    }
-  });
-
   const profile1 = await prisma.studentProfile.create({
     data: {
       userId: studentUser1.id,
-      instructorUserId: instructor.id,
-      teacherUserId: teacher.id,
       fullName: 'Nadia Putri Pratama',
       gender: 'P',
       nisn: '0089123456',
@@ -126,54 +132,28 @@ async function seed() {
     }
   });
 
-  await prisma.studentProfile.create({
-    data: {
-      userId: studentUser2.id,
-      fullName: 'Bima Sakti Wijaya',
-      gender: 'L',
-      nisn: '0089654321',
-      className: 'XII TJKT 2',
-      expertiseProgram: 'Teknik Jaringan Komputer dan Telekomunikasi',
-      schoolName: 'SMK Nusantara Teknologi',
-      schoolAddress: 'Jl. Pendidikan No. 45, Bandung',
-      companyName: 'CV Cakra Infrastruktur Mandiri',
-      businessField: 'Layanan Jaringan dan Cloud Server',
-      companyAddress: 'Jl. Soekarno Hatta No. 120, Bandung',
-      companyPhone: '+62 22-750-1122',
-      instructorName: 'Rizky Ramadhan',
-      teacherName: 'Dra. Ratna Sari, M.Pd.',
-      city: 'Bandung',
-      pklStartDate: '2026-10-01',
-      pklEndDate: '2027-03-31',
-      timezone: 'Asia/Jakarta',
-      workSchedule: {
-        create: {
-          activeWorkdays: [1, 2, 3, 4, 5],
-          startTime: '08:00',
-          endTime: '16:00'
-        }
-      }
-    }
-  });
-
   // Global & company holidays in December 2026
-  await prisma.holiday.createMany({
-    data: [
-      {
+  const existingHoliday = await prisma.holiday.findFirst({ where: { date: '2026-12-25' } });
+  if (!existingHoliday) {
+    await prisma.holiday.create({
+      data: {
         studentId: null,
         date: '2026-12-25',
         name: 'Hari Raya Natal',
         type: HolidayType.NATIONAL,
         description: 'Hari libur nasional'
-      },
-      {
-        studentId: profile1.id,
-        date: '2026-12-31',
-        name: 'Cuti Bersama Akhir Tahun IDUKA',
-        type: HolidayType.COMPANY,
-        description: 'Libur operasional akhir tahun perusahaan'
       }
-    ]
+    });
+  }
+
+  await prisma.holiday.create({
+    data: {
+      studentId: profile1.id,
+      date: '2026-12-31',
+      name: 'Cuti Bersama Akhir Tahun IDUKA',
+      type: HolidayType.COMPANY,
+      description: 'Libur operasional akhir tahun perusahaan'
+    }
   });
 
   // Custom template for Nadia
@@ -232,12 +212,12 @@ async function seed() {
     });
   }
 
-  // Daily Journals & Activities for Dec 1 - Dec 7, 2026 (leaving Dec 8 open for Today Quick Entry!)
+  // Daily Journals & Activities for Dec 1 - Dec 7, 2026
   const j1 = await prisma.dailyJournal.create({
     data: {
       studentId: profile1.id,
       date: '2026-12-01',
-      status: JournalStatus.APPROVED,
+      status: JournalStatus.COMPLETED,
       title: 'Implementasi Komponen Tabel Riwayat Pesanan',
       summary: 'Membuat komponen tabel riwayat pesanan dengan filter status serta pengujian tampilan desktop dan mobile.',
       workUnit: 'Divisi Pengembangan Frontend',
@@ -250,10 +230,7 @@ async function seed() {
         'Melakukan pengembangan komponen tabel riwayat pesanan menggunakan React dan Tailwind CSS, menambahkan filter status, serta menguji tampilan pada viewport desktop dan mobile.',
       workResult: 'Komponen tabel riwayat pesanan berjalan sesuai rancangan.',
       journalNotes:
-        'Melakukan pengembangan komponen tabel riwayat pesanan menggunakan React dan Tailwind CSS, menambahkan filter status, serta menguji tampilan pada viewport desktop dan mobile.',
-      instructorNote: 'Struktur komponen rapi dan sesuai standar proyek.',
-      approvedById: instructor.id,
-      approvedAt: new Date('2026-12-02T09:00:00+07:00')
+        'Melakukan pengembangan komponen tabel riwayat pesanan menggunakan React dan Tailwind CSS, menambahkan filter status, serta menguji tampilan pada viewport desktop dan mobile.'
     }
   });
 
@@ -391,7 +368,7 @@ async function seed() {
 
   await syncStudentJournalEntries(profile1.id);
 
-  // Sample Form-5 ActivityNote linked to act1
+  // Sample Form-5 ActivityNote linked to act1 (instructorNote left blank for print/hand-signing)
   const note = await prisma.activityNote.create({
     data: {
       studentId: profile1.id,
@@ -403,9 +380,9 @@ async function seed() {
       workProcess:
         'Tahap 1: Menyiapkan tipe data dan kolom tabel.\nTahap 2: Menambahkan kontrol filter status dan tampilan kartu untuk layar mobile.\nTahap 3: Menguji tampilan pada browser desktop dan mobile.',
       workResult: 'Fitur tabel riwayat pesanan dapat digunakan dan diuji pada tampilan responsif.',
-      instructorNote: 'Implementasi sudah baik, pertahankan konsistensi penamaan komponen.',
-      instructorId: instructor.id,
-      status: ActivityNoteStatus.REVIEWED
+      instructorNote: null,
+      instructorId: null,
+      status: ActivityNoteStatus.FINALIZED
     }
   });
 
