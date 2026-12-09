@@ -107,7 +107,7 @@ export function DocumentsPage() {
       {templatesQuery.isLoading ? (
         <LoadingState compact message="Memuat jenis dokumen resmi..." />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-gsap-stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {(templatesQuery.data ?? []).map((tpl) => {
             const active = selectedType === tpl.type;
             return (
@@ -119,22 +119,26 @@ export function DocumentsPage() {
                   setLastGeneratedDoc(null);
                   setGenError(null);
                 }}
-                className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
+                className={`flex flex-col items-start rounded-2xl border p-4 text-left transition-all active:scale-[0.99] ${
                   active
-                    ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    ? 'border-zinc-900 bg-white ring-1 ring-zinc-900 shadow-sm'
+                    : 'border-zinc-200/80 bg-white hover:border-zinc-300'
                 }`}
               >
                 <div className="flex w-full items-center justify-between">
-                  <span className="rounded-lg bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+                  <span
+                    className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold ${
+                      active ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700'
+                    }`}
+                  >
                     {tpl.code}
                   </span>
                   <FileSpreadsheet
-                    className={`h-4 w-4 ${active ? 'text-indigo-600' : 'text-slate-400'}`}
+                    className={`h-4 w-4 ${active ? 'text-zinc-900' : 'text-zinc-400'}`}
                   />
                 </div>
-                <h2 className="mt-2.5 text-sm font-bold text-slate-900">{tpl.name}</h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">{tpl.description}</p>
+                <h2 className="mt-2.5 text-sm font-semibold text-zinc-950">{tpl.name}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-500">{tpl.description}</p>
               </button>
             );
           })}
@@ -142,8 +146,8 @@ export function DocumentsPage() {
       )}
 
       {/* Filter Bar */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-bold text-slate-900">Filter Periode Dokumen</h3>
+      <section data-gsap-stagger className="minimal-surface p-5">
+        <h3 className="text-sm font-semibold text-zinc-950">Filter Periode Dokumen</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="doc-filter-mode" className="block text-xs font-medium text-slate-700">

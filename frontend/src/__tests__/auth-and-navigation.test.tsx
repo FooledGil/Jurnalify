@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -194,19 +194,24 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
       expect(screen.getByText(/Selamat pagi, Nadia Putri/i)).toBeInTheDocument();
     });
 
-    const guideDialog = await screen.findByRole('dialog', {
+    // Non-blocking top-center floating text guide (NOT a blocking centered modal dialog)
+    const guideRegion = await screen.findByRole('region', {
       name: /Panduan Penggunaan Jurnal PKL Smart/i
     });
-    expect(guideDialog).toBeInTheDocument();
+    expect(guideRegion).toBeInTheDocument();
+    expect(guideRegion.className).toContain('pointer-events-none');
+    expect(
+      screen.queryByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
+    ).not.toBeInTheDocument();
     expect(screen.getByText(/Selamat Datang di Jurnal PKL Smart!/i)).toBeInTheDocument();
 
     // Step forward through the guide, then close and verify persistence
     await user.click(screen.getByRole('button', { name: /Lanjut/i }));
-    expect(screen.getByText(/1\. Isi Identitas PKL Cukup Sekali/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tombol Profil PKL \(Identitas & Jadwal\)/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Lewati Panduan/i }));
     expect(
-      screen.queryByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
+      screen.queryByRole('region', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
     ).not.toBeInTheDocument();
     expect(window.localStorage.getItem('jurnal_pkl_guide_done_u-student')).toBe('true');
   });
@@ -242,7 +247,7 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
 
     // Guide does NOT auto-open once already completed
     expect(
-      screen.queryByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
+      screen.queryByRole('region', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
     ).not.toBeInTheDocument();
 
     // Clean student navigation only (no Panel Pembimbing)
@@ -268,7 +273,7 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
     // Reopen guide via Header button
     await user.click(screen.getByRole('button', { name: /Buka panduan penggunaan/i }));
     expect(
-      screen.getByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
+      screen.getByRole('region', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Lewati Panduan/i }));
 
@@ -277,5 +282,88 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
     expect(screen.getByRole('dialog', { name: /Menu navigasi mobile/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Tutup menu navigasi/i }));
     expect(screen.queryByRole('dialog', { name: /Menu navigasi mobile/i })).not.toBeInTheDocument();
+  });
+
+  it('guides new students through 4-step complete Form-1 profile + custom mid-month pklStartDate & workdays registration wizard', async () => {
+    vi.mocked(authService.refresh).mockRejectedValue(new Error('No session'));
+    vi.mocked(authService.register).mockResolvedValue({
+      user: MOCK_STUDENT,
+      accessToken: 'tok-reg'
+    });
+    vi.mocked(authService.me).mockResolvedValue(MOCK_STUDENT);
+
+    const user = userEvent.setup();
+    renderWithApp('/register');
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /Lengkapi Profil & Daftar Akun PKL/i })
+      ).toBeInTheDocument();
+    });
+
+    // Step 1: Akun & Biodata
+    await user.type(screen.getByLabelText(/Nama Lengkap/i), 'Rania Permata');
+    await user.type(screen.getByLabelText(/^Email/i), 'rania@pklsmart.id');
+    await user.type(screen.getByLabelText(/NISN/i), '0089112233');
+    await user.type(screen.getByLabelText(/Nomor HP Peserta/i), '+62 812-3344-5566');
+    await user.type(screen.getByLabelText(/^Password/i), 'Password123!');
+    await user.type(screen.getByLabelText(/Konfirmasi Password/i), 'Password123!');
+    await user.click(screen.getByRole('button', { name: /Lanjut/i }));
+
+    // Step 2: Sekolah & Orang Tua
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Nama Sekolah/i)).toBeInTheDocument();
+    });
+    await user.type(screen.getByLabelText(/Nama Sekolah/i), 'SMK Negeri 2 Purwakarta');
+    await user.type(screen.getByLabelText(/^Kelas/i), 'XII PPLG 1');
+    await user.type(screen.getByLabelText(/Konsentrasi Keahlian/i), 'Rekayasa Perangkat Lunak');
+    await user.type(screen.getByLabelText(/Alamat Sekolah/i), 'Jl. Jend. A. Yani No. 98');
+    await user.click(screen.getByRole('button', { name: /Lanjut/i }));
+
+    // Step 3: Tempat PKL & Pembimbing
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Nama Dunia Kerja/i)).toBeInTheDocument();
+    });
+    await user.type(screen.getByLabelText(/Nama Dunia Kerja/i), 'PT Sinar Digital Nusantara');
+    await user.type(screen.getByLabelText(/Bidang Usaha/i), 'Pengembangan Sistem Web');
+    await user.type(screen.getByLabelText(/Alamat Dunia Kerja/i), 'Jl. Asia Afrika No. 88');
+    await user.type(screen.getByLabelText(/Nomor Telepon IDUKA/i), '+62 22-420-8899');
+    await user.type(screen.getByLabelText(/Kota Tempat PKL/i), 'Bandung');
+    await user.type(screen.getByLabelText(/Nama Instruktur Dunia Kerja/i), 'Hendra Saputra, S.Kom.');
+    await user.type(screen.getByLabelText(/Nama Guru Pembimbing PKL/i), 'Dra. Ratna Sari, M.Pd.');
+    await user.click(screen.getByRole('button', { name: /Lanjut/i }));
+
+    // Step 4: Mid-month PKL Start Date (e.g. Dec 14, not Dec 1) + Custom Saturday workday
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Tanggal Hari Pertama Masuk PKL/i)).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByLabelText(/Tanggal Hari Pertama Masuk PKL/i), {
+      target: { value: '2026-12-14' }
+    });
+    fireEvent.change(screen.getByLabelText(/Perkiraan Tanggal Selesai PKL/i), {
+      target: { value: '2027-03-31' }
+    });
+    // Include Saturday in activeWorkdays ([1..6])
+    await user.click(screen.getByRole('button', { name: /Hari kerja Sabtu/i }));
+
+    await user.click(screen.getByRole('button', { name: /Selesai & Buat Akun/i }));
+
+    await waitFor(() => {
+      expect(authService.register).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Rania Permata',
+          email: 'rania@pklsmart.id',
+          nisn: '0089112233',
+          schoolName: 'SMK Negeri 2 Purwakarta',
+          companyName: 'PT Sinar Digital Nusantara',
+          instructorName: 'Hendra Saputra, S.Kom.',
+          teacherName: 'Dra. Ratna Sari, M.Pd.',
+          city: 'Bandung',
+          pklStartDate: '2026-12-14',
+          pklEndDate: '2027-03-31',
+          activeWorkdays: [1, 2, 3, 4, 5, 6]
+        })
+      );
+    });
   });
 });

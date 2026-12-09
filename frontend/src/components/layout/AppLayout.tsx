@@ -34,7 +34,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-[#FAFAFA] text-zinc-900">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
@@ -46,7 +46,7 @@ export function AppLayout() {
           onOpenMobileMenu={() => setMobileOpen(true)}
           onOpenGuide={() => setGuideOpen(true)}
         />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10">
           <Outlet context={{ openGuide: () => setGuideOpen(true) } satisfies AppLayoutOutletContext} />
         </main>
       </div>

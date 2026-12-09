@@ -88,18 +88,18 @@ export function JournalPreview({
   return (
     <div
       ref={panelRef}
-      className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm sm:p-6"
+      className="minimal-surface p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 text-indigo-600">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold tracking-tight text-zinc-950">
               Draf Siap Masuk Tabel DOCX (Form-4)
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-500">
               Periksa dan edit judul, unit kerja, serta uraian yang akan dicetak ke Microsoft Word.
             </p>
           </div>
