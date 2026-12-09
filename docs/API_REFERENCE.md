@@ -60,12 +60,42 @@ Memeriksa kesiapan API server.
 
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/auth/register` | Publik | Mendaftarkan akun baru (`STUDENT` secara otomatis mendapat `StudentProfile` + jadwal default Senin–Jumat `08:00–16:00`) dan menyetel cookie `jurnal_pkl_refresh` |
+| `POST` | `/auth/register` | Publik | Mendaftarkan akun `STUDENT` sekaligus mengisi `StudentProfile` Form-1 lengkap dan `WorkSchedule` kustom (`pklStartDate` sebagai hari pertama hadir beserta `activeWorkdays` pilihan tempat PKL), lalu menyetel cookie `jurnal_pkl_refresh` |
 | `POST` | `/auth/login` | Publik | Masuk dengan `identifier` (email atau username) dan `password` |
 | `POST` | `/auth/refresh` | Cookie/Body | Memutar refresh token dan mengembalikan `accessToken` baru |
 | `POST` | `/auth/logout` | Cookie/Token | Mencabut refresh token aktif & membersihkan cookie |
 | `GET` | `/auth/me` | Terautentikasi | Mengambil data akun saat ini beserta ringkasan `studentProfile` atau jumlah murid binaan |
 | `POST` | `/auth/change-password` | Terautentikasi | Mengubah kata sandi & mencabut semua refresh token aktif |
+
+#### Contoh `POST /api/v1/auth/register` *(Wizard Profil Lengkap + Hari Pertama PKL Kustom)*
+```json
+// Request
+{
+  "name": "Budi Santoso",
+  "email": "budi.santoso@example.id",
+  "password": "Password123!",
+  "nisn": "0081234567",
+  "gender": "L",
+  "className": "XI RPL 1",
+  "expertiseProgram": "Rekayasa Perangkat Lunak",
+  "schoolName": "SMKN Contoh Nusantara",
+  "schoolAddress": "Jl. Pendidikan No. 1",
+  "studentPhone": "081200000001",
+  "companyName": "PT Digital Karya Mandiri",
+  "businessField": "Pengembangan Perangkat Lunak",
+  "companyAddress": "Jl. Industri No. 12",
+  "companyLeaderName": "Hendra Wijaya",
+  "instructorName": "Rizki Pratama",
+  "teacherName": "Siti Aminah, S.Kom.",
+  "city": "Bandung",
+  "pklStartDate": "2026-12-10",
+  "pklEndDate": "2027-03-10",
+  "activeWorkdays": [2, 3, 4, 5, 6],
+  "startTime": "08:00",
+  "endTime": "16:30",
+  "timezone": "Asia/Jakarta"
+}
+```
 
 #### Contoh `POST /api/v1/auth/login`
 ```json

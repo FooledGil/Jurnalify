@@ -19,7 +19,7 @@ flowchart TD
     B4["feat/backend-journals-ai"]
     B5["feat/backend-projects-notes-attachments"]
     B6["feat/backend-documents-dashboard"]
-    BT["test/backend-suite (12 Uji)"]
+    BT["test/backend-suite (14 Uji)"]
   end
 
   subgraph FE["Frontend Modules & Verifikasi"]
@@ -37,7 +37,11 @@ flowchart TD
   MF --> DOC["docs/architecture-api-setup (Docker & Docs)"]
   DOC -->|"merge --no-ff ke develop"| FIX["fix/docker-build-and-deps (Dockerignore & Multer/ESLint)"]
   FIX -->|"merge --no-ff ke develop"| UX["feat/student-ux-and-onboarding (Student-Only, Guide & 1-Click DOCX)"]
-  UX -->|"merge --no-ff ke develop"| REL["main (Rilis v1.1.0)"]
+  UX -->|"merge --no-ff ke develop"| DOCXFIX["fix/docx-form5-section-c-and-refactor (Form-5 Sec C & Modular DOCX)"]
+  DOCXFIX -->|"merge --no-ff ke develop"| REG["feat/full-profile-register-and-start-date (Wizard Profil & Hari Pertama PKL)"]
+  REG -->|"merge --no-ff ke develop"| GSAP["feat/gsap-minimalist-ui-and-nonblocking-guide (GSAP Minimalist & Top Guide)"]
+  GSAP -->|"merge --no-ff ke develop"| DOC2["docs/v1.2-docx-register-gsap (Pembaruan Dokumentasi v1.2)"]
+  DOC2 -->|"merge --no-ff ke develop"| REL["main (Rilis v1.2.0)"]
 ```
 
 ---
@@ -82,3 +86,7 @@ flowchart TD
 | `docs/architecture-api-setup` | Konfigurasi container (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`), `README.md` root/backend/frontend, serta seluruh panduan teknis di `docs/*.md` |
 | `fix/docker-build-and-deps` | Penambahan `.dockerignore` backend/frontend, mode non-interaktif `DEBIAN_FRONTEND=noninteractive` untuk `apt-get`, serta pembaruan `multer` v2.5 & `eslint` v10 |
 | `feat/student-ux-and-onboarding` | Penyederhanaan fokus khusus murid PKL (hapus panel/akun admin, guru, & instruktur), pendaftaran mandiri `/register`, panduan interaktif login pertama (`OnboardingGuide`), absensi langsung, dan tombol unduh 1-klik DOCX |
+| `fix/docx-form5-section-c-and-refactor` | Modularisasi engine OOXML ke `backend/src/modules/documents/docx/`, perbaikan penyematan foto khusus kotak **C. Pelaksanaan Kegiatan**, sintesis otomatis `COMPLETE_BUNDLE`, perbaikan perataan/typo/overlap Form 1–5, serta kebersihan `storage/` |
+| `feat/full-profile-register-and-start-date` | Perluasan `POST /auth/register` dan wizard 4 langkah `/register` untuk pengisian lengkap Form-1 sejak pendaftaran + penentuan tanggal hari pertama PKL kustom (`pklStartDate`) & hari kerja tempat PKL (`activeWorkdays`) |
+| `feat/gsap-minimalist-ui-and-nonblocking-guide` | Redesain antarmuka minimalis berinspirasikan GSAP (permukaan netral bersih, transisi staggered, counter KPI, spotlight glide) serta panduan onboarding **non-blocking top-center text** |
+| `docs/v1.2-docx-register-gsap` | Pembaruan dokumentasi arsitektur OOXML modular, kontrak `/auth/register` lengkap, dan peta branch rilis `v1.2.0` |
