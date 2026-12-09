@@ -7,6 +7,7 @@ import { App } from '../App';
 import { AuthProvider } from '../contexts/AuthContext';
 import { ToastProvider } from '../contexts/ToastContext';
 import { authService } from '../services/auth.service';
+import { calendarService } from '../services/calendar.service';
 import { dashboardService } from '../services/dashboard.service';
 import { documentsService } from '../services/documents.service';
 import { projectsService } from '../services/projects.service';
@@ -20,6 +21,17 @@ vi.mock('../services/auth.service', () => ({
     me: vi.fn(),
     logout: vi.fn(),
     changePassword: vi.fn()
+  }
+}));
+
+vi.mock('../services/calendar.service', () => ({
+  calendarService: {
+    getMonth: vi.fn(),
+    getDay: vi.fn(),
+    getWorkdays: vi.fn(),
+    getHolidays: vi.fn(),
+    addHoliday: vi.fn(),
+    removeHoliday: vi.fn()
   }
 }));
 
@@ -154,6 +166,22 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
     vi.mocked(dashboardService.getSummary).mockResolvedValue(MOCK_DASHBOARD);
     vi.mocked(dashboardService.getRecentActivities).mockResolvedValue([]);
     vi.mocked(projectsService.list).mockResolvedValue([]);
+    vi.mocked(calendarService.getMonth).mockResolvedValue({
+      year: 2026,
+      month: 12,
+      monthName: 'Desember',
+      timezone: 'Asia/Jakarta',
+      todayLocal: '2026-12-08',
+      pklPeriod: { startDate: '2026-10-01', endDate: '2027-03-31' },
+      summary: {
+        totalWorkdays: 22,
+        completedJournals: 3,
+        draftJournals: 1,
+        missingPastWorkdayJournals: 0,
+        incompleteWorkdays: 1
+      },
+      days: []
+    });
   });
 
   it('redirects unauthenticated users to student-only /login with Register button and launches first-time onboarding guide after login', async () => {

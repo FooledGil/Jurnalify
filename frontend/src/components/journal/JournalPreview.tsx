@@ -68,16 +68,16 @@ export function JournalPreview({
       ref={panelRef}
       className="minimal-surface p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 text-indigo-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#1B1C20] text-[#6EA1FF]">
             <ClipboardList className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-base font-semibold tracking-tight text-zinc-950">
+            <h3 className="text-base font-semibold tracking-tight text-white">
               Preview & Editor Tabel DOCX (Form-4)
             </h3>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-400">
               Sesuaikan judul, unit kerja, dan uraian kegiatan sebelum dicetak ke file Microsoft Word.
             </p>
           </div>
@@ -88,18 +88,18 @@ export function JournalPreview({
       <div className="mt-4 space-y-4">
         {/* Pinned Original Student Raw Note */}
         {rawNoteReference.trim() && (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5">
+          <div className="bento-well p-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
               Catatan Kegiatan Harian
             </p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-700">{rawNoteReference}</p>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-200">{rawNoteReference}</p>
           </div>
         )}
 
         {/* Core 3 DOCX Form-4 Fields */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="pv-title" className="block text-xs font-semibold text-zinc-700">
+            <label htmlFor="pv-title" className="block text-xs font-semibold text-zinc-300">
               Judul Kegiatan
             </label>
             <input
@@ -112,7 +112,7 @@ export function JournalPreview({
             />
           </div>
           <div>
-            <label htmlFor="pv-unit" className="block text-xs font-semibold text-zinc-700">
+            <label htmlFor="pv-unit" className="block text-xs font-semibold text-zinc-300">
               Unit Kerja / Pekerjaan (Kolom DOCX)
             </label>
             <input
@@ -127,7 +127,7 @@ export function JournalPreview({
         </div>
 
         <div>
-          <label htmlFor="pv-impl" className="block text-xs font-semibold text-zinc-700">
+          <label htmlFor="pv-impl" className="block text-xs font-semibold text-zinc-300">
             Uraian Kegiatan untuk Tabel DOCX (Form-4)
           </label>
           <textarea
@@ -148,7 +148,7 @@ export function JournalPreview({
           <button
             type="button"
             onClick={() => setShowOptionalDetails((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6EA1FF] hover:text-blue-300"
           >
             {showOptionalDetails ? (
               <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -163,9 +163,9 @@ export function JournalPreview({
           </button>
 
           {showOptionalDetails && (
-            <div className="mt-3 grid gap-4 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 sm:grid-cols-2">
+            <div className="bento-well mt-3 grid gap-4 p-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="pv-agenda" className="block text-xs font-semibold text-zinc-700">
+                <label htmlFor="pv-agenda" className="block text-xs font-semibold text-zinc-300">
                   Agenda Kegiatan (satu poin per baris)
                 </label>
                 <textarea
@@ -173,11 +173,11 @@ export function JournalPreview({
                   rows={3}
                   value={fields.agendaText}
                   onChange={(e) => onChangeField('agendaText', e.target.value)}
-                  className="minimal-input mt-1 bg-white"
+                  className="minimal-input mt-1"
                 />
               </div>
               <div>
-                <label htmlFor="pv-result" className="block text-xs font-semibold text-zinc-700">
+                <label htmlFor="pv-result" className="block text-xs font-semibold text-zinc-300">
                   Hasil Pekerjaan
                 </label>
                 <textarea
@@ -185,7 +185,7 @@ export function JournalPreview({
                   rows={3}
                   value={fields.workResult}
                   onChange={(e) => onChangeField('workResult', e.target.value)}
-                  className="minimal-input mt-1 bg-white"
+                  className="minimal-input mt-1"
                 />
               </div>
             </div>
@@ -193,7 +193,7 @@ export function JournalPreview({
         </div>
 
         {/* Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -214,7 +214,7 @@ export function JournalPreview({
                 type="button"
                 disabled={isSaving || isCompleting}
                 onClick={() => setConfirmCompleteOpen(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full bg-[#38D399] px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:opacity-60"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 <span>Tandai Jurnal Selesai</span>
@@ -226,7 +226,7 @@ export function JournalPreview({
                 type="button"
                 disabled={isRevising}
                 onClick={() => onRevise('Edit ulang oleh murid')}
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100"
+                className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/15 px-3.5 py-2 text-sm font-medium text-amber-200 hover:bg-amber-500/25"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>{isRevising ? 'Membuka...' : 'Edit Ulang'}</span>
@@ -236,9 +236,9 @@ export function JournalPreview({
 
           <Link
             to="/dokumen"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1B1C20] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-[#23252A]"
           >
-            <FileDown className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <FileDown className="h-4 w-4 text-[#38D399]" aria-hidden="true" />
             <span>Download DOCX</span>
           </Link>
         </div>

@@ -72,14 +72,14 @@ export function DailyJournalPage() {
       title="Jurnal Harian PKL"
       description="Catat kegiatan harian berdasarkan tanggal, rapikan isian tabel Form-4 DOCX, dan simpan otomatis dengan auto-save."
       actions={
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+        <div className="inline-flex rounded-full border border-white/10 bg-[#151619] p-1">
           <button
             type="button"
             onClick={() => setTab('editor')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
               activeTab === 'editor'
-                ? 'bg-indigo-600 text-white'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-white text-zinc-950'
+                : 'text-zinc-400 hover:text-zinc-100'
             }`}
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -88,10 +88,10 @@ export function DailyJournalPage() {
           <button
             type="button"
             onClick={() => setTab('riwayat')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
               activeTab === 'riwayat'
-                ? 'bg-indigo-600 text-white'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-white text-zinc-950'
+                : 'text-zinc-400 hover:text-zinc-100'
             }`}
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
@@ -103,14 +103,14 @@ export function DailyJournalPage() {
       {activeTab === 'editor' ? (
         <>
           {/* Date Picker Bar */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="minimal-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#1B1C20] text-[#6EA1FF]">
                 <Calendar className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-medium text-slate-500">Tanggal Jurnal Aktif</p>
-                <p className="text-base font-bold text-slate-900">
+                <p className="text-xs font-medium text-zinc-400">Tanggal Jurnal Aktif</p>
+                <p className="text-base font-semibold text-white">
                   {formatIndonesianDate(activeDate, true)}
                 </p>
               </div>
@@ -121,7 +121,7 @@ export function DailyJournalPage() {
                 type="button"
                 onClick={() => setSelectedDate(shiftIsoDate(activeDate, -1))}
                 aria-label="Tanggal sebelumnya"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="minimal-btn-secondary px-3 py-1.5 text-xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Sebelumnya
@@ -137,14 +137,14 @@ export function DailyJournalPage() {
                 onChange={(e) => {
                   if (e.target.value) setSelectedDate(e.target.value);
                 }}
-                className="rounded-xl border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:border-indigo-500"
+                className="minimal-input w-auto px-3 py-1.5 text-sm"
               />
 
               <button
                 type="button"
                 onClick={() => setSelectedDate(shiftIsoDate(activeDate, 1))}
                 aria-label="Tanggal berikutnya"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="minimal-btn-secondary px-3 py-1.5 text-xs"
               >
                 Berikutnya
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -154,7 +154,7 @@ export function DailyJournalPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedDate(todayIso)}
-                  className="rounded-xl bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                  className="rounded-full bg-[#6EA1FF]/15 px-3 py-1.5 text-xs font-semibold text-[#6EA1FF] transition hover:bg-[#6EA1FF]/25"
                 >
                   Hari Ini
                 </button>
@@ -172,8 +172,8 @@ export function DailyJournalPage() {
           ) : (
             <>
               {!dayQuery.data.calendar.isEffectiveWorkday && (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm text-amber-900">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <div className="flex items-start gap-2.5 rounded-[20px] border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
                   <p>
                     {dayQuery.data.calendar.isHoliday
                       ? `Tanggal ini merupakan hari libur (${dayQuery.data.calendar.holidayName}).`
@@ -200,11 +200,11 @@ export function DailyJournalPage() {
           )}
         </>
       ) : (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="minimal-surface space-y-4 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
                 aria-hidden="true"
               />
               <input
@@ -213,7 +213,7 @@ export function DailyJournalPage() {
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder="Cari judul, unit kerja, atau isi catatan..."
                 aria-label="Cari riwayat jurnal"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:bg-white"
+                className="minimal-input py-2 pl-9 pr-3"
               />
             </div>
 
@@ -221,7 +221,7 @@ export function DailyJournalPage() {
               value={historyStatus}
               onChange={(e) => setHistoryStatus(e.target.value as JournalStatus | '')}
               aria-label="Filter status jurnal"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+              className="minimal-input w-auto px-3 py-2 text-sm"
             >
               <option value="">Semua Status</option>
               <option value="DRAFT">Draf</option>
@@ -244,7 +244,7 @@ export function DailyJournalPage() {
               description="Belum ada jurnal yang cocok dengan filter pencarianmu."
             />
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-white/[0.06]">
               {historyQuery.data.items.map((item) => (
                 <div
                   key={item.id}
@@ -252,20 +252,20 @@ export function DailyJournalPage() {
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-medium text-slate-500">
+                      <span className="text-xs font-medium text-zinc-400">
                         {formatIndonesianDate(item.date, true)}
                       </span>
                       <JournalStatusBadge status={item.status} />
                       {item.workUnit && (
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                        <span className="rounded-full border border-white/10 bg-[#1B1C20] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
                           {item.workUnit}
                         </span>
                       )}
                     </div>
-                    <h3 className="truncate text-sm font-semibold text-slate-900">
+                    <h3 className="truncate text-sm font-semibold text-zinc-100">
                       {item.title || 'Kegiatan PKL Harian'}
                     </h3>
-                    <p className="line-clamp-2 text-xs text-slate-600">
+                    <p className="line-clamp-2 text-xs text-zinc-400">
                       {item.summary || item.implementation || item.activities[0]?.rawNote}
                     </p>
                   </div>
@@ -273,7 +273,7 @@ export function DailyJournalPage() {
                   <button
                     type="button"
                     onClick={() => setSearchParams({ date: item.date })}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-600 hover:text-white"
+                    className="minimal-btn-secondary shrink-0 px-3.5 py-1.5 text-xs"
                   >
                     Buka Jurnal
                   </button>
