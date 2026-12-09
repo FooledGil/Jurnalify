@@ -23,7 +23,8 @@ Aplikasi **Jurnal PKL Smart** adalah platform web produktivitas untuk membantu m
 
 | Lapisan | Teknologi |
 | :--- | :--- |
-| **Frontend** | React 18, TypeScript (strict), Vite 6, Tailwind CSS 3.4, React Router v6, TanStack Query v5, React Hook Form + Zod, GSAP (animasi selektif + `prefers-reduced-motion`), Lucide React, Axios (dengan *single-flight refresh token interceptor*) |
+| **Frontend (Web)** | React 18, TypeScript (strict), Vite 6, Tailwind CSS 3.4, React Router v6, TanStack Query v5, React Hook Form + Zod, GSAP (animasi selektif + `prefers-reduced-motion`), Lucide React, Axios (dengan *single-flight refresh token interceptor*) |
+| **Mobile (Flutter)** | Flutter (`3.x` / Dart `3.5+`), Flutter Riverpod, GoRouter, Dio (*single-flight refresh token* + pembaca cookie `jurnal_pkl_refresh`), SharedPreferences, Image Picker, Path Provider, OpenFilex, Antarmuka Matte Obsidian Bento |
 | **Backend** | Node.js 22+, Express.js (`/api/v1`), TypeScript (strict), Prisma ORM (`@prisma/client`), Zod, JWT Access Token + Rotating `HttpOnly` Refresh Token Cookie, `bcryptjs`, Helmet, CORS, Rate Limiting, Multer (validasi magic bytes), OOXML (`jszip` + `@xmldom/xmldom`), LibreOffice headless (`soffice`), `pdf-lib` (emergency fallback) |
 | **Basis Data** | PostgreSQL (Mendukung **PostgreSQL Eksternal** maupun **Embedded Persistent PostgreSQL Lokal** berbasis `@electric-sql/pglite` + `pglite-prisma-adapter` untuk pengembangan tanpa instalasi daemon tambahan) |
 | **Pengujian** | Vitest + Supertest (Backend, 14 pengujian), Vitest + React Testing Library + jsdom (Frontend, 9 pengujian) |
@@ -64,6 +65,13 @@ jurnal-pkl-smart/
 │   │   └── __tests__/           # Suite pengujian Vitest + React Testing Library (8 pengujian)
 │   ├── Dockerfile
 │   ├── nginx.conf
+│   └── README.md
+├── mobile/                      # Aplikasi Flutter Android & Web (Matte Obsidian Bento UI)
+│   ├── lib/                     # app_router, core/ (theme, network, utils), models, providers,
+│   │                            # services/ (REST API /api/v1), widgets/, & 9 layar features/
+│   ├── test/                    # Suite pengujian unit & widget Flutter (11 pengujian)
+│   ├── android/                 # Konfigurasi runner Android (id.pklsmart.jurnal_pkl_smart)
+│   ├── web/                     # Konfigurasi runner Flutter Web
 │   └── README.md
 ├── docs/                        # Dokumentasi arsitektur, API, AI, generator DOCX/PDF, & Git branch
 ├── docker-compose.yml           # Orkestrasi PostgreSQL + Backend + Frontend
@@ -215,11 +223,21 @@ npm test
 npm run typecheck
 npm run build
 npm run lint
+
+# Mobile (Flutter): Analisis Statis, Unit/Widget Tests, Build APK & Build Web
+cd ../mobile
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+flutter build apk --debug
+flutter build web --release
 ```
 
 ---
 
 ## Dokumentasi Lengkap
+
+- [Dokumentasi Aplikasi Flutter (`mobile/`)](file:///home/archgil/Proyek/jurnal-pkl-smart/mobile/README.md)
 
 - [Dokumentasi Backend](file:///home/archgil/Proyek/jurnal-pkl-smart/backend/README.md)
 - [Dokumentasi Frontend](file:///home/archgil/Proyek/jurnal-pkl-smart/frontend/README.md)
