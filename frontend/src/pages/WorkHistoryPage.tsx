@@ -135,16 +135,16 @@ export function WorkHistoryPage() {
         </div>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-gsap-stagger className="flex flex-wrap items-center gap-2">
         {(['', 'ACTIVE', 'COMPLETED', 'ON_HOLD', 'ARCHIVED'] as const).map((st) => (
           <button
             key={st || 'ALL'}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all ${
               statusFilter === st
-                ? 'bg-indigo-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'bg-zinc-900 text-white'
+                : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
             }`}
           >
             {st === ''

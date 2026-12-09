@@ -110,36 +110,36 @@ export function CalendarPage() {
           onRetry={() => void calQuery.refetch()}
         />
       ) : (
-        <div className="space-y-6">
+        <div data-gsap-stagger className="space-y-6">
           {/* Summary KPI Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="text-xs text-slate-500">Total Hari Kerja</p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+            <div className="minimal-surface p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total Hari Kerja</p>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
                 {calQuery.data.summary.totalWorkdays} hari
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-              <p className="flex items-center gap-1 text-xs font-medium text-emerald-700">
+            <div className="minimal-surface p-4">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-emerald-700">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Jurnal Selesai
               </p>
-              <p className="mt-1 text-xl font-bold text-emerald-950">
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
                 {calQuery.data.summary.completedJournals}
               </p>
             </div>
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
-              <p className="flex items-center gap-1 text-xs font-medium text-amber-700">
+            <div className="minimal-surface p-4">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-amber-700">
                 <Clock className="h-3.5 w-3.5" /> Masih Draf
               </p>
-              <p className="mt-1 text-xl font-bold text-amber-950">
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
                 {calQuery.data.summary.draftJournals}
               </p>
             </div>
-            <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
-              <p className="flex items-center gap-1 text-xs font-medium text-rose-700">
+            <div className="minimal-surface p-4">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-rose-700">
                 <AlertCircle className="h-3.5 w-3.5" /> Belum Diisi (Lewat)
               </p>
-              <p className="mt-1 text-xl font-bold text-rose-950">
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
                 {calQuery.data.summary.missingPastWorkdayJournals}
               </p>
             </div>

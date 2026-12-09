@@ -21,9 +21,11 @@ export function ExportDialog({
   onDownload
 }: ExportDialogProps) {
   return (
-    <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
-      <h3 className="text-sm font-bold text-slate-900">Download & Ekspor Dokumen Resmi</h3>
-      <p className="mt-1 text-xs text-slate-600">
+    <div data-gsap-stagger className="minimal-surface p-5 sm:p-6">
+      <h3 className="text-sm font-semibold tracking-tight text-zinc-950">
+        Download & Ekspor Dokumen Resmi
+      </h3>
+      <p className="mt-1 text-xs text-zinc-500">
         File Microsoft Word (.docx) atau PDF dibuat otomatis dari catatanmu dengan format tabel resmi sekolah.
       </p>
 
@@ -32,7 +34,7 @@ export function ExportDialog({
           type="button"
           disabled={!canGenerate || isGenerating}
           onClick={() => onGenerate('DOCX')}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="minimal-btn-primary bg-indigo-600 hover:bg-indigo-700"
         >
           {isGenerating ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -46,7 +48,7 @@ export function ExportDialog({
           type="button"
           disabled={!canGenerate || isGenerating}
           onClick={() => onGenerate('PDF')}
-          className="inline-flex items-center gap-2 rounded-xl border border-indigo-600 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="minimal-btn-secondary"
         >
           {isGenerating ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

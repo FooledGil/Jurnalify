@@ -19,7 +19,10 @@ export function ProjectCard({ project, canEdit, onEdit, onDelete }: ProjectCardP
   const badge = PROJECT_STATUS_META[project.status];
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300">
+    <article
+      data-gsap-stagger
+      className="minimal-surface flex flex-col justify-between p-5 transition-colors hover:border-zinc-300"
+    >
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
