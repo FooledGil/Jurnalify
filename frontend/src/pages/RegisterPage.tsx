@@ -239,18 +239,18 @@ export function RegisterPage() {
   return (
     <div
       ref={pageRef}
-      className="flex min-h-screen flex-col justify-center bg-[#FAFAFA] px-4 py-8 sm:px-6"
+      className="flex min-h-screen flex-col justify-center bg-[#0C0D0F] px-4 py-8 sm:px-6"
     >
       <div className="mx-auto w-full max-w-2xl">
         {/* Header */}
         <div data-gsap-stagger className="flex flex-col items-center text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-[#151619] text-[#6EA1FF] shadow-inner">
             <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-950">
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
             Lengkapi Profil & Daftar Akun PKL
           </h1>
-          <p className="mt-1.5 max-w-md text-sm text-zinc-500">
+          <p className="mt-1.5 max-w-md text-sm text-zinc-400">
             Isi biodata & jadwal PKL satu kali saat mendaftar agar seluruh Sampul & Form DOCX langsung terisi otomatis.
           </p>
         </div>
@@ -278,19 +278,19 @@ export function RegisterPage() {
                 }}
                 className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition ${
                   active
-                    ? 'border-zinc-900 bg-white text-zinc-950 shadow-sm'
+                    ? 'border-white/40 bg-[#1B1D24] text-white shadow-sm'
                     : done
-                      ? 'border-emerald-200 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-50'
-                      : 'border-zinc-200/70 bg-white/50 text-zinc-400 cursor-default'
+                      ? 'border-[#38D399]/30 bg-[#38D399]/10 text-[#38D399] hover:bg-[#38D399]/15'
+                      : 'border-white/[0.06] bg-[#131417] text-zinc-500 cursor-default'
                 }`}
               >
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${
                     active
-                      ? 'bg-zinc-900 text-white'
+                      ? 'bg-white text-zinc-950'
                       : done
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-zinc-100 text-zinc-500'
+                        ? 'bg-[#38D399] text-zinc-950'
+                        : 'bg-zinc-100 text-zinc-400'
                   }`}
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : <StepIcon className="h-3.5 w-3.5" />}
@@ -306,7 +306,7 @@ export function RegisterPage() {
           {serverError && (
             <div
               role="alert"
-              className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
             >
               {serverError}
             </div>
@@ -316,19 +316,19 @@ export function RegisterPage() {
             <div ref={stepPanelRef}>
               {step === 0 && (
                 <div className="space-y-4">
-                  <div className="border-b border-zinc-100 pb-3">
-                    <h2 className="text-base font-semibold text-zinc-950">
+                  <div className="border-b border-white/[0.07] pb-3">
+                    <h2 className="text-base font-semibold text-white">
                       1. Akun & Biodata Peserta PKL
                     </h2>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Digunakan untuk login dan mengisi identitas peserta di Form-1 DOCX.
                     </p>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label htmlFor="reg-name" className="block text-xs font-medium text-zinc-700">
-                        Nama Lengkap <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-name" className="block text-xs font-medium text-zinc-300">
+                        Nama Lengkap <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-name"
@@ -338,13 +338,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.name && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.name.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-email" className="block text-xs font-medium text-zinc-700">
-                        Email <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-email" className="block text-xs font-medium text-zinc-300">
+                        Email <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-email"
@@ -354,12 +354,12 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.email && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.email.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-username" className="block text-xs font-medium text-zinc-700">
+                      <label htmlFor="reg-username" className="block text-xs font-medium text-zinc-300">
                         Username (opsional)
                       </label>
                       <input
@@ -370,13 +370,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.username && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.username.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.username.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-nisn" className="block text-xs font-medium text-zinc-700">
-                        NISN / Nomor Identitas <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-nisn" className="block text-xs font-medium text-zinc-300">
+                        NISN / Nomor Identitas <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-nisn"
@@ -386,30 +386,30 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.nisn && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.nisn.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.nisn.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-gender" className="block text-xs font-medium text-zinc-700">
-                        Jenis Kelamin <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-gender" className="block text-xs font-medium text-zinc-300">
+                        Jenis Kelamin <span className="text-rose-400">*</span>
                       </label>
                       <select
                         id="reg-gender"
                         {...register('gender')}
-                        className="minimal-input mt-1.5 bg-white"
+                        className="minimal-input mt-1.5"
                       >
                         <option value="L">Laki-laki (L)</option>
                         <option value="P">Perempuan (P)</option>
                       </select>
                       {errors.gender && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.gender.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.gender.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-phone" className="block text-xs font-medium text-zinc-700">
-                        Nomor HP Peserta <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-phone" className="block text-xs font-medium text-zinc-300">
+                        Nomor HP Peserta <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-phone"
@@ -419,13 +419,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.studentPhone && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.studentPhone.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.studentPhone.message}</p>
                       )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label htmlFor="reg-ttl" className="block text-xs font-medium text-zinc-700">
+                        <label htmlFor="reg-ttl" className="block text-xs font-medium text-zinc-300">
                           Tempat, Tgl Lahir
                         </label>
                         <input
@@ -437,7 +437,7 @@ export function RegisterPage() {
                         />
                       </div>
                       <div>
-                        <label htmlFor="reg-blood" className="block text-xs font-medium text-zinc-700">
+                        <label htmlFor="reg-blood" className="block text-xs font-medium text-zinc-300">
                           Gol. Darah
                         </label>
                         <input
@@ -451,8 +451,8 @@ export function RegisterPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="reg-password" className="block text-xs font-medium text-zinc-700">
-                        Password <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-password" className="block text-xs font-medium text-zinc-300">
+                        Password <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-password"
@@ -462,16 +462,16 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.password && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.password.message}</p>
                       )}
                     </div>
 
                     <div>
                       <label
                         htmlFor="reg-confirm-password"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
-                        Konfirmasi Password <span className="text-rose-500">*</span>
+                        Konfirmasi Password <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-confirm-password"
@@ -481,7 +481,7 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.confirmPassword && (
-                        <p className="mt-1 text-xs text-rose-600">
+                        <p className="mt-1 text-xs text-rose-400">
                           {errors.confirmPassword.message}
                         </p>
                       )}
@@ -492,19 +492,19 @@ export function RegisterPage() {
 
               {step === 1 && (
                 <div className="space-y-4">
-                  <div className="border-b border-zinc-100 pb-3">
-                    <h2 className="text-base font-semibold text-zinc-950">
+                  <div className="border-b border-white/[0.07] pb-3">
+                    <h2 className="text-base font-semibold text-white">
                       2. Data Sekolah & Orang Tua / Wali
                     </h2>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Mengisi bagian Identitas Peserta PKL pada lembar Form-1 secara lengkap.
                     </p>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label htmlFor="reg-school" className="block text-xs font-medium text-zinc-700">
-                        Nama Sekolah <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-school" className="block text-xs font-medium text-zinc-300">
+                        Nama Sekolah <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-school"
@@ -514,13 +514,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.schoolName && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.schoolName.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.schoolName.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-class" className="block text-xs font-medium text-zinc-700">
-                        Kelas <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-class" className="block text-xs font-medium text-zinc-300">
+                        Kelas <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-class"
@@ -530,13 +530,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.className && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.className.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.className.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-program" className="block text-xs font-medium text-zinc-700">
-                        Konsentrasi Keahlian <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-program" className="block text-xs font-medium text-zinc-300">
+                        Konsentrasi Keahlian <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-program"
@@ -546,7 +546,7 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.expertiseProgram && (
-                        <p className="mt-1 text-xs text-rose-600">
+                        <p className="mt-1 text-xs text-rose-400">
                           {errors.expertiseProgram.message}
                         </p>
                       )}
@@ -555,9 +555,9 @@ export function RegisterPage() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="reg-school-addr"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
-                        Alamat Sekolah <span className="text-rose-500">*</span>
+                        Alamat Sekolah <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-school-addr"
@@ -567,12 +567,12 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.schoolAddress && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.schoolAddress.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.schoolAddress.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-parent" className="block text-xs font-medium text-zinc-700">
+                      <label htmlFor="reg-parent" className="block text-xs font-medium text-zinc-300">
                         Nama Orang Tua / Wali
                       </label>
                       <input
@@ -587,7 +587,7 @@ export function RegisterPage() {
                     <div>
                       <label
                         htmlFor="reg-parent-phone"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
                         No. HP Orang Tua / Wali
                       </label>
@@ -603,7 +603,7 @@ export function RegisterPage() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="reg-parent-addr"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
                         Alamat Orang Tua / Wali
                       </label>
@@ -621,19 +621,19 @@ export function RegisterPage() {
 
               {step === 2 && (
                 <div className="space-y-4">
-                  <div className="border-b border-zinc-100 pb-3">
-                    <h2 className="text-base font-semibold text-zinc-950">
+                  <div className="border-b border-white/[0.07] pb-3">
+                    <h2 className="text-base font-semibold text-white">
                       3. Tempat PKL (IDUKA) & Pembimbing
                     </h2>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Melengkapi Identitas Dunia Kerja, kop Form 2–5, dan area tanda tangan.
                     </p>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="reg-company" className="block text-xs font-medium text-zinc-700">
-                        Nama Dunia Kerja (IDUKA) <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-company" className="block text-xs font-medium text-zinc-300">
+                        Nama Dunia Kerja (IDUKA) <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-company"
@@ -643,13 +643,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.companyName && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.companyName.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.companyName.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-biz" className="block text-xs font-medium text-zinc-700">
-                        Bidang Usaha / Jenis Kegiatan <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-biz" className="block text-xs font-medium text-zinc-300">
+                        Bidang Usaha / Jenis Kegiatan <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-biz"
@@ -659,16 +659,16 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.businessField && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.businessField.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.businessField.message}</p>
                       )}
                     </div>
 
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="reg-company-addr"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
-                        Alamat Dunia Kerja <span className="text-rose-500">*</span>
+                        Alamat Dunia Kerja <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-company-addr"
@@ -678,16 +678,16 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.companyAddress && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.companyAddress.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.companyAddress.message}</p>
                       )}
                     </div>
 
                     <div>
                       <label
                         htmlFor="reg-company-phone"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
-                        Nomor Telepon IDUKA <span className="text-rose-500">*</span>
+                        Nomor Telepon IDUKA <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-company-phone"
@@ -697,13 +697,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.companyPhone && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.companyPhone.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.companyPhone.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-city" className="block text-xs font-medium text-zinc-700">
-                        Kota Tempat PKL <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-city" className="block text-xs font-medium text-zinc-300">
+                        Kota Tempat PKL <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-city"
@@ -713,12 +713,12 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.city && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.city.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.city.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-leader" className="block text-xs font-medium text-zinc-700">
+                      <label htmlFor="reg-leader" className="block text-xs font-medium text-zinc-300">
                         Nama Pimpinan Dunia Kerja
                       </label>
                       <input
@@ -733,9 +733,9 @@ export function RegisterPage() {
                     <div>
                       <label
                         htmlFor="reg-instructor"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
-                        Nama Instruktur Dunia Kerja <span className="text-rose-500">*</span>
+                        Nama Instruktur Dunia Kerja <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-instructor"
@@ -745,13 +745,13 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.instructorName && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.instructorName.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.instructorName.message}</p>
                       )}
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label htmlFor="reg-teacher" className="block text-xs font-medium text-zinc-700">
-                        Nama Guru Pembimbing PKL <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-teacher" className="block text-xs font-medium text-zinc-300">
+                        Nama Guru Pembimbing PKL <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-teacher"
@@ -761,7 +761,7 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.teacherName && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.teacherName.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.teacherName.message}</p>
                       )}
                     </div>
                   </div>
@@ -770,11 +770,11 @@ export function RegisterPage() {
 
               {step === 3 && (
                 <div className="space-y-5">
-                  <div className="border-b border-zinc-100 pb-3">
-                    <h2 className="text-base font-semibold text-zinc-950">
+                  <div className="border-b border-white/[0.07] pb-3">
+                    <h2 className="text-base font-semibold text-white">
                       4. Hari Pertama Hadir & Jadwal Kerja PKL
                     </h2>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Tanggal mulai PKL tidak harus tanggal 1 — tentukan hari pertama masuk dan hari kerja sesuai aturan tempat PKL-mu.
                     </p>
                   </div>
@@ -783,9 +783,9 @@ export function RegisterPage() {
                     <div>
                       <label
                         htmlFor="reg-pkl-start"
-                        className="block text-xs font-medium text-zinc-700"
+                        className="block text-xs font-medium text-zinc-300"
                       >
-                        Tanggal Hari Pertama Masuk PKL <span className="text-rose-500">*</span>
+                        Tanggal Hari Pertama Masuk PKL <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-pkl-start"
@@ -794,18 +794,18 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {watchedStartDate && (
-                        <p className="mt-1 text-[11px] font-medium text-indigo-600">
+                        <p className="mt-1 text-[11px] font-medium text-[#6EA1FF]">
                           Mulai aktif: {formatIndonesianDate(watchedStartDate, true)}
                         </p>
                       )}
                       {errors.pklStartDate && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.pklStartDate.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.pklStartDate.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="reg-pkl-end" className="block text-xs font-medium text-zinc-700">
-                        Perkiraan Tanggal Selesai PKL <span className="text-rose-500">*</span>
+                      <label htmlFor="reg-pkl-end" className="block text-xs font-medium text-zinc-300">
+                        Perkiraan Tanggal Selesai PKL <span className="text-rose-400">*</span>
                       </label>
                       <input
                         id="reg-pkl-end"
@@ -814,15 +814,15 @@ export function RegisterPage() {
                         className="minimal-input mt-1.5"
                       />
                       {errors.pklEndDate && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.pklEndDate.message}</p>
+                        <p className="mt-1 text-xs text-rose-400">{errors.pklEndDate.message}</p>
                       )}
                     </div>
                   </div>
 
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-medium text-zinc-700">
-                        Pilih Hari Kerja di Tempat PKL <span className="text-rose-500">*</span>
+                      <p className="text-xs font-medium text-zinc-300">
+                        Pilih Hari Kerja di Tempat PKL <span className="text-rose-400">*</span>
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {WORKDAY_PRESETS.map((preset) => (
@@ -833,7 +833,7 @@ export function RegisterPage() {
                               setWorkdaysError(null);
                               setActiveWorkdays(preset.days);
                             }}
-                            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 hover:border-zinc-300 hover:text-zinc-900"
+                            className="rounded-lg border border-white/10 bg-[#1B1C20] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300 hover:border-white/25 hover:text-white"
                           >
                             {preset.label}
                           </button>
@@ -853,8 +853,8 @@ export function RegisterPage() {
                             onClick={() => toggleDay(day.id)}
                             className={`rounded-xl border py-2 text-xs font-medium transition ${
                               selected
-                                ? 'border-zinc-900 bg-zinc-900 text-white'
-                                : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50'
+                                ? 'border-white bg-white text-zinc-950'
+                                : 'border-white/10 bg-[#101114] text-zinc-400 hover:border-white/25 hover:text-white'
                             }`}
                           >
                             {day.short}
@@ -863,13 +863,13 @@ export function RegisterPage() {
                       })}
                     </div>
                     {workdaysError && (
-                      <p className="mt-1 text-xs text-rose-600">{workdaysError}</p>
+                      <p className="mt-1 text-xs text-rose-400">{workdaysError}</p>
                     )}
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <label htmlFor="reg-stime" className="block text-xs font-medium text-zinc-700">
+                      <label htmlFor="reg-stime" className="block text-xs font-medium text-zinc-300">
                         Jam Masuk (24 jam)
                       </label>
                       <input
@@ -880,7 +880,7 @@ export function RegisterPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="reg-etime" className="block text-xs font-medium text-zinc-700">
+                      <label htmlFor="reg-etime" className="block text-xs font-medium text-zinc-300">
                         Jam Pulang (24 jam)
                       </label>
                       <input
@@ -891,13 +891,13 @@ export function RegisterPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="reg-tz" className="block text-xs font-medium text-zinc-700">
+                      <label htmlFor="reg-tz" className="block text-xs font-medium text-zinc-300">
                         Zona Waktu
                       </label>
                       <select
                         id="reg-tz"
                         {...register('timezone')}
-                        className="minimal-input mt-1.5 bg-white"
+                        className="minimal-input mt-1.5"
                       >
                         <option value="Asia/Jakarta">WIB (Asia/Jakarta)</option>
                         <option value="Asia/Makassar">WITA (Asia/Makassar)</option>
@@ -910,7 +910,7 @@ export function RegisterPage() {
             </div>
 
             {/* Footer Controls */}
-            <div className="mt-7 flex items-center justify-between gap-3 border-t border-zinc-100 pt-5">
+            <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
               {step > 0 ? (
                 <button
                   type="button"
@@ -937,7 +937,7 @@ export function RegisterPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="minimal-btn-primary bg-indigo-600 hover:bg-indigo-700"
+                  className="minimal-btn-primary"
                 >
                   {isSubmitting ? (
                     <>
@@ -955,9 +955,9 @@ export function RegisterPage() {
             </div>
           </form>
 
-          <p className="mt-6 text-center text-sm text-zinc-500">
+          <p className="mt-6 text-center text-sm text-zinc-400">
             Sudah memiliki akun?{' '}
-            <Link to="/login" className="font-semibold text-zinc-900 underline-offset-4 hover:underline">
+            <Link to="/login" className="font-semibold text-white underline-offset-4 hover:underline">
               Masuk di sini
             </Link>
           </p>

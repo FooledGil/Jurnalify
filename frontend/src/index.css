@@ -4,6 +4,7 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     font-family:
       'Plus Jakarta Sans',
       'Inter',
@@ -17,34 +18,49 @@
   }
 
   body {
-    @apply bg-[#FAFAFA] text-zinc-900;
+    @apply bg-[#0C0D0F] text-zinc-100 antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   *:focus-visible {
-    @apply outline-none ring-2 ring-indigo-500/80 ring-offset-2 ring-offset-white;
+    @apply outline-none ring-2 ring-[#6EA1FF]/80 ring-offset-2 ring-offset-[#0C0D0F];
   }
 }
 
 @layer components {
   .minimal-surface {
-    @apply rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.025)];
+    @apply rounded-[22px] border border-white/[0.08] bg-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)];
+  }
+
+  .bento-well {
+    @apply rounded-2xl border border-white/[0.055] bg-[#101114];
+  }
+
+  .obsidian-hatch {
+    background-color: #131418;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.045) 0,
+      rgba(255, 255, 255, 0.045) 1px,
+      transparent 1px,
+      transparent 6px
+    );
   }
 
   .minimal-input {
-    @apply w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10;
+    @apply w-full rounded-xl border border-white/10 bg-[#101114] px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-[#6EA1FF] focus:outline-none focus:ring-2 focus:ring-[#6EA1FF]/20 disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   .minimal-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-zinc-800 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition-all hover:bg-zinc-200 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .minimal-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-all hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-[#1B1C20] px-4 py-2 text-sm font-medium text-zinc-200 transition-all hover:border-white/20 hover:bg-[#23252A] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50;
   }
 }
 
-/* Subtle clean scrollbars for workspace tables and drawers */
+/* Dark graphite scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -55,10 +71,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: #27292f;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
+  background: #3b3e47;
 }

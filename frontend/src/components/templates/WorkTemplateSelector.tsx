@@ -102,22 +102,22 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="template-selector-title"
     >
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-[22px] border border-white/10 bg-[#151619] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#1B1C20] text-[#6EA1FF]">
               <Layers className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="template-selector-title" className="text-base font-semibold text-slate-900">
+              <h2 id="template-selector-title" className="text-base font-semibold text-white">
                 Pilih Template Kegiatan
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-400">
                 Template membantu mengisi unit kerja & panduan; tetap tuliskan pekerjaan aktualmu hari ini.
               </p>
             </div>
@@ -126,7 +126,7 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
             type="button"
             onClick={onClose}
             aria-label="Tutup panel template"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -134,13 +134,13 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
 
         <div className="flex-1 overflow-y-auto p-5">
           {creating ? (
-            <div className="space-y-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
-              <h3 className="text-sm font-semibold text-slate-900">
+            <div className="bento-well space-y-4 p-4">
+              <h3 className="text-sm font-semibold text-white">
                 {editing ? 'Edit Template Kegiatan' : 'Buat Template Pribadi Baru'}
               </h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="tpl-name" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="tpl-name" className="block text-xs font-medium text-zinc-300">
                     Nama Template
                   </label>
                   <input
@@ -149,11 +149,11 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="Contoh: Integrasi REST API"
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="minimal-input mt-1"
                   />
                 </div>
                 <div>
-                  <label htmlFor="tpl-cat" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="tpl-cat" className="block text-xs font-medium text-zinc-300">
                     Kategori
                   </label>
                   <input
@@ -162,11 +162,11 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
                     placeholder="Pengembangan"
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="minimal-input mt-1"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="tpl-unit" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="tpl-unit" className="block text-xs font-medium text-zinc-300">
                     Unit Kerja Default
                   </label>
                   <input
@@ -175,11 +175,11 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                     value={formUnit}
                     onChange={(e) => setFormUnit(e.target.value)}
                     placeholder="Contoh: Pengembangan Antarmuka Aplikasi"
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="minimal-input mt-1"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="tpl-hint" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="tpl-hint" className="block text-xs font-medium text-zinc-300">
                     Panduan Pengisian (opsional)
                   </label>
                   <input
@@ -188,7 +188,7 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                     value={formHint}
                     onChange={(e) => setFormHint(e.target.value)}
                     placeholder="Sebutkan fitur atau modul yang dikerjakan..."
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="minimal-input mt-1"
                   />
                 </div>
               </div>
@@ -196,7 +196,7 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="minimal-btn-secondary px-3.5 py-2 text-xs"
                 >
                   Batal
                 </button>
@@ -204,7 +204,7 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                   type="button"
                   disabled={formName.trim().length < 2 || saveMutation.isPending}
                   onClick={() => saveMutation.mutate()}
-                  className="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="minimal-btn-primary px-3.5 py-2 text-xs"
                 >
                   {saveMutation.isPending ? 'Menyimpan...' : 'Simpan Template'}
                 </button>
@@ -215,7 +215,7 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
               <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative flex-1">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
                     aria-hidden="true"
                   />
                   <input
@@ -224,13 +224,13 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari template kegiatan..."
                     aria-label="Cari template kegiatan"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:bg-white"
+                    className="minimal-input py-2 pl-9 pr-3"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setCreating(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="minimal-btn-primary px-3.5 py-2 text-xs"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Template Baru
@@ -244,11 +244,11 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                   {filtered.map((tpl) => (
                     <div
                       key={tpl.id}
-                      className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-indigo-300 hover:bg-indigo-50/20"
+                      className="bento-well flex flex-col justify-between p-3.5 transition hover:border-white/15"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          <span className="inline-flex rounded-full border border-white/10 bg-[#1B1C20] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
                             {tpl.category}
                           </span>
                           {!tpl.isSystem && (
@@ -257,7 +257,7 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                                 type="button"
                                 onClick={() => startEdit(tpl)}
                                 aria-label={`Edit template ${tpl.name}`}
-                                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600"
+                                className="rounded p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
                               </button>
@@ -265,21 +265,21 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                                 type="button"
                                 onClick={() => setDeleting(tpl)}
                                 aria-label={`Hapus template ${tpl.name}`}
-                                className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                className="rounded p-1 text-zinc-400 hover:bg-rose-500/15 hover:text-rose-400"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           )}
                         </div>
-                        <h4 className="mt-2 text-sm font-semibold text-slate-900">{tpl.name}</h4>
+                        <h4 className="mt-2 text-sm font-semibold text-zinc-100">{tpl.name}</h4>
                         {tpl.defaultWorkUnit && (
-                          <p className="mt-0.5 text-xs font-medium text-indigo-600">
+                          <p className="mt-0.5 text-xs font-medium text-[#6EA1FF]">
                             Unit: {tpl.defaultWorkUnit}
                           </p>
                         )}
                         {tpl.promptHint && (
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                          <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                             {tpl.promptHint}
                           </p>
                         )}
@@ -290,7 +290,7 @@ export function WorkTemplateSelector({ open, onClose, onSelect }: WorkTemplateSe
                           onSelect(tpl);
                           onClose();
                         }}
-                        className="mt-3 w-full rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-600 hover:text-white"
+                        className="mt-3 w-full rounded-full border border-white/10 bg-[#1B1C20] px-3 py-1.5 text-xs font-semibold text-zinc-100 transition hover:bg-white hover:text-zinc-950"
                       >
                         Gunakan Template Ini
                       </button>

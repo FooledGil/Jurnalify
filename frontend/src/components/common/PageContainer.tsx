@@ -21,17 +21,17 @@ export function PageContainer({
   }, []);
 
   return (
-    <div ref={containerRef} className="mx-auto w-full max-w-6xl space-y-6">
+    <div ref={containerRef} className="mx-auto w-full max-w-[1320px] space-y-5">
       <div
         data-gsap-stagger
-        className="flex flex-col gap-3 border-b border-zinc-200/70 pb-5 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-100 sm:text-2xl">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 text-sm text-zinc-500">{description}</p>
+            <p className="mt-1 text-sm text-zinc-400">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

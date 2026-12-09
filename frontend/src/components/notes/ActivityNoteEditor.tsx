@@ -157,18 +157,18 @@ export function ActivityNoteEditor({
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Link existing activities */}
       {canEditBody && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="minimal-surface p-5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-semibold text-white">
               Hubungkan Aktivitas Harian yang Sudah Tercatat
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-400">
               Pilih satu atau beberapa aktivitas agar Form-5 terisi otomatis tanpa mengetik ulang.
             </p>
           </div>
 
           {allActivities.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-zinc-500">
               Belum ada aktivitas harian tercatat. Anda tetap dapat mengisi form di bawah secara manual.
             </p>
           ) : (
@@ -182,18 +182,18 @@ export function ActivityNoteEditor({
                     onClick={() => toggleActivityLink(act.id)}
                     className={`flex items-start gap-2.5 rounded-xl border p-3 text-left text-xs transition ${
                       checked
-                        ? 'border-indigo-400 bg-indigo-50/70 text-indigo-950'
-                        : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#6EA1FF]/60 bg-[#6EA1FF]/15 text-blue-100'
+                        : 'border-white/[0.08] bg-[#101114] text-zinc-300 hover:border-white/20 hover:bg-[#191B20]'
                     }`}
                   >
                     {checked ? (
-                      <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                      <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#6EA1FF]" />
                     ) : (
-                      <Square className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <Square className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
                     )}
                     <div className="min-w-0">
-                      <p className="font-semibold truncate">{act.title}</p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="truncate font-semibold">{act.title}</p>
+                      <p className="text-[11px] text-zinc-400">
                         {act.formattedDate || act.date}
                       </p>
                     </div>
@@ -206,10 +206,10 @@ export function ActivityNoteEditor({
       )}
 
       {/* Main Form-5 Editor */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="minimal-surface space-y-4 p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="sm:col-span-2">
-            <label htmlFor="note-name" className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="note-name" className="block text-xs font-semibold text-zinc-300">
               Nama Kegiatan
             </label>
             <input
@@ -220,11 +220,11 @@ export function ActivityNoteEditor({
               value={activityName}
               onChange={(e) => setActivityName(e.target.value)}
               placeholder="Contoh: Pembuatan Komponen Tabel Riwayat Pesanan"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="minimal-input mt-1"
             />
           </div>
           <div>
-            <label htmlFor="note-date" className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="note-date" className="block text-xs font-semibold text-zinc-300">
               Tanggal Kegiatan
             </label>
             <input
@@ -233,13 +233,13 @@ export function ActivityNoteEditor({
               disabled={!canEditBody}
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="minimal-input mt-1"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="note-agenda" className="block text-xs font-semibold text-slate-700">
+          <label htmlFor="note-agenda" className="block text-xs font-semibold text-zinc-300">
             Agenda Kegiatan (Jadwal / Rencana Kegiatan)
           </label>
           <textarea
@@ -248,12 +248,12 @@ export function ActivityNoteEditor({
             disabled={!canEditBody}
             value={agenda}
             onChange={(e) => setAgenda(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+            className="minimal-input mt-1"
           />
         </div>
 
         <div>
-          <label htmlFor="note-impl" className="block text-xs font-semibold text-slate-700">
+          <label htmlFor="note-impl" className="block text-xs font-semibold text-zinc-300">
             Pelaksanaan Kegiatan
           </label>
           <textarea
@@ -262,12 +262,12 @@ export function ActivityNoteEditor({
             disabled={!canEditBody}
             value={implementation}
             onChange={(e) => setImplementation(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+            className="minimal-input mt-1"
           />
         </div>
 
         <div>
-          <label htmlFor="note-process" className="block text-xs font-semibold text-slate-700">
+          <label htmlFor="note-process" className="block text-xs font-semibold text-zinc-300">
             Uraian Proses Kerja
           </label>
           <textarea
@@ -276,12 +276,12 @@ export function ActivityNoteEditor({
             disabled={!canEditBody}
             value={workProcess}
             onChange={(e) => setWorkProcess(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+            className="minimal-input mt-1"
           />
         </div>
 
         <div>
-          <label htmlFor="note-result" className="block text-xs font-semibold text-slate-700">
+          <label htmlFor="note-result" className="block text-xs font-semibold text-zinc-300">
             Hasil Pekerjaan
           </label>
           <input
@@ -290,15 +290,15 @@ export function ActivityNoteEditor({
             disabled={!canEditBody}
             value={workResult}
             onChange={(e) => setWorkResult(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+            className="minimal-input mt-1"
           />
         </div>
 
         {/* Photo attachments */}
         <div>
-          <p className="text-xs font-semibold text-slate-700">Foto Kegiatan (Form-5)</p>
+          <p className="text-xs font-semibold text-zinc-300">Foto Kegiatan (Form-5)</p>
           {canEditBody && (
-            <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/40 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+            <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border border-dashed border-[#6EA1FF]/50 bg-[#6EA1FF]/10 px-3.5 py-2 text-xs font-semibold text-[#6EA1FF] transition hover:bg-[#6EA1FF]/20">
               {uploading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
@@ -323,14 +323,14 @@ export function ActivityNoteEditor({
               {attachments.map((att) => (
                 <div
                   key={att.id}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                  className="bento-well overflow-hidden"
                 >
                   <img
                     src={resolveBackendAssetUrl(att.url)}
                     alt={att.sanitizedName}
                     className="h-24 w-full object-cover"
                   />
-                  <div className="flex items-center justify-between px-2 py-1 text-[11px] text-slate-600">
+                  <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] text-zinc-400">
                     <span className="truncate">{att.sanitizedName}</span>
                     {canEditBody && (
                       <button
@@ -339,7 +339,7 @@ export function ActivityNoteEditor({
                           setAttachments((prev) => prev.filter((p) => p.id !== att.id))
                         }
                         aria-label={`Lepas foto ${att.sanitizedName}`}
-                        className="text-rose-500 hover:text-rose-700"
+                        className="text-rose-400 hover:text-rose-300"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -352,20 +352,20 @@ export function ActivityNoteEditor({
         </div>
 
         {/* Instructor Note Box Info (automatically kept empty for print/signing) */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <p className="block text-xs font-semibold text-slate-800">
+        <div className="bento-well p-4">
+          <p className="block text-xs font-semibold text-zinc-200">
             Catatan Instruktur Dunia Kerja (Form-5 DOCX)
           </p>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-zinc-400">
             Kolom Catatan Instruktur dan Paraf pada file DOCX otomatis dikosongkan agar siap diisi/diparaf pembimbing saat dicetak.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
           <button
             type="button"
             onClick={() => setShowDocPreview((s) => !s)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="minimal-btn-secondary px-3.5 py-2 text-xs"
           >
             <Eye className="h-4 w-4" />
             {showDocPreview ? 'Tutup Preview Form-5' : 'Preview Dokumen Form-5'}
@@ -376,7 +376,7 @@ export function ActivityNoteEditor({
               <button
                 type="button"
                 onClick={onCancel}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700"
+                className="minimal-btn-secondary px-4 py-2 text-xs"
               >
                 Batal
               </button>
@@ -384,7 +384,7 @@ export function ActivityNoteEditor({
             <button
               type="submit"
               disabled={isSaving || (!activityName.trim() && selectedActivityIds.length === 0)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="minimal-btn-primary"
             >
               {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               <span>{initialNote ? 'Perbarui Catatan' : 'Simpan Catatan Kegiatan'}</span>
@@ -395,36 +395,36 @@ export function ActivityNoteEditor({
 
       {/* Form-5 Preview Card */}
       {showDocPreview && (
-        <div className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm">
-          <p className="text-center text-sm font-bold uppercase tracking-wide text-slate-900">
+        <div className="minimal-surface p-6">
+          <p className="text-center text-sm font-semibold uppercase tracking-widest text-[#6EA1FF]">
             FORM-5 — CATATAN KEGIATAN PKL (PREVIEW)
           </p>
           <div className="mt-4 space-y-3 text-sm">
-            <div className="rounded-lg border border-slate-800 p-3">
-              <p className="text-xs font-bold uppercase text-slate-500">Nama Kegiatan</p>
-              <p className="mt-1 font-semibold text-slate-900">{activityName || '-'}</p>
+            <div className="bento-well p-3.5">
+              <p className="text-[11px] font-semibold uppercase text-zinc-500">Nama Kegiatan</p>
+              <p className="mt-1 font-semibold text-white">{activityName || '-'}</p>
             </div>
-            <div className="rounded-lg border border-slate-800 p-3">
-              <p className="text-xs font-bold uppercase text-slate-500">Agenda Kegiatan</p>
-              <p className="mt-1 whitespace-pre-wrap text-slate-800">{agenda || '-'}</p>
+            <div className="bento-well p-3.5">
+              <p className="text-[11px] font-semibold uppercase text-zinc-500">Agenda Kegiatan</p>
+              <p className="mt-1 whitespace-pre-wrap text-zinc-200">{agenda || '-'}</p>
             </div>
-            <div className="rounded-lg border border-slate-800 p-3">
-              <p className="text-xs font-bold uppercase text-slate-500">
+            <div className="bento-well p-3.5">
+              <p className="text-[11px] font-semibold uppercase text-zinc-500">
                 Pelaksanaan Kegiatan & Uraian Proses Kerja
               </p>
-              <p className="mt-1 whitespace-pre-wrap text-slate-800">{implementation || '-'}</p>
+              <p className="mt-1 whitespace-pre-wrap text-zinc-200">{implementation || '-'}</p>
               {workProcess && (
-                <p className="mt-2 whitespace-pre-wrap text-slate-700">{workProcess}</p>
+                <p className="mt-2 whitespace-pre-wrap text-zinc-300">{workProcess}</p>
               )}
               {workResult && (
-                <p className="mt-2 text-slate-800">
+                <p className="mt-2 text-zinc-200">
                   <strong>Hasil:</strong> {workResult}
                 </p>
               )}
             </div>
-            <div className="rounded-lg border border-slate-800 p-3">
-              <p className="text-xs font-bold uppercase text-slate-500">Catatan Instruktur</p>
-              <p className="mt-1 text-slate-700">
+            <div className="bento-well p-3.5">
+              <p className="text-[11px] font-semibold uppercase text-zinc-500">Catatan Instruktur</p>
+              <p className="mt-1 text-zinc-400">
                 {instructorNote || '(Diisi oleh instruktur dunia kerja)'}
               </p>
             </div>

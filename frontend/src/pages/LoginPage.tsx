@@ -59,17 +59,17 @@ export function LoginPage() {
   return (
     <div
       ref={pageRef}
-      className="flex min-h-screen flex-col justify-center bg-[#FAFAFA] px-4 py-12 sm:px-6 lg:px-8"
+      className="flex min-h-screen flex-col justify-center bg-[#0C0D0F] px-4 py-12 sm:px-6 lg:px-8"
     >
       <div className="mx-auto w-full max-w-md">
         <div data-gsap-stagger className="flex flex-col items-center text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm">
-            <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#151619] text-white shadow-inner">
+            <BookOpenCheck className="h-5 w-5 text-[#6EA1FF]" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-950">
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-100">
             Masuk ke Jurnal PKL Smart
           </h1>
-          <p className="mt-1.5 text-sm text-zinc-500">
+          <p className="mt-1.5 text-sm text-zinc-400">
             Catat kegiatan PKL harian dengan cepat dan unduh file Word (.docx) resmi siap cetak.
           </p>
         </div>
@@ -78,7 +78,7 @@ export function LoginPage() {
           {serverError && (
             <div
               role="alert"
-              className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
             >
               {serverError}
             </div>
@@ -88,7 +88,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="login-identifier"
-                className="block text-xs font-medium text-zinc-700"
+                className="block text-xs font-medium text-zinc-300"
               >
                 Email atau Username
               </label>
@@ -101,14 +101,14 @@ export function LoginPage() {
                 className="minimal-input mt-1.5"
               />
               {errors.identifier && (
-                <p className="mt-1 text-xs text-rose-600">{errors.identifier.message}</p>
+                <p className="mt-1 text-xs text-rose-400">{errors.identifier.message}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-xs font-medium text-zinc-700"
+                className="block text-xs font-medium text-zinc-300"
               >
                 Password
               </label>
@@ -125,13 +125,13 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-zinc-400 hover:text-zinc-700"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-zinc-500 hover:text-zinc-200"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>
+                <p className="mt-1 text-xs text-rose-400">{errors.password.message}</p>
               )}
             </div>
 
@@ -150,8 +150,8 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 border-t border-zinc-100 pt-5">
-            <p className="text-center text-xs font-medium text-zinc-500">
+          <div className="mt-6 border-t border-white/[0.07] pt-5">
+            <p className="text-center text-xs font-medium text-zinc-400">
               Baru pertama kali menggunakan?
             </p>
             <Link

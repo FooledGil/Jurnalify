@@ -6,22 +6,25 @@ import {
   Bell,
   Calendar,
   CheckCircle2,
-  ClipboardCheck,
-  FileDown,
-  FileWarning,
-  Loader2,
-  UserCheck
+  FileWarning
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '../components/common/ErrorState';
 import { JournalStatusBadge } from '../components/common/JournalStatusBadge';
 import { LoadingState } from '../components/common/LoadingState';
+import {
+  ActivityRhythmChartCard,
+  DocumentScoreAndRecentCard,
+  MiniCalendarAttendanceCard,
+  StatusDonutCard
+} from '../components/dashboard/DashboardCharts';
 import { DashboardStats } from '../components/dashboard/DashboardStats';
 import { QuickJournalEntry } from '../components/dashboard/QuickJournalEntry';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { animatePageEntrance } from '../lib/animations';
 import { getApiErrorMessage } from '../lib/apiClient';
+import { calendarService } from '../services/calendar.service';
 import { dashboardService } from '../services/dashboard.service';
 import { documentsService } from '../services/documents.service';
 
@@ -39,6 +42,21 @@ export function DashboardPage() {
   const recentQuery = useQuery({
     queryKey: ['dashboard', 'recent', activeStudentId],
     queryFn: () => dashboardService.getRecentActivities({ studentId: activeStudentId, limit: 5 })
+  });
+
+  const todayParts = summaryQuery.data?.todayLocal?.split('-').map(Number);
+  const activeYear = todayParts?.[0];
+  const activeMonth = todayParts?.[1];
+
+  const calendarQuery = useQuery({
+    queryKey: ['calendar', 'month', activeYear, activeMonth, activeStudentId],
+    queryFn: () =>
+      calendarService.getMonth({
+        year: activeYear,
+        month: activeMonth,
+        studentId: activeStudentId
+      }),
+    enabled: Boolean(activeYear && activeMonth)
   });
 
   useEffect(() => {
@@ -87,34 +105,38 @@ export function DashboardPage() {
   }
 
   const summary = summaryQuery.data;
+  const calendarDays = calendarQuery.data?.days ?? [];
+  const monthLabel = calendarQuery.data
+    ? `${calendarQuery.data.monthName} ${calendarQuery.data.year}`
+    : summary.formattedToday.split(', ')[1]?.replace(/^\d+\s+/, '') || 'Bulan Ini';
 
   return (
-    <div ref={pageRef} className="mx-auto w-full max-w-6xl space-y-6">
-      {/* Minimalist Editorial Header */}
-      <section data-tour="dash-header" data-gsap-stagger className="border-b border-zinc-200/70 pb-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div ref={pageRef} className="mx-auto w-full max-w-[1320px] space-y-5">
+      {/* Matte Obsidian Editorial Overview Header */}
+      <section data-tour="dash-header" data-gsap-stagger className="border-b border-white/[0.07] pb-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-600">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#6EA1FF]">
               {summary.formattedToday}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
               {summary.greeting}, {user?.name}
             </h1>
             <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${
                   summary.scheduleStatus.isWorkday
-                    ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
+                    ? 'border-[#38D399]/30 bg-[#38D399]/10 text-[#38D399]'
                     : summary.scheduleStatus.isHoliday
-                      ? 'border-amber-200 bg-amber-50/70 text-amber-800'
-                      : 'border-zinc-200 bg-white text-zinc-600'
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                      : 'border-white/10 bg-[#151619] text-zinc-400'
                 }`}
               >
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 {summary.scheduleStatus.scheduleLabel}
               </span>
               {summary.scheduleStatus.isWorkday && (
-                <span className="rounded-full border border-zinc-200 bg-white px-2.5 py-1 font-medium tabular-nums text-zinc-600">
+                <span className="rounded-full border border-white/10 bg-[#151619] px-3 py-1 font-medium tabular-nums text-zinc-300">
                   Jam Kerja: {summary.scheduleStatus.workHours.startTime} –{' '}
                   {summary.scheduleStatus.workHours.endTime}
                 </span>
@@ -126,15 +148,15 @@ export function DashboardPage() {
             {summary.notifications.pendingCount > 0 ? (
               <Link
                 to="/jurnal"
-                className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50/70 px-3.5 py-1.5 text-xs font-medium text-amber-900 transition hover:bg-amber-100/80"
+                className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/15"
               >
-                <Bell className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                <Bell className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                 <span>{summary.notifications.pendingCount} jurnal perlu diselesaikan</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             ) : (
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 text-xs font-medium text-emerald-800">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#38D399]/30 bg-[#38D399]/10 px-3.5 py-1.5 text-xs font-medium text-[#38D399]">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Semua jurnal hari kerja telah lengkap</span>
               </div>
             )}
@@ -142,7 +164,7 @@ export function DashboardPage() {
             {!summary.profileCompleteness.isComplete && (
               <Link
                 to="/profil"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6EA1FF] hover:text-blue-300"
               >
                 <FileWarning className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -154,88 +176,17 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Clean Minimalist 3-Step Workflow Cards */}
-      <section data-gsap-stagger className="grid gap-3 sm:grid-cols-3">
-        <div data-tour="dash-profil-card" className="minimal-surface flex items-start gap-3 p-4">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
-            <UserCheck className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-zinc-900">1. Identitas PKL</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">
-              {summary.profileCompleteness.isComplete
-                ? 'Biodata & jadwal PKL siap mengisi Sampul DOCX otomatis.'
-                : `Baru ${summary.profileCompleteness.percentage}% terisi untuk kop dokumen.`}
-            </p>
-            <Link
-              to="/profil"
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
-            >
-              {summary.profileCompleteness.isComplete ? 'Sudah Lengkap ✓' : 'Lengkapi Data Form-1'}
-            </Link>
-          </div>
-        </div>
-
-        <div data-tour="dash-absen-card" className="minimal-surface flex items-start gap-3 p-4">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
-            <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-zinc-900">2. Catat Kegiatan & Absen</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">
-              Tulis kegiatan singkat di bawah & catat hadir harian.
-            </p>
-            <Link
-              to="/kehadiran"
-              data-tour="dash-absen-link"
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
-            >
-              Buka Absen 1-Klik <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-        </div>
-
-        <div data-tour="download-docx-card" className="minimal-surface flex flex-col justify-between gap-2.5 p-4">
-          <div>
-            <p className="text-xs font-semibold text-zinc-900">3. Unduh File Word (.docx)</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">
-              Langsung jadi file Microsoft Word rapi siap dicetak.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              disabled={downloadMonthDocxMutation.isPending || downloadingDocx}
-              onClick={() => downloadMonthDocxMutation.mutate(summary.todayLocal)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50"
-            >
-              {downloadMonthDocxMutation.isPending || downloadingDocx ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <FileDown className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              )}
-              <span>Download DOCX Bulan Ini</span>
-            </button>
-            <Link
-              to="/dokumen"
-              className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
-            >
-              Pilih Form Lain
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* Unfinished Past Workdays Notice */}
       {summary.notifications.missingWorkdayCount > 0 && (
         <div
           data-gsap-stagger
-          className="flex flex-col justify-between gap-3 rounded-2xl border border-rose-200/80 bg-rose-50/60 px-4 py-3 text-sm text-rose-900 sm:flex-row sm:items-center"
+          className="flex flex-col justify-between gap-3 rounded-[20px] border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 sm:flex-row sm:items-center"
         >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
             <p className="text-xs sm:text-sm">
-              Terdapat <strong>{summary.notifications.missingWorkdayCount} hari kerja</strong> bulan ini yang belum memiliki jurnal:{' '}
+              Terdapat <strong>{summary.notifications.missingWorkdayCount} hari kerja</strong> bulan
+              ini yang belum memiliki jurnal:{' '}
               {summary.notifications.missingDates
                 .slice(0, 3)
                 .map((d) => d.formattedDate)
@@ -246,7 +197,7 @@ export function DashboardPage() {
           {summary.notifications.missingDates[0] && (
             <Link
               to={`/jurnal?date=${summary.notifications.missingDates[0].date}`}
-              className="shrink-0 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-rose-700"
+              className="shrink-0 rounded-full bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500"
             >
               Lengkapi Sekarang
             </Link>
@@ -254,7 +205,7 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* 4 Minimalist Stat Tiles */}
+      {/* 4 Matte Obsidian Stat Tiles */}
       <DashboardStats
         journalsThisMonth={summary.stats.journalsThisMonth}
         pendingJournals={summary.stats.pendingJournals}
@@ -262,31 +213,73 @@ export function DashboardPage() {
         totalActivitiesRecorded={summary.stats.totalActivitiesRecorded}
       />
 
-      {/* Quick Journal Entry */}
-      <div id="quick-journal-card" data-tour="quick-journal" data-gsap-stagger>
-        <QuickJournalEntry
-          todayLocal={summary.todayLocal}
-          formattedToday={summary.formattedToday}
-          scheduleLabel={summary.scheduleStatus.scheduleLabel}
-          isWorkday={summary.scheduleStatus.isWorkday}
-          existingTodayJournal={summary.todayJournal}
-        />
+      {/* Outcrowd-style Row 1: Hatched Bar Chart (8 col) + Calendar Mini & Attendance Well (4 col) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <ActivityRhythmChartCard
+            totalActivities={summary.stats.totalActivitiesRecorded}
+            journalsThisMonth={summary.stats.journalsThisMonth}
+            attendancePercentage={summary.stats.attendancePercentage}
+            days={calendarDays}
+          />
+        </div>
+        <div className="lg:col-span-4">
+          <MiniCalendarAttendanceCard
+            monthLabel={monthLabel}
+            todayLocal={summary.todayLocal}
+            days={calendarDays}
+            attendancePercentage={summary.stats.attendancePercentage}
+            journalsThisMonth={summary.stats.journalsThisMonth}
+          />
+        </div>
       </div>
 
-      {/* Recent Activities */}
+      {/* Outcrowd-style Row 2: Quick Journal Bento (6 col) + Donut Ring (3 col) + Tick Score & Recent (3 col) */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div id="quick-journal-card" data-tour="quick-journal" data-gsap-stagger className="xl:col-span-6">
+          <QuickJournalEntry
+            todayLocal={summary.todayLocal}
+            formattedToday={summary.formattedToday}
+            scheduleLabel={summary.scheduleStatus.scheduleLabel}
+            isWorkday={summary.scheduleStatus.isWorkday}
+            existingTodayJournal={summary.todayJournal}
+          />
+        </div>
+
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatusDonutCard
+            journalsThisMonth={summary.stats.journalsThisMonth}
+            pendingJournals={summary.stats.pendingJournals}
+            totalActivitiesRecorded={summary.stats.totalActivitiesRecorded}
+            profilePercentage={summary.profileCompleteness.percentage}
+          />
+        </div>
+
+        <div className="md:col-span-6 xl:col-span-3">
+          <DocumentScoreAndRecentCard
+            profilePercentage={summary.profileCompleteness.percentage}
+            isProfileComplete={summary.profileCompleteness.isComplete}
+            recentItems={recentQuery.data ?? []}
+            onDownloadMonthDocx={() => downloadMonthDocxMutation.mutate(summary.todayLocal)}
+            isDownloading={downloadMonthDocxMutation.isPending || downloadingDocx}
+          />
+        </div>
+      </div>
+
+      {/* Full Recent Activities Table Bento */}
       <section data-gsap-stagger className="minimal-surface p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-zinc-950">
+            <h2 className="text-base font-semibold tracking-tight text-white">
               Aktivitas Terakhir
             </h2>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-400">
               Riwayat pencatatan jurnal harian terbaru beserta statusnya
             </p>
           </div>
           <Link
             to="/jurnal?tab=riwayat"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:text-zinc-950"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1B1C20] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/20 hover:text-white"
           >
             <span>Lihat Seluruh Riwayat</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -301,27 +294,27 @@ export function DashboardPage() {
             onRetry={() => void recentQuery.refetch()}
           />
         ) : !recentQuery.data || recentQuery.data.length === 0 ? (
-          <p className="py-8 text-center text-sm text-zinc-400">
+          <p className="py-8 text-center text-sm text-zinc-500">
             Belum ada jurnal yang tercatat. Mulai isi catatan kegiatan hari ini di atas.
           </p>
         ) : (
-          <div className="divide-y divide-zinc-100">
+          <div className="divide-y divide-white/[0.06]">
             {recentQuery.data.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-zinc-500">{item.formattedDate}</span>
+                    <span className="text-xs font-medium text-zinc-400">{item.formattedDate}</span>
                     <JournalStatusBadge status={item.status} />
                   </div>
-                  <h3 className="truncate text-sm font-semibold text-zinc-900">{item.title}</h3>
-                  <p className="line-clamp-2 text-xs text-zinc-500">{item.summary}</p>
+                  <h3 className="truncate text-sm font-semibold text-zinc-100">{item.title}</h3>
+                  <p className="line-clamp-2 text-xs text-zinc-400">{item.summary}</p>
                 </div>
                 <Link
                   to={`/jurnal?date=${item.date}`}
-                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 sm:self-center"
+                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-white/10 bg-[#1B1C20] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-[#23252A] sm:self-center"
                 >
                   <span>Lihat Detail</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

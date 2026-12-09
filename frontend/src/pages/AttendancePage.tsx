@@ -21,22 +21,22 @@ const QUICK_STATUS_OPTIONS: Array<{
   {
     value: 'PRESENT',
     label: 'Hadir',
-    activeClass: 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-500'
+    activeClass: 'border-[#38D399]/60 bg-[#38D399]/15 text-[#38D399] ring-1 ring-[#38D399]/50'
   },
   {
     value: 'SICK',
     label: 'Sakit',
-    activeClass: 'border-amber-500 bg-amber-50 text-amber-800 ring-1 ring-amber-500'
+    activeClass: 'border-amber-400/60 bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/50'
   },
   {
     value: 'PERMITTED',
     label: 'Izin',
-    activeClass: 'border-blue-500 bg-blue-50 text-blue-800 ring-1 ring-blue-500'
+    activeClass: 'border-[#6EA1FF]/60 bg-[#6EA1FF]/15 text-[#6EA1FF] ring-1 ring-[#6EA1FF]/50'
   },
   {
     value: 'ABSENT',
     label: 'Tanpa Keterangan',
-    activeClass: 'border-rose-500 bg-rose-50 text-rose-800 ring-1 ring-rose-500'
+    activeClass: 'border-rose-400/60 bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/50'
   }
 ];
 
@@ -129,7 +129,7 @@ export function AttendancePage() {
             aria-label="Bulan kehadiran"
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium"
+            className="rounded-full border border-white/10 bg-[#151619] px-3.5 py-2 text-sm font-medium text-zinc-100"
           >
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
               <option key={m} value={m}>
@@ -141,7 +141,7 @@ export function AttendancePage() {
             aria-label="Tahun kehadiran"
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium"
+            className="rounded-full border border-white/10 bg-[#151619] px-3.5 py-2 text-sm font-medium text-zinc-100"
           >
             {[initYear - 1, initYear, initYear + 1].map((y) => (
               <option key={y} value={y}>
@@ -160,42 +160,42 @@ export function AttendancePage() {
           onRetry={() => void summaryQuery.refetch()}
         />
       ) : (
-        <div data-gsap-stagger className="space-y-6">
+        <div data-gsap-stagger className="space-y-5">
           {/* Monthly Recap Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <div className="minimal-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700">Hadir</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-[#38D399]">Hadir</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
                 {summaryQuery.data.present}
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-amber-700">Sakit</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-amber-400">Sakit</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
                 {summaryQuery.data.sick}
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-blue-700">Izin</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-[#6EA1FF]">Izin</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
                 {summaryQuery.data.permitted}
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-rose-700">Tanpa Keterangan</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-rose-400">Tanpa Keterangan</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
                 {summaryQuery.data.absent}
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total Hari Kerja</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">Total Hari Kerja</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
                 {summaryQuery.data.totalWorkdays}
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-indigo-700">Persentase Hadir</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-[#38D399]">Persentase Hadir</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
                 {summaryQuery.data.attendancePercentage}%
               </p>
             </div>
@@ -204,10 +204,10 @@ export function AttendancePage() {
           {/* 1-Click Student Attendance Card */}
           <section className="minimal-surface p-5">
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-slate-900">Catat Kehadiran Harian</h2>
+              <ClipboardCheck className="h-5 w-5 text-[#6EA1FF]" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-white">Catat Kehadiran Harian</h2>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-zinc-400">
               Pilih status kehadiran lalu simpan. Data otomatis masuk ke rekap Form-3 saat ekspor DOCX.
             </p>
 
@@ -219,10 +219,10 @@ export function AttendancePage() {
                     key={opt.value}
                     type="button"
                     onClick={() => setCheckinStatus(opt.value)}
-                    className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
                       selected
                         ? opt.activeClass
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                        : 'border-white/10 bg-[#1B1C20] text-zinc-300 hover:bg-[#23252A]'
                     }`}
                   >
                     {opt.label}
@@ -233,7 +233,7 @@ export function AttendancePage() {
 
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <div>
-                <label htmlFor="att-date" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="att-date" className="block text-xs font-medium text-zinc-300">
                   Tanggal
                 </label>
                 <input
@@ -242,11 +242,11 @@ export function AttendancePage() {
                   max={todayIso}
                   value={checkinDate}
                   onChange={(e) => setCheckinDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="minimal-input mt-1"
                 />
               </div>
               <div>
-                <label htmlFor="att-notes" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="att-notes" className="block text-xs font-medium text-zinc-300">
                   Catatan (opsional)
                 </label>
                 <input
@@ -255,7 +255,7 @@ export function AttendancePage() {
                   value={checkinNotes}
                   onChange={(e) => setCheckinNotes(e.target.value)}
                   placeholder="Keterangan izin/sakit..."
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="minimal-input mt-1"
                 />
               </div>
               <div className="flex items-end">
@@ -263,12 +263,12 @@ export function AttendancePage() {
                   type="button"
                   disabled={recordMutation.isPending}
                   onClick={() => recordMutation.mutate()}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="minimal-btn-primary w-full"
                 >
                   {recordMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   )}
                   <span>Simpan Kehadiran</span>
                 </button>
@@ -292,25 +292,25 @@ export function AttendancePage() {
       {/* Direct Status Edit Modal */}
       {editingRow && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-att-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 id="edit-att-title" className="text-base font-bold text-slate-900">
+          <div className="minimal-surface w-full max-w-md p-6 shadow-2xl">
+            <h3 id="edit-att-title" className="text-base font-semibold text-white">
               Ubah Status Kehadiran ({formatIndonesianDate(editingRow.date, true)})
             </h3>
             <div className="mt-4 space-y-3">
               <div>
-                <label htmlFor="edit-att-status" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="edit-att-status" className="block text-xs font-medium text-zinc-300">
                   Status Kehadiran
                 </label>
                 <select
                   id="edit-att-status"
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as AttendanceStatus)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="minimal-input mt-1"
                 >
                   <option value="PRESENT">Hadir</option>
                   <option value="SICK">Sakit</option>
@@ -321,7 +321,7 @@ export function AttendancePage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="edit-att-notes" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="edit-att-notes" className="block text-xs font-medium text-zinc-300">
                   Catatan (opsional)
                 </label>
                 <input
@@ -329,7 +329,7 @@ export function AttendancePage() {
                   type="text"
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="minimal-input mt-1"
                 />
               </div>
             </div>
@@ -337,7 +337,7 @@ export function AttendancePage() {
               <button
                 type="button"
                 onClick={() => setEditingRow(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700"
+                className="minimal-btn-secondary px-4 py-2 text-xs"
               >
                 Batal
               </button>
@@ -345,7 +345,7 @@ export function AttendancePage() {
                 type="button"
                 disabled={directUpdateMutation.isPending}
                 onClick={() => directUpdateMutation.mutate()}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="minimal-btn-primary px-4 py-2 text-xs"
               >
                 {directUpdateMutation.isPending ? 'Menyimpan...' : 'Simpan Status'}
               </button>
