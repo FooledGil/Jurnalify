@@ -25,6 +25,7 @@ flutter pub get
 flutter analyze --no-fatal-infos
 flutter test
 flutter build apk --debug
+flutter build apk --release --android-skip-build-dependency-validation
 flutter build web --release
 
 # Jalankan di Android Emulator / perangkat terhubung
@@ -33,5 +34,17 @@ flutter run
 # Atau gunakan URL backend khusus (mis. IP LAN untuk HP fisik)
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3000/api/v1
 ```
+
+## Build via Docker (`jurnal-pkl-flutter:3.50.2`) & GitHub Release APK
+
+Jika membangun di lingkungan Docker lokal tanpa SDK Flutter di host, mount direktori `mobile/` ke `/work`:
+
+```bash
+cd mobile
+docker run --rm -v "$(pwd):/work" -w /work jurnal-pkl-flutter:3.50.2 \
+  flutter build apk --release --android-skip-build-dependency-validation
+```
+
+Selain build lokal, setiap tag versi `v*` yang didorong ke repositori GitHub [`FooledGil/Jurnalify`](https://github.com/FooledGil/Jurnalify) otomatis menjalankan workflow `.github/workflows/build-apk.yml` untuk mengompilasi Release APK dan melampirkannya ke halaman **GitHub Releases**.
 
 > Pengguna juga dapat mengubah URL Server Backend kapan saja langsung dari tombol **Atur URL Backend API** di halaman Login atau menu **Pengaturan**.
