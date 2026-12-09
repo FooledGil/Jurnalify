@@ -116,9 +116,9 @@ export function WorkHistoryPage() {
           <button
             type="button"
             onClick={() => setTemplateDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="minimal-btn-secondary px-3.5 py-2 text-xs"
           >
-            <Layers className="h-4 w-4 text-indigo-600" />
+            <Layers className="h-4 w-4 text-[#6EA1FF]" />
             Kelola Template Kegiatan
           </button>
 
@@ -126,7 +126,7 @@ export function WorkHistoryPage() {
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="minimal-btn-primary px-3.5 py-2 text-xs"
             >
               <Plus className="h-4 w-4" />
               Proyek Baru
@@ -141,10 +141,10 @@ export function WorkHistoryPage() {
             key={st || 'ALL'}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
               statusFilter === st
-                ? 'bg-zinc-900 text-white'
-                : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
+                ? 'bg-white font-semibold text-zinc-950'
+                : 'border border-white/10 bg-[#151619] text-zinc-400 hover:border-white/20 hover:text-white'
             }`}
           >
             {st === ''
@@ -169,7 +169,7 @@ export function WorkHistoryPage() {
         />
       ) : !projectsQuery.data || projectsQuery.data.length === 0 ? (
         <EmptyState
-          icon={<FolderKanban className="h-6 w-6 text-slate-400" />}
+          icon={<FolderKanban className="h-6 w-6 text-zinc-400" />}
           title="Belum ada proyek pekerjaan"
           description="Buat proyek untuk mengelompokkan pekerjaan PKL yang berjalan selama beberapa hari."
           action={
@@ -177,7 +177,7 @@ export function WorkHistoryPage() {
               <button
                 type="button"
                 onClick={openCreate}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="minimal-btn-primary px-4 py-2 text-xs"
               >
                 Buat Proyek Pertama
               </button>
@@ -200,18 +200,18 @@ export function WorkHistoryPage() {
 
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="proj-modal-title"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h2 id="proj-modal-title" className="text-base font-bold text-slate-900">
+          <div className="minimal-surface w-full max-w-lg p-6 shadow-2xl">
+            <h2 id="proj-modal-title" className="text-base font-semibold text-white">
               {editing ? 'Edit Proyek PKL' : 'Tambah Proyek PKL Baru'}
             </h2>
             <div className="mt-4 space-y-3">
               <div>
-                <label htmlFor="proj-name" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="proj-name" className="block text-xs font-medium text-zinc-300">
                   Nama Proyek
                 </label>
                 <input
@@ -220,11 +220,11 @@ export function WorkHistoryPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Portal Layanan Pelanggan"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="minimal-input mt-1"
                 />
               </div>
               <div>
-                <label htmlFor="proj-unit" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="proj-unit" className="block text-xs font-medium text-zinc-300">
                   Unit Kerja / Divisi
                 </label>
                 <input
@@ -233,11 +233,11 @@ export function WorkHistoryPage() {
                   value={workUnit}
                   onChange={(e) => setWorkUnit(e.target.value)}
                   placeholder="Contoh: Pengembangan Frontend"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="minimal-input mt-1"
                 />
               </div>
               <div>
-                <label htmlFor="proj-desc" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="proj-desc" className="block text-xs font-medium text-zinc-300">
                   Deskripsi Proyek
                 </label>
                 <textarea
@@ -246,12 +246,12 @@ export function WorkHistoryPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Ringkasan tujuan dan lingkup proyek..."
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="minimal-input mt-1"
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="proj-start" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="proj-start" className="block text-xs font-medium text-zinc-300">
                     Tanggal Mulai
                   </label>
                   <input
@@ -259,18 +259,18 @@ export function WorkHistoryPage() {
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className="minimal-input mt-1"
                   />
                 </div>
                 <div>
-                  <label htmlFor="proj-status" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="proj-status" className="block text-xs font-medium text-zinc-300">
                     Status Proyek
                   </label>
                   <select
                     id="proj-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as ProjectStatus)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="minimal-input mt-1"
                   >
                     <option value="ACTIVE">Aktif</option>
                     <option value="COMPLETED">Selesai</option>
@@ -285,7 +285,7 @@ export function WorkHistoryPage() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700"
+                className="minimal-btn-secondary px-4 py-2 text-xs"
               >
                 Batal
               </button>
@@ -293,7 +293,7 @@ export function WorkHistoryPage() {
                 type="button"
                 disabled={name.trim().length < 2 || saveMutation.isPending}
                 onClick={() => saveMutation.mutate()}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="minimal-btn-primary px-4 py-2 text-xs"
               >
                 {saveMutation.isPending ? 'Menyimpan...' : 'Simpan Proyek'}
               </button>

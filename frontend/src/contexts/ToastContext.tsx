@@ -22,20 +22,20 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const VARIANT_STYLES: Record<ToastVariant, { bg: string; icon: React.ReactNode }> = {
   success: {
-    bg: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    icon: <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" aria-hidden="true" />
+    bg: 'border-[#38D399]/30 bg-[#151619] text-zinc-100',
+    icon: <CheckCircle2 className="h-5 w-5 text-[#38D399] shrink-0" aria-hidden="true" />
   },
   error: {
-    bg: 'border-rose-200 bg-rose-50 text-rose-900',
-    icon: <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" aria-hidden="true" />
+    bg: 'border-rose-500/35 bg-[#151619] text-zinc-100',
+    icon: <AlertCircle className="h-5 w-5 text-rose-400 shrink-0" aria-hidden="true" />
   },
   warning: {
-    bg: 'border-amber-200 bg-amber-50 text-amber-900',
-    icon: <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" aria-hidden="true" />
+    bg: 'border-amber-500/35 bg-[#151619] text-zinc-100',
+    icon: <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0" aria-hidden="true" />
   },
   info: {
-    bg: 'border-indigo-200 bg-indigo-50 text-indigo-900',
-    icon: <Info className="h-5 w-5 text-indigo-600 shrink-0" aria-hidden="true" />
+    bg: 'border-[#6EA1FF]/35 bg-[#151619] text-zinc-100',
+    icon: <Info className="h-5 w-5 text-[#6EA1FF] shrink-0" aria-hidden="true" />
   }
 };
 

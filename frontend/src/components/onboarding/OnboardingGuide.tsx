@@ -287,19 +287,19 @@ export function OnboardingGuide({ open, userName, onClose }: OnboardingGuideProp
           ref={ringRef}
           data-testid="guide-spotlight"
           aria-hidden="true"
-          className="pointer-events-none fixed z-40 rounded-2xl border-2 border-indigo-400 ring-4 ring-indigo-500/25"
+          className="pointer-events-none fixed z-40 rounded-2xl border-2 border-[#6EA1FF] ring-4 ring-[#6EA1FF]/25"
           style={{
             top: spotlight.top,
             left: spotlight.left,
             width: spotlight.width,
             height: spotlight.height,
-            boxShadow: '0 0 0 9999px rgba(9, 9, 11, 0.80)'
+            boxShadow: '0 0 0 9999px rgba(9, 9, 11, 0.84)'
           }}
         >
           {/* Floating directional pointer anchored beside the illuminated section */}
           <div
             ref={pointerBadgeRef}
-            className={`absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border border-indigo-400/50 bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white shadow-xl ${
+            className={`absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#6EA1FF]/60 bg-[#6EA1FF] px-3 py-1.5 text-[11px] font-semibold text-zinc-950 shadow-xl ${
               pointerSide === 'right'
                 ? 'left-full top-1/2 ml-3 -translate-y-1/2'
                 : pointerSide === 'left'

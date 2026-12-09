@@ -54,7 +54,7 @@ export function CalendarPage() {
             type="button"
             onClick={() => shiftMonth(-1)}
             aria-label="Bulan sebelumnya"
-            className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
+            className="rounded-full border border-white/10 bg-[#151619] p-2 text-zinc-400 hover:bg-[#1E2025] hover:text-white"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -66,7 +66,7 @@ export function CalendarPage() {
               setMonth(Number(e.target.value));
               setSelectedDay(null);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800"
+            className="rounded-full border border-white/10 bg-[#151619] px-3.5 py-2 text-sm font-medium text-zinc-100"
           >
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
               <option key={m} value={m}>
@@ -82,7 +82,7 @@ export function CalendarPage() {
               setYear(Number(e.target.value));
               setSelectedDay(null);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800"
+            className="rounded-full border border-white/10 bg-[#151619] px-3.5 py-2 text-sm font-medium text-zinc-100"
           >
             {[initYear - 1, initYear, initYear + 1].map((y) => (
               <option key={y} value={y}>
@@ -95,7 +95,7 @@ export function CalendarPage() {
             type="button"
             onClick={() => shiftMonth(1)}
             aria-label="Bulan berikutnya"
-            className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
+            className="rounded-full border border-white/10 bg-[#151619] p-2 text-zinc-400 hover:bg-[#1E2025] hover:text-white"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -110,36 +110,38 @@ export function CalendarPage() {
           onRetry={() => void calQuery.refetch()}
         />
       ) : (
-        <div data-gsap-stagger className="space-y-6">
+        <div data-gsap-stagger className="space-y-5">
           {/* Summary KPI Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="minimal-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total Hari Kerja</p>
-              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+                Total Hari Kerja
+              </p>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-white">
                 {calQuery.data.summary.totalWorkdays} hari
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-emerald-700">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-[#38D399]">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Jurnal Selesai
               </p>
-              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-white">
                 {calQuery.data.summary.completedJournals}
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-amber-700">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-amber-400">
                 <Clock className="h-3.5 w-3.5" /> Masih Draf
               </p>
-              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-white">
                 {calQuery.data.summary.draftJournals}
               </p>
             </div>
             <div className="minimal-surface p-4">
-              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-rose-700">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-rose-400">
                 <AlertCircle className="h-3.5 w-3.5" /> Belum Diisi (Lewat)
               </p>
-              <p className="mt-1.5 text-xl font-semibold tabular-nums text-zinc-950">
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-white">
                 {calQuery.data.summary.missingPastWorkdayJournals}
               </p>
             </div>
@@ -148,21 +150,18 @@ export function CalendarPage() {
           {calQuery.data.summary.completedJournals === 0 &&
             calQuery.data.summary.draftJournals === 0 && (
               <EmptyState
-                icon={<CalendarIcon className="h-6 w-6 text-indigo-500" />}
+                icon={<CalendarIcon className="h-6 w-6 text-[#6EA1FF]" />}
                 title={`Belum ada jurnal pada ${calQuery.data.monthName} ${calQuery.data.year}`}
                 description="Belum ada jurnal untuk bulan ini. Mulai dengan mencatat kegiatan PKL hari ini."
                 action={
-                  <Link
-                    to="/jurnal"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-                  >
+                  <Link to="/jurnal" className="minimal-btn-primary text-xs">
                     Catat Jurnal Hari Ini
                   </Link>
                 }
               />
             )}
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <CalendarView
                 calendar={calQuery.data}
@@ -172,48 +171,48 @@ export function CalendarPage() {
             </div>
 
             {/* Detail Panel for Selected Date */}
-            <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <aside className="minimal-surface p-5">
               {selectedDay ? (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-100 pb-3">
-                    <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">
+                  <div className="border-b border-white/[0.07] pb-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-[#6EA1FF]">
                       Detail Tanggal
                     </p>
-                    <h2 className="mt-0.5 text-lg font-bold text-slate-900">
+                    <h2 className="mt-0.5 text-lg font-semibold text-white">
                       {selectedDay.formattedDate}
                     </h2>
-                    <p className="mt-1 text-xs text-slate-600">{selectedDay.scheduleLabel}</p>
+                    <p className="mt-1 text-xs text-zinc-400">{selectedDay.scheduleLabel}</p>
                   </div>
 
                   {selectedDay.holiday && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
                       Hari Libur: <strong>{selectedDay.holiday.name}</strong>
                     </div>
                   )}
 
                   <div className="space-y-2.5 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">Status Jurnal</span>
+                      <span className="text-xs font-medium text-zinc-400">Status Jurnal</span>
                       <JournalStatusBadge status={selectedDay.journalStatus} />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">Status Kehadiran</span>
+                      <span className="text-xs font-medium text-zinc-400">Status Kehadiran</span>
                       <AttendanceStatusBadge status={selectedDay.attendanceStatus} />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">Jumlah Aktivitas</span>
-                      <span className="text-xs font-semibold text-slate-800">
+                      <span className="text-xs font-medium text-zinc-400">Jumlah Aktivitas</span>
+                      <span className="text-xs font-semibold text-zinc-200">
                         {selectedDay.activityCount} kegiatan
                       </span>
                     </div>
                   </div>
 
                   {selectedDay.journalTitle && (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                      <p className="text-[11px] font-semibold uppercase text-slate-500">
+                    <div className="bento-well p-3">
+                      <p className="text-[11px] font-semibold uppercase text-zinc-500">
                         Judul Kegiatan
                       </p>
-                      <p className="mt-0.5 text-sm font-medium text-slate-900">
+                      <p className="mt-0.5 text-sm font-medium text-zinc-100">
                         {selectedDay.journalTitle}
                       </p>
                     </div>
@@ -221,7 +220,7 @@ export function CalendarPage() {
 
                   <Link
                     to={`/jurnal?date=${selectedDay.date}`}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                    className="minimal-btn-primary w-full text-xs"
                   >
                     <span>
                       {selectedDay.journalId ? 'Lihat / Edit Jurnal' : 'Buat Jurnal Tanggal Ini'}
@@ -231,11 +230,11 @@ export function CalendarPage() {
                 </div>
               ) : (
                 <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center">
-                  <CalendarIcon className="h-8 w-8 text-slate-300" aria-hidden="true" />
-                  <p className="mt-2 text-sm font-semibold text-slate-700">
+                  <CalendarIcon className="h-8 w-8 text-zinc-600" aria-hidden="true" />
+                  <p className="mt-2 text-sm font-semibold text-zinc-200">
                     Pilih tanggal pada kalender
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-zinc-500">
                     Klik salah satu tanggal untuk melihat jadwal kerja, status kehadiran, dan ringkasan jurnal.
                   </p>
                 </div>

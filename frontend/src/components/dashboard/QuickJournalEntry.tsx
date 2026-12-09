@@ -215,23 +215,23 @@ export function QuickJournalEntry({
           <div className="flex flex-wrap items-center gap-2">
             <h2
               id="quick-journal-heading"
-              className="text-base font-semibold tracking-tight text-zinc-950 sm:text-lg"
+              className="text-base font-semibold tracking-tight text-white sm:text-lg"
             >
               Catatan Cepat Jurnal Hari Ini
             </h2>
             <JournalStatusBadge status={currentStatus} />
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-            <span className="inline-flex items-center gap-1 font-medium text-zinc-800">
-              <Calendar className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+            <span className="inline-flex items-center gap-1 font-medium text-zinc-200">
+              <Calendar className="h-3.5 w-3.5 text-[#6EA1FF]" aria-hidden="true" />
               {formattedToday}
             </span>
             <span>•</span>
             <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 font-medium ${
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-medium ${
                 isWorkday
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-zinc-100 text-zinc-600'
+                  ? 'bg-[#38D399]/10 text-[#38D399]'
+                  : 'bg-[#1B1C20] text-zinc-400'
               }`}
             >
               {scheduleLabel}
@@ -241,7 +241,7 @@ export function QuickJournalEntry({
 
         <Link
           to={`/jurnal?date=${todayLocal}`}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1B1C20] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-[#23252A]"
         >
           <span>Editor Lengkap</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -253,19 +253,19 @@ export function QuickJournalEntry({
         <button
           type="button"
           onClick={() => setTemplateModalOpen(true)}
-          className="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-left text-sm transition hover:border-zinc-300 hover:bg-white"
+          className="flex items-center justify-between rounded-xl border border-white/10 bg-[#101114] px-3.5 py-2.5 text-left text-sm transition hover:border-white/20 hover:bg-[#18191E]"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <Layers className="h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
-            <span className="truncate font-medium text-zinc-700">
+            <Layers className="h-4 w-4 shrink-0 text-[#6EA1FF]" aria-hidden="true" />
+            <span className="truncate font-medium text-zinc-200">
               {selectedTemplate ? `Template: ${selectedTemplate.name}` : 'Pilih Template Kegiatan'}
             </span>
           </div>
-          <span className="text-xs font-medium text-indigo-600">Ubah</span>
+          <span className="text-xs font-medium text-[#6EA1FF]">Ubah</span>
         </button>
 
-        <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5">
-          <FolderGit2 className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#101114] px-3 py-1.5">
+          <FolderGit2 className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
           <label htmlFor="quick-project" className="sr-only">
             Proyek Terkait
           </label>
@@ -280,7 +280,7 @@ export function QuickJournalEntry({
                 setPreviewFields((prev) => ({ ...prev, workUnit: proj.workUnit || '' }));
               }
             }}
-            className="w-full bg-transparent py-1 text-sm text-zinc-700 focus:outline-none"
+            className="w-full bg-transparent py-1 text-sm text-zinc-200 focus:outline-none"
           >
             <option value="">-- Hubungkan ke proyek aktif (opsional) --</option>
             {activeProjects.map((p) => (
@@ -293,14 +293,14 @@ export function QuickJournalEntry({
       </div>
 
       {selectedTemplate?.promptHint && (
-        <p className="rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-2 text-xs text-indigo-900">
+        <p className="rounded-xl border border-[#6EA1FF]/25 bg-[#6EA1FF]/10 px-3.5 py-2 text-xs text-blue-200">
           <strong>Panduan template:</strong> {selectedTemplate.promptHint}
         </p>
       )}
 
       {selectedProject?.latestActivity && (
-        <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-xs text-zinc-600">
-          <span className="font-semibold text-zinc-800">
+        <div className="bento-well px-3.5 py-2.5 text-xs text-zinc-400">
+          <span className="font-semibold text-zinc-200">
             Konteks aktivitas terakhir pada proyek "{selectedProject.name}" (
             {selectedProject.latestActivity.formattedDate}):
           </span>{' '}
@@ -310,7 +310,7 @@ export function QuickJournalEntry({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="quick-title" className="block text-xs font-semibold text-zinc-700">
+          <label htmlFor="quick-title" className="block text-xs font-medium text-zinc-300">
             Judul Kegiatan (untuk Tabel Form-4)
           </label>
           <input
@@ -323,7 +323,7 @@ export function QuickJournalEntry({
           />
         </div>
         <div>
-          <label htmlFor="quick-work-unit" className="block text-xs font-semibold text-zinc-700">
+          <label htmlFor="quick-work-unit" className="block text-xs font-medium text-zinc-300">
             Unit Kerja / Pekerjaan
           </label>
           <input
@@ -338,24 +338,24 @@ export function QuickJournalEntry({
       </div>
 
       <div>
-        <label htmlFor="quick-raw-note" className="block text-xs font-semibold text-zinc-700">
+        <label htmlFor="quick-raw-note" className="block text-xs font-medium text-zinc-300">
           Catatan Pekerjaan Hari Ini
         </label>
         <textarea
           id="quick-raw-note"
-          rows={4}
+          rows={3}
           value={rawNote}
           onChange={(e) => setRawNote(e.target.value)}
           placeholder="Ceritakan pekerjaan yang kamu lakukan hari ini..."
           className="minimal-input mt-1 leading-relaxed"
         />
-        <p className="mt-1.5 text-xs text-zinc-400">
+        <p className="mt-1.5 text-xs text-zinc-500">
           Contoh: &ldquo;Hari ini membuat komponen navbar menggunakan React, memperbaiki responsive layout, dan melakukan testing di browser.&rdquo;
         </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             ref={saveBtnRef}
             type="button"
@@ -381,7 +381,7 @@ export function QuickJournalEntry({
               {completeMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
               )}
               <span>Simpan & Selesaikan Jurnal</span>
             </button>
@@ -400,7 +400,7 @@ export function QuickJournalEntry({
             }
             setShowPreview((v) => !v);
           }}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-950"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1B1C20] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-[#23252A] hover:text-white"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{showPreview ? 'Tutup Preview Form-4' : 'Preview & Detail Form-4'}</span>

@@ -109,18 +109,18 @@ export function Sidebar({
     .join('');
 
   const navContent = (isMobileDrawer: boolean) => (
-    <div className="flex h-full flex-col border-r border-zinc-200/80 bg-white">
-      <div className="flex h-16 items-center justify-between border-b border-zinc-100 px-4">
+    <div className="flex h-full flex-col border-r border-white/[0.07] bg-[#101114]">
+      <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-4">
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-xs font-bold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#1B1C20] text-xs font-bold tracking-tight text-white">
             JP
           </div>
           {(!collapsed || isMobileDrawer) && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold tracking-tight text-zinc-950">
+              <p className="truncate text-sm font-semibold tracking-tight text-zinc-100">
                 Jurnal PKL
               </p>
-              <p className="truncate text-[11px] text-zinc-400">Otomatisasi DOCX</p>
+              <p className="truncate text-[11px] text-zinc-500">Workspace DOCX</p>
             </div>
           )}
         </div>
@@ -129,7 +129,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Tutup menu navigasi"
-            className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
           >
             <X className="h-5 w-5" />
           </button>
@@ -138,7 +138,7 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
-            className="hidden rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-800 lg:inline-flex"
+            className="hidden rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.06] hover:text-zinc-200 lg:inline-flex"
           >
             {collapsed ? (
               <ChevronRight className="h-4 w-4" />
@@ -149,7 +149,7 @@ export function Sidebar({
         )}
       </div>
 
-      <nav aria-label="Navigasi utama" className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-4">
+      <nav aria-label="Navigasi utama" className="flex-1 space-y-1 overflow-y-auto px-2.5 py-4">
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
@@ -160,10 +160,10 @@ export function Sidebar({
             }}
             title={collapsed && !isMobileDrawer ? item.label : undefined}
             className={({ isActive }) =>
-              `group flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-150 ${
+              `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-all duration-150 ${
                 isActive
-                  ? 'bg-zinc-900 text-white shadow-sm'
-                  : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-950'
+                  ? 'bg-white font-semibold text-zinc-950 shadow-[0_2px_10px_rgba(255,255,255,0.08)]'
+                  : 'font-medium text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100'
               } ${collapsed && !isMobileDrawer ? 'justify-center px-2' : ''}`
             }
           >
@@ -173,9 +173,9 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="border-t border-zinc-100 p-3">
+      <div className="border-t border-white/[0.06] p-3">
         <div
-          className={`flex items-center gap-2.5 rounded-xl bg-zinc-50 p-2.5 ${
+          className={`flex items-center gap-2.5 rounded-2xl border border-white/[0.06] bg-[#151619] p-2.5 ${
             collapsed && !isMobileDrawer ? 'justify-center' : ''
           }`}
         >
@@ -183,16 +183,16 @@ export function Sidebar({
             <img
               src={user.avatarUrl}
               alt={user.name}
-              className="h-8 w-8 shrink-0 rounded-full object-cover"
+              className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-white/15"
             />
           ) : (
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-800">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#23252A] text-xs font-semibold text-zinc-100 ring-1 ring-white/10">
               {initials}
             </div>
           )}
           {(!collapsed || isMobileDrawer) && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-zinc-900">{user?.name}</p>
+              <p className="truncate text-xs font-semibold text-zinc-100">{user?.name}</p>
               <p className="truncate text-[11px] text-zinc-500">Peserta PKL</p>
             </div>
           )}
@@ -201,7 +201,7 @@ export function Sidebar({
           type="button"
           onClick={() => void logout()}
           title="Keluar"
-          className={`mt-2 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-zinc-500 transition hover:bg-rose-50 hover:text-rose-700 ${
+          className={`mt-2 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-zinc-400 transition hover:bg-rose-500/10 hover:text-rose-400 ${
             collapsed && !isMobileDrawer ? 'justify-center px-2' : ''
           }`}
         >

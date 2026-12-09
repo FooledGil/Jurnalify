@@ -42,7 +42,8 @@ flowchart TD
   REG -->|"merge --no-ff ke develop"| GSAP["feat/gsap-minimalist-ui-and-nonblocking-guide (GSAP Minimalist & Top Guide)"]
   GSAP -->|"merge --no-ff ke develop"| DOC2["docs/v1.2-docx-register-gsap (Pembaruan Dokumentasi v1.2)"]
   DOC2 -->|"merge --no-ff ke develop"| RM["feat/remove-ai-and-spotlight-guide (Hapus Fitur AI & Guide Spotlight Gelap)"]
-  RM -->|"merge --no-ff ke develop"| REL["main (Rilis v1.2.1)"]
+  RM -->|"merge --no-ff ke develop"| OBS["feat/obsidian-bento-redesign (Matte Obsidian Bento Dashboard & Visual Charts)"]
+  OBS -->|"merge --no-ff ke develop"| REL["main (Rilis v1.3.0)"]
 ```
 
 ---
@@ -92,3 +93,4 @@ flowchart TD
 | `feat/gsap-minimalist-ui-and-nonblocking-guide` | Redesain antarmuka minimalis berinspirasikan GSAP (permukaan netral bersih, transisi staggered, counter KPI, spotlight glide) serta panduan onboarding **non-blocking top-center text** |
 | `docs/v1.2-docx-register-gsap` | Pembaruan dokumentasi arsitektur OOXML modular, kontrak `/auth/register` lengkap, dan peta branch rilis `v1.2.0` |
 | `feat/remove-ai-and-spotlight-guide` | Menghapus seluruh fitur *Generate dengan AI* pada antarmuka pencatatan harian/Form-5 (`ai.service.ts` dihapus) serta meningkatkan `OnboardingGuide` dengan spotlight penggelap layar penuh kecuali section target dan penjelasan lebih detail |
+| `feat/obsidian-bento-redesign` | Redesain menyeluruh menjadi **Matte Obsidian Bento UI** (`#0C0D0F` / `#151619` / `#101114`, pola *diagonal hatch*, pill aktif putih, Cobalt Sky `#6EA1FF`, Emerald Mint `#38D399`), lengkap dengan grafik batang aktivitas nyata, kalender mini interaktif, SVG donut status, dan meter skor kelengkapan Form-1 (`DashboardCharts.tsx`) |

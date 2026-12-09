@@ -425,11 +425,11 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
   return (
     <div className="space-y-6">
       {/* Status & Auto-Save Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-sm">
+      <div className="minimal-surface flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <JournalStatusBadge status={status} />
           {journalId && (
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-zinc-400">
               Data tersimpan untuk tanggal ini dimuat — perubahan akan memperbarui jurnal yang sama.
             </span>
           )}
@@ -437,28 +437,28 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
 
         <div className="flex items-center gap-2 text-xs" aria-live="polite">
           {autoSaveState === 'saving' && (
-            <span className="inline-flex items-center gap-1.5 font-medium text-indigo-600">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#6EA1FF]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               Menyimpan...
             </span>
           )}
           {autoSaveState === 'saved' && (
-            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#38D399]">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Tersimpan{lastSavedAt ? ` • ${lastSavedAt}` : ''}
             </span>
           )}
           {autoSaveState === 'dirty' && (
-            <span className="font-medium text-amber-700">Perubahan belum disimpan...</span>
+            <span className="font-medium text-amber-300">Perubahan belum disimpan...</span>
           )}
           {autoSaveState === 'error' && (
-            <div className="flex items-center gap-2 text-rose-700">
+            <div className="flex items-center gap-2 text-rose-400">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{saveErrorMsg || 'Jurnal belum berhasil disimpan.'}</span>
               <button
                 type="button"
                 onClick={() => void performSave('DRAFT').catch(() => undefined)}
-                className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white hover:bg-rose-700"
+                className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 font-semibold text-white hover:bg-rose-500"
               >
                 <RefreshCw className="h-3 w-3" />
                 Coba Lagi
@@ -475,10 +475,10 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
           return (
             <div
               key={act.localKey}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+              className="minimal-surface p-5 sm:p-6"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h2 className="text-base font-semibold text-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+                <h2 className="text-base font-semibold text-white">
                   Aktivitas {activities.length > 1 ? `#${idx + 1}` : 'Hari Ini'}
                 </h2>
                 <div className="flex items-center gap-2">
@@ -486,9 +486,9 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                     <button
                       type="button"
                       onClick={() => setTemplateTargetIdx(idx)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                      className="minimal-btn-secondary px-3 py-1.5 text-xs"
                     >
-                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Layers className="h-3.5 w-3.5 text-[#6EA1FF]" aria-hidden="true" />
                       Pilih Template
                     </button>
                   )}
@@ -500,7 +500,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                         setAutoSaveState('dirty');
                       }}
                       aria-label={`Hapus aktivitas #${idx + 1}`}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-lg p-1.5 text-zinc-400 hover:bg-rose-500/15 hover:text-rose-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -512,9 +512,9 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                 <div>
                   <label
                     htmlFor={`raw-note-${idx}`}
-                    className="block text-sm font-medium text-slate-700"
+                    className="block text-sm font-medium text-zinc-300"
                   >
-                    Catatan Singkat Kegiatan <span className="text-rose-600">*</span>
+                    Catatan Singkat Kegiatan <span className="text-rose-400">*</span>
                   </label>
                   <textarea
                     id={`raw-note-${idx}`}
@@ -523,7 +523,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                     value={act.rawNote}
                     onChange={(e) => updateActivityField(idx, 'rawNote', e.target.value)}
                     placeholder="Ceritakan pekerjaan yang kamu lakukan hari ini..."
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 disabled:bg-slate-50"
+                    className="minimal-input mt-1.5"
                   />
                 </div>
 
@@ -531,7 +531,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                   <div>
                     <label
                       htmlFor={`project-${idx}`}
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-zinc-300"
                     >
                       Proyek atau Pekerjaan Terkait (Opsional)
                     </label>
@@ -547,7 +547,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                           updateActivityField(idx, 'workUnit', proj.workUnit);
                         }
                       }}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-50"
+                      className="minimal-input mt-1"
                     >
                       <option value="">-- Tidak terhubung ke proyek --</option>
                       {activeProjects.map((p) => (
@@ -561,7 +561,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                   <div>
                     <label
                       htmlFor={`work-unit-${idx}`}
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-zinc-300"
                     >
                       Unit Kerja / Bagian
                     </label>
@@ -572,14 +572,14 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                       value={act.workUnit}
                       onChange={(e) => updateActivityField(idx, 'workUnit', e.target.value)}
                       placeholder="Contoh: Pengembangan Antarmuka"
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                      className="minimal-input mt-1"
                     />
                   </div>
                 </div>
 
                 {matchedProject?.latestActivity && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-                    <span className="font-semibold text-slate-800">
+                  <div className="bento-well px-3.5 py-2.5 text-xs text-zinc-400">
+                    <span className="font-semibold text-zinc-200">
                       Konteks proyek sebelumnya ({matchedProject.latestActivity.formattedDate}):
                     </span>{' '}
                     {matchedProject.latestActivity.title}.{' '}
@@ -594,7 +594,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                   <button
                     type="button"
                     onClick={() => updateActivityField(idx, 'showOptional', !act.showOptional)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6EA1FF] hover:text-blue-300"
                   >
                     {act.showOptional ? (
                       <>
@@ -610,12 +610,12 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                   </button>
 
                   {act.showOptional && (
-                    <div className="mt-3 space-y-4 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                    <div className="bento-well mt-3 space-y-4 p-4">
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div>
                           <label
                             htmlFor={`work-result-${idx}`}
-                            className="block text-xs font-semibold text-slate-700"
+                            className="block text-xs font-semibold text-zinc-300"
                           >
                             Hasil Pekerjaan (jika diketahui)
                           </label>
@@ -626,13 +626,13 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                             value={act.workResult}
                             onChange={(e) => updateActivityField(idx, 'workResult', e.target.value)}
                             placeholder="Contoh: Navbar responsif berfungsi di mobile & desktop"
-                            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100"
+                            className="minimal-input mt-1"
                           />
                         </div>
                         <div>
                           <label
                             htmlFor={`extra-notes-${idx}`}
-                            className="block text-xs font-semibold text-slate-700"
+                            className="block text-xs font-semibold text-zinc-300"
                           >
                             Catatan Tambahan
                           </label>
@@ -645,17 +645,17 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                               updateActivityField(idx, 'additionalNotes', e.target.value)
                             }
                             placeholder="Catatan kendala atau tindak lanjut..."
-                            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100"
+                            className="minimal-input mt-1"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <p className="text-xs font-semibold text-slate-700">
+                        <p className="text-xs font-semibold text-zinc-300">
                           Lampiran Foto Kegiatan (JPG, PNG, WEBP maks. 5 MB)
                         </p>
                         {canEdit && (
-                          <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+                          <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border border-dashed border-[#6EA1FF]/50 bg-[#6EA1FF]/10 px-3.5 py-2 text-xs font-semibold text-[#6EA1FF] transition hover:bg-[#6EA1FF]/20">
                             {uploadingIdx === idx ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
@@ -683,21 +683,21 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                             {act.attachments.map((att) => (
                               <div
                                 key={att.id}
-                                className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white"
+                                className="bento-well group relative overflow-hidden"
                               >
                                 <img
                                   src={resolveBackendAssetUrl(att.url)}
                                   alt={att.sanitizedName}
                                   className="h-24 w-full object-cover"
                                 />
-                                <div className="flex items-center justify-between gap-1 px-2 py-1 text-[11px] text-slate-600">
+                                <div className="flex items-center justify-between gap-1 px-2.5 py-1.5 text-[11px] text-zinc-400">
                                   <span className="truncate">{att.sanitizedName}</span>
                                   {canEdit && (
                                     <button
                                       type="button"
                                       onClick={() => void handleRemoveAttachment(idx, att.id)}
                                       aria-label={`Hapus foto ${att.sanitizedName}`}
-                                      className="rounded p-0.5 text-rose-500 hover:bg-rose-50"
+                                      className="rounded p-0.5 text-rose-400 hover:bg-rose-500/15"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -722,7 +722,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
               <button
                 type="button"
                 onClick={() => setActivities((prev) => [...prev, createEmptyActivity()])}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="minimal-btn-secondary px-3.5 py-2 text-xs"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Tambahkan Aktivitas Lain
@@ -731,7 +731,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1B1C20] px-3.5 py-2 text-xs font-medium text-zinc-400 transition hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reset Input
@@ -756,7 +756,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
                   }
                   setShowPreviewPanel((v) => !v);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                className="minimal-btn-secondary px-3.5 py-2 text-xs"
               >
                 <Eye className="h-4 w-4" aria-hidden="true" />
                 <span>{showPreviewPanel ? 'Tutup Form-4' : 'Preview & Detail Form-4'}</span>

@@ -7,9 +7,9 @@ interface AttendanceCalendarProps {
 
 export function AttendanceCalendar({ dailyBreakdown }: AttendanceCalendarProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">Kalender Kehadiran Bulanan</h2>
-      <p className="mt-0.5 text-xs text-slate-500">
+    <div className="minimal-surface p-5">
+      <h2 className="text-base font-semibold text-white">Kalender Kehadiran Bulanan</h2>
+      <p className="mt-0.5 text-xs text-zinc-400">
         Ringkasan status kehadiran berdasarkan jadwal PKL dan hari libur
       </p>
 
@@ -19,11 +19,13 @@ export function AttendanceCalendar({ dailyBreakdown }: AttendanceCalendarProps) 
           return (
             <div
               key={day.date}
-              className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/50 p-2.5"
+              className={`bento-well flex flex-col justify-between gap-2 p-2.5 ${
+                !day.isEffectiveWorkday ? 'obsidian-hatch' : ''
+              }`}
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-800">{dayNum}</span>
-                <span className="text-[11px] text-slate-500">{day.dayName.slice(0, 3)}</span>
+                <span className="font-bold tabular-nums text-zinc-100">{dayNum}</span>
+                <span className="text-[11px] text-zinc-500">{day.dayName.slice(0, 3)}</span>
               </div>
               <AttendanceStatusBadge status={day.status} />
             </div>

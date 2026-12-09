@@ -102,39 +102,39 @@ export function SettingsPage() {
     >
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Account & Preferences */}
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="minimal-surface space-y-5 p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Informasi Akun</h2>
+            <h2 className="text-base font-semibold text-white">Informasi Akun</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500">Nama</dt>
-                <dd className="font-semibold text-slate-900">{user?.name}</dd>
+                <dt className="text-zinc-400">Nama</dt>
+                <dd className="font-semibold text-white">{user?.name}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Email</dt>
-                <dd className="font-medium text-slate-800">{user?.email}</dd>
+                <dt className="text-zinc-400">Email</dt>
+                <dd className="font-medium text-zinc-200">{user?.email}</dd>
               </div>
             </dl>
           </div>
 
-          <div className="border-t border-slate-100 pt-4">
-            <h3 className="text-sm font-bold text-slate-900">Panduan Penggunaan</h3>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="border-t border-white/[0.07] pt-4">
+            <h3 className="text-sm font-semibold text-white">Panduan Penggunaan</h3>
+            <p className="mt-1 text-xs text-zinc-400">
               Putar ulang pengenalan singkat tombol dan fitur utama Jurnal PKL Smart kapan saja.
             </p>
             <button
               type="button"
               onClick={() => outlet?.openGuide?.()}
-              className="mt-2.5 inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+              className="minimal-btn-secondary mt-2.5 px-3.5 py-2 text-xs"
             >
-              <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              <HelpCircle className="h-4 w-4 text-[#6EA1FF]" aria-hidden="true" />
               <span>Tampilkan Panduan Aplikasi</span>
             </button>
           </div>
 
-          <div className="border-t border-slate-100 pt-4">
-            <h3 className="text-sm font-bold text-slate-900">Aksesibilitas Gerakan</h3>
-            <label className="mt-2 flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+          <div className="border-t border-white/[0.07] pt-4">
+            <h3 className="text-sm font-semibold text-white">Aksesibilitas Gerakan</h3>
+            <label className="mt-2 flex cursor-pointer items-center gap-2.5 text-sm text-zinc-300">
               <input
                 type="checkbox"
                 checked={reducedMotion}
@@ -147,17 +147,17 @@ export function SettingsPage() {
                       : 'Animasi antarmuka ringan diaktifkan.'
                   );
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                className="h-4 w-4 rounded border-white/20 bg-[#101114] text-[#6EA1FF]"
               />
               Kurangi animasi antarmuka (Reduced Motion)
             </label>
           </div>
 
-          <div className="border-t border-slate-100 pt-4">
+          <div className="border-t border-white/[0.07] pt-4">
             <button
               type="button"
               onClick={() => void logout()}
-              className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+              className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20"
             >
               <LogOut className="h-4 w-4" />
               Keluar dari Sesi
@@ -166,59 +166,59 @@ export function SettingsPage() {
         </section>
 
         {/* Change Password */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="minimal-surface p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-            <h2 className="text-base font-bold text-slate-900">Ubah Password</h2>
+            <KeyRound className="h-5 w-5 text-[#6EA1FF]" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-white">Ubah Password</h2>
           </div>
 
           <form onSubmit={handleSubmit(onChangePassword)} className="mt-4 space-y-3">
             <div>
-              <label htmlFor="pw-curr" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="pw-curr" className="block text-xs font-medium text-zinc-300">
                 Password Saat Ini
               </label>
               <input
                 id="pw-curr"
                 type="password"
                 {...register('currentPassword')}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className="minimal-input mt-1"
               />
               {errors.currentPassword && (
-                <p className="mt-1 text-xs text-rose-600">{errors.currentPassword.message}</p>
+                <p className="mt-1 text-xs text-rose-400">{errors.currentPassword.message}</p>
               )}
             </div>
             <div>
-              <label htmlFor="pw-new" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="pw-new" className="block text-xs font-medium text-zinc-300">
                 Password Baru
               </label>
               <input
                 id="pw-new"
                 type="password"
                 {...register('newPassword')}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className="minimal-input mt-1"
               />
               {errors.newPassword && (
-                <p className="mt-1 text-xs text-rose-600">{errors.newPassword.message}</p>
+                <p className="mt-1 text-xs text-rose-400">{errors.newPassword.message}</p>
               )}
             </div>
             <div>
-              <label htmlFor="pw-conf" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="pw-conf" className="block text-xs font-medium text-zinc-300">
                 Konfirmasi Password Baru
               </label>
               <input
                 id="pw-conf"
                 type="password"
                 {...register('confirmPassword')}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className="minimal-input mt-1"
               />
               {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-rose-600">{errors.confirmPassword.message}</p>
+                <p className="mt-1 text-xs text-rose-400">{errors.confirmPassword.message}</p>
               )}
             </div>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="minimal-btn-primary"
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Perbarui Password
@@ -228,10 +228,10 @@ export function SettingsPage() {
       </div>
 
       {/* Custom Holidays Manager */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="minimal-surface p-5 sm:p-6">
         <div className="flex items-center gap-2">
-          <CalendarPlus className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-          <h2 className="text-base font-bold text-slate-900">
+          <CalendarPlus className="h-5 w-5 text-[#6EA1FF]" aria-hidden="true" />
+          <h2 className="text-base font-semibold text-white">
             Hari Libur Nasional & Libur Khusus Tempat PKL
           </h2>
         </div>
@@ -242,7 +242,7 @@ export function SettingsPage() {
             aria-label="Tanggal libur"
             value={holDate}
             onChange={(e) => setHolDate(e.target.value)}
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            className="minimal-input"
           />
           <input
             type="text"
@@ -250,13 +250,13 @@ export function SettingsPage() {
             value={holName}
             onChange={(e) => setHolName(e.target.value)}
             placeholder="Nama hari libur..."
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            className="minimal-input"
           />
           <select
             aria-label="Jenis hari libur"
             value={holType}
             onChange={(e) => setHolType(e.target.value as HolidayType)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="minimal-input"
           >
             <option value="COMPANY">Libur Dunia Kerja</option>
             <option value="SCHOOL">Libur Sekolah</option>
@@ -267,18 +267,18 @@ export function SettingsPage() {
             type="button"
             disabled={!holDate || holName.trim().length < 2 || addHolidayMutation.isPending}
             onClick={() => addHolidayMutation.mutate()}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="minimal-btn-primary"
           >
             Tambah Libur
           </button>
         </div>
 
-        <div className="mt-4 divide-y divide-slate-100">
+        <div className="mt-4 divide-y divide-white/[0.06]">
           {(holidaysQuery.data ?? []).map((h) => (
             <div key={h.id} className="flex items-center justify-between py-2.5 text-sm">
               <div>
-                <span className="font-semibold text-slate-900">{h.name}</span>
-                <span className="ml-2 text-xs text-slate-500">
+                <span className="font-semibold text-zinc-100">{h.name}</span>
+                <span className="ml-2 text-xs text-zinc-400">
                   {formatIndonesianDate(h.date, true)} • {h.type}
                 </span>
               </div>
@@ -287,7 +287,7 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => deleteHolidayMutation.mutate(h.id)}
                   aria-label={`Hapus libur ${h.name}`}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-rose-500/15 hover:text-rose-400"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
