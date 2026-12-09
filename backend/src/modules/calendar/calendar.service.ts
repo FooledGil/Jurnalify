@@ -61,7 +61,7 @@ export function evaluateDateRule(
   const withinEnd = !profile.pklEndDate || date <= profile.pklEndDate;
   const isWithinPklPeriod = withinStart && withinEnd;
 
-  const isHoliday = Boolean(holiday);
+  const isHoliday = isWithinPklPeriod && Boolean(holiday);
   const isCustomOff = customOff.has(date);
   const isSpecialWork = specialWork.has(date);
 
@@ -70,7 +70,10 @@ export function evaluateDateRule(
 
   if (!isWithinPklPeriod) {
     isWorkday = false;
-    scheduleLabel = 'Di Luar Periode PKL';
+    scheduleLabel =
+      profile.pklStartDate && date < profile.pklStartDate
+        ? `Sebelum Hari Pertama PKL (${formatIndonesianDate(profile.pklStartDate, false)})`
+        : 'Di Luar Periode PKL';
   } else if (isHoliday && !isSpecialWork) {
     isWorkday = false;
     scheduleLabel = `Hari Libur (${holiday!.name})`;

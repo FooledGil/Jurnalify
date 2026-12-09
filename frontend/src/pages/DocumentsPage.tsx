@@ -15,13 +15,19 @@ import { documentsService } from '../services/documents.service';
 import type { DocumentFormat, DocumentType, GeneratedDocumentItem } from '../types/models';
 
 export function DocumentsPage() {
-  const { activeStudentId } = useAuth();
+  const { user, activeStudentId } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
 
   const todayIso = getLocalIsoDate();
   const [initYear, initMonth] = todayIso.split('-').map(Number);
+  const monthDefaultStart = `${initYear}-${String(initMonth).padStart(2, '0')}-01`;
+  const profilePklStart = user?.studentProfile?.pklStartDate;
+  const smartDefaultStart =
+    profilePklStart && profilePklStart > monthDefaultStart && profilePklStart <= todayIso
+      ? profilePklStart
+      : monthDefaultStart;
 
   const [selectedType, setSelectedType] = useState<DocumentType>(
     (searchParams.get('type') as DocumentType) || 'COMPLETE_BUNDLE'
@@ -29,7 +35,7 @@ export function DocumentsPage() {
   const [filterMode, setFilterMode] = useState<'month' | 'range' | 'pkl_period'>('month');
   const [month, setMonth] = useState(initMonth);
   const [year, setYear] = useState(initYear);
-  const [startDate, setStartDate] = useState(`${initYear}-${String(initMonth).padStart(2, '0')}-01`);
+  const [startDate, setStartDate] = useState(smartDefaultStart);
   const [endDate, setEndDate] = useState(todayIso);
   const [includeDrafts, setIncludeDrafts] = useState(true);
   const activityNoteId = searchParams.get('noteId') || undefined;
