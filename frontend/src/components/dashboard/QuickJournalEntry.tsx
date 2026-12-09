@@ -3,26 +3,26 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRight,
   Calendar,
+  CheckCircle2,
+  Eye,
   FolderGit2,
   Layers,
   Loader2,
-  Save,
-  Sparkles
+  Save
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { animateSaveFeedback } from '../../lib/animations';
 import { getApiErrorMessage } from '../../lib/apiClient';
-import { aiService } from '../../services/ai.service';
 import { journalsService } from '../../services/journals.service';
 import { projectsService } from '../../services/projects.service';
 import type {
-  AiJournalDraftResponse,
   DailyJournalItem,
   JournalStatus,
   WorkTemplateItem
 } from '../../types/models';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 import { JournalStatusBadge } from '../common/JournalStatusBadge';
 import { JournalPreview, JournalPreviewFields } from '../journal/JournalPreview';
 import { WorkTemplateSelector } from '../templates/WorkTemplateSelector';
@@ -53,11 +53,8 @@ export function QuickJournalEntry({
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
 
   const [savedJournal, setSavedJournal] = useState<DailyJournalItem | null>(existingTodayJournal);
-  const [aiMeta, setAiMeta] = useState<Pick<
-    AiJournalDraftResponse,
-    'clarification_questions' | 'missing_information' | 'disclaimer'
-  > | null>(null);
   const [showPreview, setShowPreview] = useState(Boolean(existingTodayJournal));
+  const [confirmCompleteOpen, setConfirmCompleteOpen] = useState(false);
 
   const [previewFields, setPreviewFields] = useState<JournalPreviewFields>({
     title: '',
@@ -96,7 +93,7 @@ export function QuickJournalEntry({
   const selectedProject = activeProjects.find((p) => p.id === selectedProjectId);
 
   const persistJournal = async (
-    nextStatus: 'DRAFT' | 'AI_GENERATED' | 'REVIEW_REQUIRED',
+    nextStatus: 'DRAFT' | 'REVIEW_REQUIRED',
     fieldsToSave?: JournalPreviewFields
   ): Promise<DailyJournalItem> => {
     const f = fieldsToSave ?? previewFields;
@@ -107,26 +104,29 @@ export function QuickJournalEntry({
 
     const existingActId = savedJournal?.activities[0]?.id;
     const titleFallback = f.title.trim() || rawNote.trim().slice(0, 75) || 'Kegiatan PKL Harian';
+    const workUnitFallback =
+      f.workUnit.trim() || selectedTemplate?.defaultWorkUnit || selectedProject?.workUnit || null;
+    const implementationFallback = f.implementation.trim() || rawNote.trim() || null;
 
     if (savedJournal) {
       return journalsService.update(savedJournal.id, {
         status: nextStatus,
         title: titleFallback,
-        workUnit: f.workUnit || selectedTemplate?.defaultWorkUnit || selectedProject?.workUnit || null,
+        workUnit: workUnitFallback,
         agenda: agendaLines,
-        implementation: f.implementation || null,
-        workResult: f.workResult || null,
-        journalNotes: f.journalNotes || null,
+        implementation: implementationFallback,
+        workResult: f.workResult.trim() || null,
+        journalNotes: f.journalNotes.trim() || implementationFallback,
         activities: [
           {
             id: existingActId,
             title: titleFallback,
             rawNote,
-            workUnit: f.workUnit || selectedTemplate?.defaultWorkUnit || null,
-            structuredNote: f.implementation || null,
+            workUnit: workUnitFallback,
+            structuredNote: implementationFallback,
             agenda: agendaLines,
-            implementation: f.implementation || null,
-            workResult: f.workResult || null,
+            implementation: implementationFallback,
+            workResult: f.workResult.trim() || null,
             projectId: selectedProjectId || null,
             templateId: selectedTemplate?.id || null
           }
@@ -139,20 +139,20 @@ export function QuickJournalEntry({
         date: todayLocal,
         status: nextStatus,
         title: titleFallback,
-        workUnit: f.workUnit || selectedTemplate?.defaultWorkUnit || selectedProject?.workUnit || null,
+        workUnit: workUnitFallback,
         agenda: agendaLines,
-        implementation: f.implementation || null,
-        workResult: f.workResult || null,
-        journalNotes: f.journalNotes || null,
+        implementation: implementationFallback,
+        workResult: f.workResult.trim() || null,
+        journalNotes: f.journalNotes.trim() || implementationFallback,
         activities: [
           {
             title: titleFallback,
             rawNote,
-            workUnit: f.workUnit || selectedTemplate?.defaultWorkUnit || null,
-            structuredNote: f.implementation || null,
+            workUnit: workUnitFallback,
+            structuredNote: implementationFallback,
             agenda: agendaLines,
-            implementation: f.implementation || null,
-            workResult: f.workResult || null,
+            implementation: implementationFallback,
+            workResult: f.workResult.trim() || null,
             projectId: selectedProjectId || null,
             templateId: selectedTemplate?.id || null
           }
@@ -172,50 +172,18 @@ export function QuickJournalEntry({
     mutationFn: async () => persistJournal('DRAFT'),
     onSuccess: (res) => {
       setSavedJournal(res);
+      setPreviewFields((prev) => ({
+        title: prev.title || res.title || rawNote.trim().slice(0, 75),
+        workUnit: prev.workUnit || res.workUnit || '',
+        agendaText: prev.agendaText,
+        implementation: prev.implementation || res.implementation || rawNote.trim(),
+        workResult: prev.workResult || res.workResult || '',
+        journalNotes: prev.journalNotes || res.journalNotes || rawNote.trim()
+      }));
+      setShowPreview(true);
       animateSaveFeedback(saveBtnRef.current);
       invalidateRelated();
       toast.success('Draf jurnal hari ini tersimpan.');
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err))
-  });
-
-  const generateAiMutation = useMutation({
-    mutationFn: async (clarificationAnswers?: Array<{ question: string; answer: string }>) => {
-      const aiDraft = await aiService.generateJournal({
-        rawNote,
-        workUnit: previewFields.workUnit || selectedTemplate?.defaultWorkUnit || selectedProject?.workUnit,
-        projectName: selectedProject?.name,
-        templateName: selectedTemplate?.name,
-        knownWorkResult: previewFields.workResult || undefined,
-        clarificationAnswers
-      });
-
-      const nextFields: JournalPreviewFields = {
-        title: aiDraft.activity_title,
-        workUnit: aiDraft.work_unit,
-        agendaText: aiDraft.agenda.join('\n'),
-        implementation: aiDraft.implementation,
-        workResult: aiDraft.work_result,
-        journalNotes: aiDraft.journal_notes
-      };
-
-      const targetStatus: 'AI_GENERATED' | 'REVIEW_REQUIRED' =
-        aiDraft.status_recommendation === 'REVIEW_REQUIRED' ? 'REVIEW_REQUIRED' : 'AI_GENERATED';
-
-      const persisted = await persistJournal(targetStatus, nextFields);
-      return { aiDraft, nextFields, persisted };
-    },
-    onSuccess: ({ aiDraft, nextFields, persisted }) => {
-      setPreviewFields(nextFields);
-      setSavedJournal(persisted);
-      setShowPreview(true);
-      setAiMeta({
-        clarification_questions: aiDraft.clarification_questions,
-        missing_information: aiDraft.missing_information,
-        disclaimer: aiDraft.disclaimer
-      });
-      invalidateRelated();
-      toast.success('Draf AI berhasil disusun. Periksa kembali sebelum menyelesaikan jurnal.');
     },
     onError: (err) => toast.error(getApiErrorMessage(err))
   });
@@ -227,14 +195,14 @@ export function QuickJournalEntry({
     },
     onSuccess: (res) => {
       setSavedJournal(res);
+      setShowPreview(true);
       invalidateRelated();
       toast.success('Jurnal hari ini ditandai Selesai!');
     },
     onError: (err) => toast.error(getApiErrorMessage(err))
   });
 
-  const busy =
-    saveDraftMutation.isPending || generateAiMutation.isPending || completeMutation.isPending;
+  const busy = saveDraftMutation.isPending || completeMutation.isPending;
   const currentStatus: JournalStatus = savedJournal?.status ?? 'EMPTY';
 
   return (
@@ -245,7 +213,10 @@ export function QuickJournalEntry({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id="quick-journal-heading" className="text-base font-semibold tracking-tight text-zinc-950 sm:text-lg">
+            <h2
+              id="quick-journal-heading"
+              className="text-base font-semibold tracking-tight text-zinc-950 sm:text-lg"
+            >
               Catatan Cepat Jurnal Hari Ini
             </h2>
             <JournalStatusBadge status={currentStatus} />
@@ -301,7 +272,14 @@ export function QuickJournalEntry({
           <select
             id="quick-project"
             value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
+            onChange={(e) => {
+              const pid = e.target.value;
+              setSelectedProjectId(pid);
+              const proj = activeProjects.find((p) => p.id === pid);
+              if (proj?.workUnit && !previewFields.workUnit) {
+                setPreviewFields((prev) => ({ ...prev, workUnit: proj.workUnit || '' }));
+              }
+            }}
             className="w-full bg-transparent py-1 text-sm text-zinc-700 focus:outline-none"
           >
             <option value="">-- Hubungkan ke proyek aktif (opsional) --</option>
@@ -323,15 +301,45 @@ export function QuickJournalEntry({
       {selectedProject?.latestActivity && (
         <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-xs text-zinc-600">
           <span className="font-semibold text-zinc-800">
-            Konteks aktivitas terakhir pada proyek "{selectedProject.name}" ({selectedProject.latestActivity.formattedDate}):
+            Konteks aktivitas terakhir pada proyek "{selectedProject.name}" (
+            {selectedProject.latestActivity.formattedDate}):
           </span>{' '}
           {selectedProject.latestActivity.title} — <em>Tuliskan aktivitas baru yang kamu kerjakan hari ini.</em>
         </div>
       )}
 
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="quick-title" className="block text-xs font-semibold text-zinc-700">
+            Judul Kegiatan (untuk Tabel Form-4)
+          </label>
+          <input
+            id="quick-title"
+            type="text"
+            value={previewFields.title}
+            onChange={(e) => setPreviewFields((prev) => ({ ...prev, title: e.target.value }))}
+            placeholder="Contoh: Membuat komponen navbar React"
+            className="minimal-input mt-1"
+          />
+        </div>
+        <div>
+          <label htmlFor="quick-work-unit" className="block text-xs font-semibold text-zinc-700">
+            Unit Kerja / Pekerjaan
+          </label>
+          <input
+            id="quick-work-unit"
+            type="text"
+            value={previewFields.workUnit}
+            onChange={(e) => setPreviewFields((prev) => ({ ...prev, workUnit: e.target.value }))}
+            placeholder="Contoh: Pengembangan Antarmuka"
+            className="minimal-input mt-1"
+          />
+        </div>
+      </div>
+
       <div>
-        <label htmlFor="quick-raw-note" className="sr-only">
-          Catatan pekerjaan hari ini
+        <label htmlFor="quick-raw-note" className="block text-xs font-semibold text-zinc-700">
+          Catatan Pekerjaan Hari Ini
         </label>
         <textarea
           id="quick-raw-note"
@@ -339,56 +347,73 @@ export function QuickJournalEntry({
           value={rawNote}
           onChange={(e) => setRawNote(e.target.value)}
           placeholder="Ceritakan pekerjaan yang kamu lakukan hari ini..."
-          className="minimal-input leading-relaxed"
+          className="minimal-input mt-1 leading-relaxed"
         />
         <p className="mt-1.5 text-xs text-zinc-400">
           Contoh: &ldquo;Hari ini membuat komponen navbar menggunakan React, memperbaiki responsive layout, dan melakukan testing di browser.&rdquo;
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          ref={saveBtnRef}
-          type="button"
-          disabled={busy || rawNote.trim().length < 2}
-          onClick={() => saveDraftMutation.mutate()}
-          className="minimal-btn-secondary"
-        >
-          {saveDraftMutation.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Save className="h-4 w-4" aria-hidden="true" />
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            ref={saveBtnRef}
+            type="button"
+            disabled={busy || rawNote.trim().length < 2}
+            onClick={() => saveDraftMutation.mutate()}
+            className="minimal-btn-secondary"
+          >
+            {saveDraftMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Save className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>Simpan Draf</span>
+          </button>
+
+          {currentStatus !== 'COMPLETED' && currentStatus !== 'APPROVED' && (
+            <button
+              type="button"
+              disabled={busy || rawNote.trim().length < 2}
+              onClick={() => setConfirmCompleteOpen(true)}
+              className="minimal-btn-primary"
+            >
+              {completeMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+              )}
+              <span>Simpan & Selesaikan Jurnal</span>
+            </button>
           )}
-          <span>Simpan Draf</span>
-        </button>
+        </div>
 
         <button
           type="button"
-          disabled={busy || rawNote.trim().length < 3}
-          onClick={() => generateAiMutation.mutate(undefined)}
-          className="minimal-btn-primary bg-indigo-600 hover:bg-indigo-700"
+          onClick={() => {
+            if (!showPreview) {
+              setPreviewFields((prev) => ({
+                ...prev,
+                title: prev.title || rawNote.trim().slice(0, 75),
+                implementation: prev.implementation || rawNote.trim()
+              }));
+            }
+            setShowPreview((v) => !v);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-950"
         >
-          {generateAiMutation.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-          )}
-          <span>Generate Jurnal</span>
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{showPreview ? 'Tutup Preview Form-4' : 'Preview & Detail Form-4'}</span>
         </button>
       </div>
 
-      {(showPreview || generateAiMutation.isPending) && (
+      {showPreview && (
         <div className="pt-2">
           <JournalPreview
             status={currentStatus}
             rawNoteReference={rawNote}
             fields={previewFields}
             onChangeField={(k, v) => setPreviewFields((prev) => ({ ...prev, [k]: v }))}
-            clarificationQuestions={aiMeta?.clarification_questions}
-            missingInformation={aiMeta?.missing_information}
-            disclaimer={aiMeta?.disclaimer}
-            onRegenerateWithClarifications={(answers) => generateAiMutation.mutate(answers)}
-            isGenerating={generateAiMutation.isPending}
             isSaving={saveDraftMutation.isPending}
             isCompleting={completeMutation.isPending}
             onSaveDraft={() => saveDraftMutation.mutate()}
@@ -407,6 +432,20 @@ export function QuickJournalEntry({
             setPreviewFields((prev) => ({ ...prev, workUnit: tpl.defaultWorkUnit || '' }));
           }
           toast.info(`Template "${tpl.name}" diterapkan. Ceritakan pekerjaan aktualmu hari ini.`);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmCompleteOpen}
+        variant="primary"
+        title="Selesaikan Jurnal Hari Ini?"
+        description="Pastikan judul, unit kerja, dan catatan pekerjaan sudah sesuai aktivitasmu hari ini sebelum menandainya sebagai Selesai."
+        confirmLabel="Ya, Tandai Selesai"
+        isLoading={completeMutation.isPending}
+        onCancel={() => setConfirmCompleteOpen(false)}
+        onConfirm={() => {
+          completeMutation.mutate();
+          setConfirmCompleteOpen(false);
         }}
       />
     </section>

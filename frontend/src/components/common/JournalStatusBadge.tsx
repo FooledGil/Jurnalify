@@ -4,8 +4,7 @@ import {
   BadgeCheck,
   CheckCircle2,
   CircleDashed,
-  FileEdit,
-  Sparkles
+  FileEdit
 } from 'lucide-react';
 import type { JournalStatus } from '../../types/models';
 
@@ -15,7 +14,7 @@ const STATUS_CONFIG: Record<
 > = {
   EMPTY: {
     label: 'Belum diisi',
-    classes: 'border-slate-200 bg-slate-100 text-slate-700',
+    classes: 'border-zinc-200 bg-zinc-100 text-zinc-700',
     icon: <CircleDashed className="h-3.5 w-3.5" aria-hidden="true" />
   },
   DRAFT: {
@@ -24,9 +23,9 @@ const STATUS_CONFIG: Record<
     icon: <FileEdit className="h-3.5 w-3.5" aria-hidden="true" />
   },
   AI_GENERATED: {
-    label: 'Draf AI',
-    classes: 'border-indigo-200 bg-indigo-50 text-indigo-800',
-    icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+    label: 'Draf',
+    classes: 'border-amber-200 bg-amber-50 text-amber-800',
+    icon: <FileEdit className="h-3.5 w-3.5" aria-hidden="true" />
   },
   REVIEW_REQUIRED: {
     label: 'Perlu diperiksa',

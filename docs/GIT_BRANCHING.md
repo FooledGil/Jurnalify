@@ -41,7 +41,8 @@ flowchart TD
   DOCXFIX -->|"merge --no-ff ke develop"| REG["feat/full-profile-register-and-start-date (Wizard Profil & Hari Pertama PKL)"]
   REG -->|"merge --no-ff ke develop"| GSAP["feat/gsap-minimalist-ui-and-nonblocking-guide (GSAP Minimalist & Top Guide)"]
   GSAP -->|"merge --no-ff ke develop"| DOC2["docs/v1.2-docx-register-gsap (Pembaruan Dokumentasi v1.2)"]
-  DOC2 -->|"merge --no-ff ke develop"| REL["main (Rilis v1.2.0)"]
+  DOC2 -->|"merge --no-ff ke develop"| RM["feat/remove-ai-and-spotlight-guide (Hapus Fitur AI & Guide Spotlight Gelap)"]
+  RM -->|"merge --no-ff ke develop"| REL["main (Rilis v1.2.1)"]
 ```
 
 ---
@@ -90,3 +91,4 @@ flowchart TD
 | `feat/full-profile-register-and-start-date` | Perluasan `POST /auth/register` dan wizard 4 langkah `/register` untuk pengisian lengkap Form-1 sejak pendaftaran + penentuan tanggal hari pertama PKL kustom (`pklStartDate`) & hari kerja tempat PKL (`activeWorkdays`) |
 | `feat/gsap-minimalist-ui-and-nonblocking-guide` | Redesain antarmuka minimalis berinspirasikan GSAP (permukaan netral bersih, transisi staggered, counter KPI, spotlight glide) serta panduan onboarding **non-blocking top-center text** |
 | `docs/v1.2-docx-register-gsap` | Pembaruan dokumentasi arsitektur OOXML modular, kontrak `/auth/register` lengkap, dan peta branch rilis `v1.2.0` |
+| `feat/remove-ai-and-spotlight-guide` | Menghapus seluruh fitur *Generate dengan AI* pada antarmuka pencatatan harian/Form-5 (`ai.service.ts` dihapus) serta meningkatkan `OnboardingGuide` dengan spotlight penggelap layar penuh kecuali section target dan penjelasan lebih detail |
