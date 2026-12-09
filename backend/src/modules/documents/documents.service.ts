@@ -107,11 +107,23 @@ function resolvePeriodRange(
   const year = filters.year ?? ty;
   const month = filters.month ?? tm;
   const monthDates = getMonthDates(year, month);
+  const monthStart = monthDates[0];
+  const monthEnd = monthDates[monthDates.length - 1];
+
+  // Respect user's exact PKL first attendance day when it falls inside this month
+  const effectiveStart =
+    profile.pklStartDate && profile.pklStartDate > monthStart && profile.pklStartDate <= monthEnd
+      ? profile.pklStartDate
+      : monthStart;
+
   return {
-    startDate: monthDates[0],
-    endDate: monthDates[monthDates.length - 1],
+    startDate: effectiveStart,
+    endDate: monthEnd,
     yearLabel: String(year),
-    periodLabel: `${getIndonesianMonthName(month)} ${year}`
+    periodLabel:
+      effectiveStart > monthStart
+        ? `${getIndonesianMonthName(month)} ${year} (Mulai ${formatIndonesianDate(effectiveStart, false)})`
+        : `${getIndonesianMonthName(month)} ${year}`
   };
 }
 
@@ -168,7 +180,10 @@ async function collectDocumentData(
     },
     orderBy: { date: 'asc' },
     include: {
-      activities: { orderBy: { orderIndex: 'asc' } }
+      activities: {
+        orderBy: { orderIndex: 'asc' },
+        include: { attachments: true }
+      }
     }
   });
 
@@ -276,6 +291,59 @@ async function collectDocumentData(
       instructorNote: n.instructorNote,
       photos
     });
+  }
+
+  // If bundling COMPLETE_BUNDLE and no explicit Form-5 ActivityNote exists yet,
+  // auto-build Form-5 entries from daily activities (prioritizing those with photo attachments).
+  if (
+    activityNotes.length === 0 &&
+    filters.type === DocumentType.COMPLETE_BUNDLE &&
+    !filters.activityNoteId
+  ) {
+    const journalActsWithPhotos = journals.filter((j) =>
+      j.activities.some((a) =>
+        a.attachments.some((att) => att.mimeType === 'image/png' || att.mimeType === 'image/jpeg')
+      )
+    );
+    const sourceJournals = journalActsWithPhotos.length > 0 ? journalActsWithPhotos : journals.slice(0, 1);
+
+    for (const j of sourceJournals) {
+      const photos: DocxPhotoAttachment[] = [];
+      if (loadPhotos) {
+        for (const a of j.activities) {
+          for (const att of a.attachments) {
+            if (att.mimeType === 'image/png' || att.mimeType === 'image/jpeg') {
+              try {
+                const buf = await storageAdapter.readObject(att.storageKey);
+                photos.push({ buffer: buf, mimeType: att.mimeType, fileName: att.sanitizedName });
+              } catch {
+                // Ignore missing file on disk
+              }
+            }
+          }
+        }
+      }
+
+      const agendaLines = Array.isArray(j.agenda)
+        ? (j.agenda as string[]).map((item, idx) => `${idx + 1}. ${item}`).join('\n')
+        : j.activities.map((a, idx) => `${idx + 1}. ${a.title}`).join('\n') || '-';
+
+      activityNotes.push({
+        date: j.date,
+        activityName: j.title || j.activities[0]?.title || 'Kegiatan PKL Harian',
+        agenda: agendaLines,
+        implementation:
+          j.implementation ||
+          j.activities.map((a) => a.implementation || a.structuredNote || a.rawNote).join('\n') ||
+          '-',
+        workProcess: j.activities
+          .map((a, idx) => `Tahap ${idx + 1}: ${a.structuredNote || a.rawNote}`)
+          .join('\n'),
+        workResult: j.workResult || j.activities.map((a) => a.workResult).filter(Boolean).join('; ') || null,
+        instructorNote: null,
+        photos
+      });
+    }
   }
 
   return {
