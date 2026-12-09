@@ -27,10 +27,10 @@ Layanan backend berbasis **Node.js, Express, TypeScript, dan PostgreSQL (Prisma 
 
 | Modul | Path Prefix API | Tanggung Jawab Utama |
 | :--- | :--- | :--- |
-| `auth` | `/api/v1/auth` | Registrasi (`STUDENT`), login email/username, refresh token berotasi via cookie `HttpOnly` (`jurnal_pkl_refresh`) dengan deteksi *token reuse*, logout, dan ubah kata sandi |
-| `profile` | `/api/v1/profile`, `/api/v1/students` | Profil Form-1 peserta & IDUKA, pemetaan kelengkapan data dokumen (`document-data`), daftar murid binaan instruktur/guru, penugasan pembimbing (`ADMIN`) |
-| `calendar` | `/api/v1/calendar` | Evaluasi hari kerja efektif bulanan & harian (`YYYY-MM-DD`), pengaturan jadwal kerja (`activeWorkdays`, `specialWorkDates`, `customOffDates`), serta manajemen hari libur global & khusus murid |
-| `attendance` | `/api/v1/attendance` | Pencatatan kehadiran eksplisit (tidak pernah otomatis dari jurnal), rekap bulanan, dan alur pengajuan/persetujuan koreksi kehadiran |
+| `auth` | `/api/v1/auth` | Registrasi mandiri (otomatis `STUDENT`), login email/username, refresh token berotasi via cookie `HttpOnly` (`jurnal_pkl_refresh`) dengan deteksi *token reuse*, logout, dan ubah kata sandi |
+| `profile` | `/api/v1/profile` | Profil Form-1 peserta & IDUKA, pemetaan kelengkapan data dokumen (`document-data`), serta isolasi data ketat per pemilik akun |
+| `calendar` | `/api/v1/calendar` | Evaluasi hari kerja efektif bulanan & harian (`YYYY-MM-DD`), pengaturan jadwal kerja (`activeWorkdays`, `specialWorkDates`, `customOffDates`), serta manajemen hari libur murid |
+| `attendance` | `/api/v1/attendance` | Pencatatan dan pembaruan status kehadiran langsung oleh murid (tidak pernah otomatis dari jurnal) beserta rekap bulanan Form-3 |
 | `journals` | `/api/v1/journals` | CRUD jurnal harian per tanggal (`unique(studentId, date)`), sinkronisasi aktivitas harian, penomoran kronologis `JournalEntry` Form-4, penyelesaian, persetujuan, dan riwayat `JournalRevision` |
 | `activities` | `/api/v1/activities` | Pengelolaan butir aktivitas individual secara terpisah maupun sebagai filter proyek/pencarian |
 | `ai` | `/api/v1/ai` | Penyusunan draf jurnal, penyusunan draf Catatan Kegiatan Form-5, penyempurnaan redaksi formal, dan generasi pertanyaan klarifikasi dengan *rate limiter* khusus |
@@ -44,7 +44,7 @@ Layanan backend berbasis **Node.js, Express, TypeScript, dan PostgreSQL (Prisma 
 
 ## Keamanan, Penyimpanan & Konversi PDF
 
-1. **Kontrol Akses Terpusat (`src/utils/accessControl.ts`)**: Fungsi `resolveAuthorizedStudentProfile` memverifikasi bahwa `STUDENT` hanya dapat mengakses profilnya sendiri, `INSTRUCTOR` hanya murid dengan `instructorUserId === user.id`, `TEACHER` hanya murid dengan `teacherUserId === user.id`, sedangkan `ADMIN` memiliki cakupan penuh.
+1. **Isolasi Data Ketat Per Murid (`src/utils/accessControl.ts`)**: Fungsi `resolveAuthorizedStudentProfile` memastikan setiap murid PKL hanya dapat mengakses dan mengubah data profil, jurnal, kehadiran, proyek, catatan kegiatan, maupun dokumen miliknya sendiri (`403 FORBIDDEN` bila mengakses data akun lain).
 2. **Validasi Skema & Amplop Respons (`src/middlewares/validate.middleware.ts`, `src/utils/apiResponse.ts`)**: Seluruh body, query, dan params divalidasi memakai Zod; kesalahan dikembalikan dalam format konsisten `{ success: false, error: { code, message, details } }`.
 3. **Jejak Audit (`src/utils/audit.ts`)**: Aksi kritis (registrasi, perubahan kata sandi, persetujuan/revisi jurnal, perubahan jadwal/libur, koreksi kehadiran, generasi dokumen) dicatat pada tabel `AuditLog`.
 4. **Penyimpanan Privat & Konversi PDF**: Berkas unggahan dan hasil ekspor disimpan pada direktori privat `STORAGE_ROOT_DIR` (`./storage`) — tidak diekspos sebagai folder statis publik. Pengunduhan foto memakai token HMAC berbatas waktu pada `GET /api/v1/attachments/:id/file?sig=...`, sedangkan konversi PDF memanggil `LIBREOFFICE_BIN` (`soffice --headless`) dengan profil sementara terisolasi di `/tmp/pkl-pdf-*` dan pembersihan otomatis.

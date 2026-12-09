@@ -16,11 +16,11 @@ import { projectsService } from '../services/projects.service';
 import type { ProjectItem, ProjectStatus } from '../types/models';
 
 export function WorkHistoryPage() {
-  const { user, activeStudentId } = useAuth();
+  const { activeStudentId } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  const canEdit = user?.role === 'STUDENT' || user?.role === 'ADMIN';
+  const canEdit = true;
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | ''>('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ProjectItem | null>(null);

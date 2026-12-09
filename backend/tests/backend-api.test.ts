@@ -1,10 +1,9 @@
-import { AccountStatus, JournalStatus, Role } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { JournalStatus } from '@prisma/client';
 import JSZip from 'jszip';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
-import { closeDatabase, getPrisma, initDatabase } from '../src/config/database';
+import { closeDatabase, initDatabase } from '../src/config/database';
 import { setAiProviderOverride } from '../src/modules/ai/ai.service';
 import { IAiProvider } from '../src/modules/ai/ai.providers';
 import { ensureSystemTemplatesExist } from '../src/modules/projects/projects.service';
@@ -20,10 +19,6 @@ let app: ReturnType<typeof createApp>;
 let student1Token = '';
 let student1Id = '';
 let student2Token = '';
-let instructorToken = '';
-let unassignedInstructorToken = '';
-let teacherToken = '';
-let adminToken = '';
 
 let createdJournalId = '';
 let createdAttendanceId = '';
@@ -32,57 +27,12 @@ let createdTemplateId = '';
 let uploadedAttachmentId = '';
 let uploadedSignedUrl = '';
 let createdActivityId = '';
-let createdActivityNoteId = '';
 
-describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
+describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration Suite', () => {
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
     await initDatabase({ inMemory: true });
     await ensureSystemTemplatesExist();
-
-    const prisma = getPrisma();
-    const pwHash = await bcrypt.hash('Password123!', 6);
-
-    await prisma.user.create({
-      data: {
-        name: 'Instruktur Terdaftar',
-        email: 'instruktur.test@pklsmart.id',
-        passwordHash: pwHash,
-        role: Role.INSTRUCTOR,
-        status: AccountStatus.ACTIVE
-      }
-    });
-
-    await prisma.user.create({
-      data: {
-        name: 'Instruktur Lain',
-        email: 'instruktur.lain@pklsmart.id',
-        passwordHash: pwHash,
-        role: Role.INSTRUCTOR,
-        status: AccountStatus.ACTIVE
-      }
-    });
-
-    await prisma.user.create({
-      data: {
-        name: 'Guru Pembimbing Test',
-        email: 'guru.test@pklsmart.id',
-        passwordHash: pwHash,
-        role: Role.TEACHER,
-        status: AccountStatus.ACTIVE
-      }
-    });
-
-    await prisma.user.create({
-      data: {
-        name: 'Admin Sistem Test',
-        email: 'admin.test@pklsmart.id',
-        passwordHash: pwHash,
-        role: Role.ADMIN,
-        status: AccountStatus.ACTIVE
-      }
-    });
-
     app = createApp();
   });
 
@@ -91,20 +41,22 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     await closeDatabase();
   });
 
-  it('registers students, logs in all roles, and enforces HttpOnly refresh token rotation & reuse detection', async () => {
+  it('registers students (forcing STUDENT role), rotates HttpOnly refresh cookies, and revokes reused tokens', async () => {
     // Reject unauthenticated access
     const unauth = await request(app).get('/api/v1/profile');
     expect(unauth.status).toBe(401);
 
-    // Register Student 1
+    // Even if client attempts to pass ADMIN/INSTRUCTOR role, self-registration enforces STUDENT
     const reg1 = await request(app).post('/api/v1/auth/register').send({
       name: 'Nadia Tester',
       email: 'nadia.test@pklsmart.id',
       username: 'nadia.test',
-      password: 'Password123!'
+      password: 'Password123!',
+      role: 'ADMIN'
     });
     expect(reg1.status).toBe(201);
     expect(reg1.body.success).toBe(true);
+    expect(reg1.body.data.user.role).toBe('STUDENT');
     expect(reg1.body.data.accessToken).toBeTruthy();
     const cookies1 = reg1.headers['set-cookie'] as unknown as string[];
     expect(cookies1?.[0]).toContain('HttpOnly');
@@ -135,59 +87,18 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     student1Token = login1.body.data.accessToken;
     student1Id = login1.body.data.user.studentProfile.id;
 
-    // Register Student 2
+    // Register Student 2 (only used to verify cross-student isolation)
     const reg2 = await request(app).post('/api/v1/auth/register').send({
       name: 'Bima Tester',
       email: 'bima.test@pklsmart.id',
       password: 'Password123!'
     });
     expect(reg2.status).toBe(201);
+    expect(reg2.body.data.user.role).toBe('STUDENT');
     student2Token = reg2.body.data.accessToken;
-
-    // Login Instructor, Unassigned Instructor, Teacher, Admin
-    const loginInstr = await request(app).post('/api/v1/auth/login').send({
-      identifier: 'instruktur.test@pklsmart.id',
-      password: 'Password123!'
-    });
-    instructorToken = loginInstr.body.data.accessToken;
-
-    const loginOtherInstr = await request(app).post('/api/v1/auth/login').send({
-      identifier: 'instruktur.lain@pklsmart.id',
-      password: 'Password123!'
-    });
-    unassignedInstructorToken = loginOtherInstr.body.data.accessToken;
-
-    const loginTeacher = await request(app).post('/api/v1/auth/login').send({
-      identifier: 'guru.test@pklsmart.id',
-      password: 'Password123!'
-    });
-    teacherToken = loginTeacher.body.data.accessToken;
-
-    const loginAdmin = await request(app).post('/api/v1/auth/login').send({
-      identifier: 'admin.test@pklsmart.id',
-      password: 'Password123!'
-    });
-    adminToken = loginAdmin.body.data.accessToken;
-
-    // Assign Instructor & Teacher to Student 1 as Admin
-    const instrMe = await request(app)
-      .get('/api/v1/auth/me')
-      .set('Authorization', `Bearer ${instructorToken}`);
-    const teacherMe = await request(app)
-      .get('/api/v1/auth/me')
-      .set('Authorization', `Bearer ${teacherToken}`);
-
-    const assignRes = await request(app)
-      .patch(`/api/v1/students/${student1Id}/assign`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({
-        instructorUserId: instrMe.body.data.id,
-        teacherUserId: teacherMe.body.data.id
-      });
-    expect(assignRes.status).toBe(200);
   });
 
-  it('updates StudentProfile and enforces strict RBAC isolation across students and unassigned supervisors', async () => {
+  it('updates StudentProfile and enforces strict isolation across student accounts', async () => {
     const updateRes = await request(app)
       .put('/api/v1/profile')
       .set('Authorization', `Bearer ${student1Token}`)
@@ -202,8 +113,8 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
         businessField: 'Pengembangan Sistem Web',
         companyAddress: 'Jl. Asia Afrika No. 88, Bandung',
         companyPhone: '+62 22-420-8899',
-        instructorName: 'Instruktur Terdaftar',
-        teacherName: 'Guru Pembimbing Test',
+        instructorName: 'Hendra Saputra, S.Kom.',
+        teacherName: 'Dra. Ratna Sari, M.Pd.',
         city: 'Bandung',
         pklStartDate: '2026-10-01',
         pklEndDate: '2027-03-31',
@@ -220,26 +131,13 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
       .set('Authorization', `Bearer ${student2Token}`);
     expect(crossStudent.status).toBe(403);
 
-    // Unassigned Instructor CANNOT access Student 1
-    const unassignedAccess = await request(app)
+    const crossJournal = await request(app)
       .get(`/api/v1/journals?studentId=${student1Id}`)
-      .set('Authorization', `Bearer ${unassignedInstructorToken}`);
-    expect(unassignedAccess.status).toBe(403);
-
-    // Assigned Instructor & Teacher CAN access Student 1
-    const assignedAccess = await request(app)
-      .get(`/api/v1/profile?studentId=${student1Id}`)
-      .set('Authorization', `Bearer ${instructorToken}`);
-    expect(assignedAccess.status).toBe(200);
-    expect(assignedAccess.body.data.profile.fullName).toBe('Nadia Putri Tester');
-
-    const teacherAccess = await request(app)
-      .get(`/api/v1/profile?studentId=${student1Id}`)
-      .set('Authorization', `Bearer ${teacherToken}`);
-    expect(teacherAccess.status).toBe(200);
+      .set('Authorization', `Bearer ${student2Token}`);
+    expect(crossJournal.status).toBe(403);
   });
 
-  it('manages Projects, custom WorkTemplates, Holidays, and Calendar month evaluation', async () => {
+  it('manages Projects, custom WorkTemplates, student-defined Holidays, and Calendar evaluation', async () => {
     const projRes = await request(app)
       .post('/api/v1/projects')
       .set('Authorization', `Bearer ${student1Token}`)
@@ -264,15 +162,14 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     expect(tplRes.status).toBe(201);
     createdTemplateId = tplRes.body.data.id;
 
-    // Holiday creation by Admin
+    // Student adds holiday directly to their own PKL calendar
     const holRes = await request(app)
       .post('/api/v1/calendar/holidays')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${student1Token}`)
       .send({
         date: '2026-12-25',
         name: 'Hari Raya Natal',
-        type: 'NATIONAL',
-        isGlobal: true
+        type: 'NATIONAL'
       });
     expect(holRes.status).toBe(201);
 
@@ -285,7 +182,7 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     expect(dec25.isWorkday).toBe(false);
   });
 
-  it('enforces DailyJournal duplicate date protection, rawNote preservation, completion, approval RBAC, and revision snapshots', async () => {
+  it('enforces DailyJournal duplicate date protection, rawNote preservation, completion, and revision snapshots', async () => {
     // Creating a journal must NOT auto-mark attendance PRESENT
     const createRes = await request(app)
       .post('/api/v1/journals')
@@ -363,22 +260,14 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     expect(completeRes.body.data.status).toBe('COMPLETED');
     expect(completeRes.body.data.journalEntry.sequenceNumber).toBe(1);
 
-    // Student CANNOT approve their own journal
+    // Student CANNOT approve their own journal via supervisor endpoint
     const selfApprove = await request(app)
       .post(`/api/v1/journals/${createdJournalId}/approve`)
       .set('Authorization', `Bearer ${student1Token}`)
       .send({ instructorNote: 'Saya setujui sendiri' });
     expect(selfApprove.status).toBe(403);
 
-    // Assigned Instructor CAN approve
-    const instrApprove = await request(app)
-      .post(`/api/v1/journals/${createdJournalId}/approve`)
-      .set('Authorization', `Bearer ${instructorToken}`)
-      .send({ instructorNote: 'Pekerjaan sesuai arahan dan rapi.' });
-    expect(instrApprove.status).toBe(200);
-    expect(instrApprove.body.data.status).toBe('APPROVED');
-
-    // Revise creates JournalRevision snapshot and reopens journal
+    // Revise creates JournalRevision snapshot and reopens journal for student edits
     const reviseRes = await request(app)
       .post(`/api/v1/journals/${createdJournalId}/revise`)
       .set('Authorization', `Bearer ${student1Token}`)
@@ -388,17 +277,24 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     expect(reviseRes.body.data.revisionCount).toBe(1);
     expect(reviseRes.body.data.revisions.length).toBe(1);
 
-    // Re-complete and re-approve for document export tests
-    await request(app)
+    // Re-complete for document export tests
+    const recompleteRes = await request(app)
       .post(`/api/v1/journals/${createdJournalId}/complete`)
       .set('Authorization', `Bearer ${student1Token}`);
-    await request(app)
-      .post(`/api/v1/journals/${createdJournalId}/approve`)
-      .set('Authorization', `Bearer ${instructorToken}`)
-      .send({ instructorNote: 'Sudah lengkap.' });
+    expect(recompleteRes.status).toBe(200);
+    expect(recompleteRes.body.data.status).toBe('COMPLETED');
   });
 
-  it('handles explicit Attendance, monthly recap excluding holidays, and supervised correction workflow', async () => {
+  it('handles direct student Attendance CRUD, upsert, future-date guard, cross-student isolation, and monthly recap', async () => {
+    const futureRes = await request(app)
+      .post('/api/v1/attendance')
+      .set('Authorization', `Bearer ${student1Token}`)
+      .send({
+        date: '2099-01-01',
+        status: 'PRESENT'
+      });
+    expect(futureRes.status).toBe(400);
+
     const attCreate = await request(app)
       .post('/api/v1/attendance')
       .set('Authorization', `Bearer ${student1Token}`)
@@ -410,32 +306,31 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     expect(attCreate.status).toBe(201);
     createdAttendanceId = attCreate.body.data.id;
 
-    // Student CANNOT directly PATCH attendance status
+    // Student can directly PATCH their own attendance status
     const directPatch = await request(app)
       .patch(`/api/v1/attendance/${createdAttendanceId}`)
       .set('Authorization', `Bearer ${student1Token}`)
-      .send({ status: 'PRESENT' });
-    expect(directPatch.status).toBe(403);
+      .send({ status: 'PRESENT', notes: 'Hadir penuh' });
+    expect(directPatch.status).toBe(200);
+    expect(directPatch.body.data.status).toBe('PRESENT');
 
-    // Student submits correction request
-    const corrSubmit = await request(app)
-      .post('/api/v1/attendance/corrections')
+    // Cross-student PATCH MUST fail 403
+    const crossPatch = await request(app)
+      .patch(`/api/v1/attendance/${createdAttendanceId}`)
+      .set('Authorization', `Bearer ${student2Token}`)
+      .send({ status: 'ABSENT' });
+    expect(crossPatch.status).toBe(403);
+
+    // Direct POST upsert on same date updates existing record cleanly
+    const attUpsert = await request(app)
+      .post('/api/v1/attendance')
       .set('Authorization', `Bearer ${student1Token}`)
       .send({
         date: '2026-12-07',
-        requestedStatus: 'PRESENT',
-        reason: 'Saya hadir penuh dan telah mengisi jurnal kerja hari tersebut.'
+        status: 'PRESENT',
+        notes: 'Terkonfirmasi hadir'
       });
-    expect(corrSubmit.status).toBe(201);
-    const correctionId = corrSubmit.body.data.id;
-
-    // Assigned instructor approves correction -> updates Attendance and AuditLog
-    const corrReview = await request(app)
-      .patch(`/api/v1/attendance/corrections/${correctionId}`)
-      .set('Authorization', `Bearer ${instructorToken}`)
-      .send({ status: 'APPROVED', reviewNote: 'Terkonfirmasi hadir di kantor' });
-    expect(corrReview.status).toBe(200);
-    expect(corrReview.body.data.status).toBe('APPROVED');
+    expect(attUpsert.status).toBe(201);
 
     const summary = await request(app)
       .get('/api/v1/attendance/summary?year=2026&month=12')
@@ -544,7 +439,7 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
     expect(forgedNote.status).toBe(403);
     expect(forgedNote.body.error.code).toBe('FORBIDDEN_INSTRUCTOR_NOTE');
 
-    // Student creates ActivityNote linked to existing Activity + photo
+    // Student creates ActivityNote linked to existing Activity + photo (instructorNote stays null/blank)
     const noteRes = await request(app)
       .post('/api/v1/activity-notes')
       .set('Authorization', `Bearer ${student1Token}`)
@@ -553,17 +448,8 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
         attachmentIds: [uploadedAttachmentId]
       });
     expect(noteRes.status).toBe(201);
-    createdActivityNoteId = noteRes.body.data.id;
     expect(noteRes.body.data.activityLinks.length).toBe(1);
     expect(noteRes.body.data.instructorNote).toBeNull();
-
-    // Assigned Instructor adds official instructorNote
-    const reviewNoteRes = await request(app)
-      .patch(`/api/v1/activity-notes/${createdActivityNoteId}`)
-      .set('Authorization', `Bearer ${instructorToken}`)
-      .send({ instructorNote: 'Implementasi antarmuka sangat baik dan responsif.' });
-    expect(reviewNoteRes.status).toBe(200);
-    expect(reviewNoteRes.body.data.status).toBe('REVIEWED');
   });
 
   it('generates valid official DOCX & PDF files for Forms 1–5 (including multi-page >8 journals & photo embedding) without sample PII', async () => {
@@ -676,7 +562,7 @@ describe('Jurnal PKL Smart Backend — Full Integration Suite', () => {
         const mediaFiles = Object.keys(noteZip.files).filter((k) => k.includes('pkl_photo_'));
         expect(mediaFiles.length).toBeGreaterThanOrEqual(1);
         const noteXml = await noteZip.file('word/document.xml')!.async('string');
-        expect(noteXml).toContain('Implementasi antarmuka sangat baik dan responsif.');
+        expect(noteXml).not.toContain('(Diisi oleh instruktur dunia kerja)');
       }
     }
 

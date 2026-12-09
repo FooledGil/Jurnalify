@@ -21,13 +21,13 @@ Antarmuka web responsif berbasis **React 18, TypeScript (strict), Vite, Tailwind
 
 - **Produktif & Minimalis**: Antarmuka netral (`slate-50`), warna aksen utama indigo/biru (`indigo-600`), status selesai hijau (`emerald`), status draf/tunggu kuning (`amber`), dan galat/perhatian merah (`rose`).
 - **Format Waktu & Tanggal Indonesia**: Seluruh tanggal diformat dengan lokal Indonesia (contoh: `Senin, 7 Desember 2026`) dan format jam **24 jam** melalui pembantu tanggal lokal di [`src/lib/dateFormat.ts`](file:///home/archgil/Proyek/jurnal-pkl-smart/frontend/src/lib/dateFormat.ts) tanpa pergeseran hari akibat konversi UTC.
-- **Navigasi Adaptif & Sadar Peran**:
-  - Desktop: Sidebar dapat diciutkan (`collapsed`), lengkap dengan profil pengguna.
-  - Mobile: Drawer responsif yang menutup otomatis saat tombol `Escape` ditekan atau tautan dipilih.
-  - Menu disaring otomatis berdasarkan peran (`STUDENT`, `INSTRUCTOR`, `TEACHER`, `ADMIN`) pada [`Sidebar.tsx`](file:///home/archgil/Proyek/jurnal-pkl-smart/frontend/src/components/layout/Sidebar.tsx) dan dilindungi oleh [`ProtectedRoute.tsx`](file:///home/archgil/Proyek/jurnal-pkl-smart/frontend/src/components/layout/ProtectedRoute.tsx).
-- **Dashboard Berfokus Eksekusi Hari Ini**:
-  - Sapaan sesuai jam lokal + nama pengguna + tanggal hari ini + status jadwal PKL dari kalender backend + notifikasi jurnal belum selesai.
-  - Card *Quick Journal Entry* untuk langsung menulis catatan, memilih template kegiatan, menyimpan draf, atau menghasilkan pratinjau draf AI tanpa berpindah halaman.
+- **Navigasi Sederhana & Panduan Interaktif Login Pertama**:
+  - Fokus 100% pada alur kerja murid SMK (pendaftaran mandiri melalui `/register`, tanpa akun admin/guru/instruktur).
+  - Saat pertama kali login atau mendaftar, [`OnboardingGuide.tsx`](file:///home/archgil/Proyek/jurnal-pkl-smart/frontend/src/components/onboarding/OnboardingGuide.tsx) otomatis muncul memandu tombol **Profil PKL**, **Jurnal Harian AI**, **Kehadiran**, **Catatan Form-5**, dan **Download DOCX**, serta dapat dibuka ulang kapan saja lewat tombol **`Panduan`** di header maupun Pengaturan.
+  - Desktop: Sidebar dapat diciutkan (`collapsed`); Mobile: Drawer responsif yang menutup otomatis saat tombol `Escape` ditekan atau tautan dipilih.
+- **Dashboard & Ekspor DOCX 1-Klik**:
+  - Kartu **"3 Langkah Mudah Cetak Jurnal DOCX"** lengkap dengan tombol **`Download DOCX Bulan Ini`** yang langsung merangkum Sampul + Form 1–5 menjadi berkas `.docx` siap cetak.
+  - Card *Quick Journal Entry* untuk langsung menulis catatan singkat, memilih template, menyimpan draf, atau menyusun draf formal dengan AI tanpa berpindah halaman.
 - **Jurnal Harian dengan *Auto-Save* & Pengungkapan Bertahap**:
   - *Debounced auto-save* (jeda 1,5 detik setelah pengguna berhenti mengetik), indikator `Menyimpan...` / `Tersimpan • HH:mm`, retry otomatis terbatas, tombol `Coba Lagi`, peringatan `beforeunload` saat perubahan belum selesai tersimpan, dan penjagaan teks form saat terjadi gangguan koneksi.
   - Kolom opsional (hasil pekerjaan, lampiran foto, catatan tambahan) disembunyikan secara rapi melalui tombol *progressive disclosure*.

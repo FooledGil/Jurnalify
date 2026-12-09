@@ -24,7 +24,7 @@ export function DocumentsPage() {
   const [initYear, initMonth] = todayIso.split('-').map(Number);
 
   const [selectedType, setSelectedType] = useState<DocumentType>(
-    (searchParams.get('type') as DocumentType) || 'DAILY_JOURNAL'
+    (searchParams.get('type') as DocumentType) || 'COMPLETE_BUNDLE'
   );
   const [filterMode, setFilterMode] = useState<'month' | 'range' | 'pkl_period'>('month');
   const [month, setMonth] = useState(initMonth);
@@ -71,7 +71,8 @@ export function DocumentsPage() {
     onSuccess: (doc) => {
       setLastGeneratedDoc(doc);
       void queryClient.invalidateQueries({ queryKey: ['documents', 'history'] });
-      toast.success(`Dokumen ${doc.format} berhasil dibuat dan siap diunduh.`);
+      toast.success(`Dokumen ${doc.format} berhasil dibuat dan mulai diunduh.`);
+      void handleDownload(doc);
     },
     onError: (err) => {
       const msg = getApiErrorMessage(err);
@@ -93,8 +94,8 @@ export function DocumentsPage() {
 
   return (
     <PageContainer
-      title="Dokumen dan Ekspor Resmi"
-      description="Pratinjau dan hasilkan dokumen resmi PKL sekolah (DOCX & PDF) langsung dari data kegiatan yang tercatat."
+      title="Download Dokumen Jurnal PKL (DOCX & PDF)"
+      description="Hasilkan file Microsoft Word (.docx) resmi siap edit & cetak tanpa perlu merapikan tabel manual."
     >
       {/* Document Type Selection Cards */}
       {templatesQuery.isLoading ? (

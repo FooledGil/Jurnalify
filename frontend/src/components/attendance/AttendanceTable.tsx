@@ -4,9 +4,8 @@ import { AttendanceStatusBadge } from '../common/AttendanceStatusBadge';
 
 interface AttendanceTableProps {
   rows: AttendanceSummaryResponse['dailyBreakdown'];
-  userRole: Role;
-  onRequestCorrection?: (date: string) => void;
-  onSupervisorEdit?: (row: {
+  userRole?: Role;
+  onEditStatus?: (row: {
     date: string;
     attendanceId: string | null;
     status: AttendanceStatus | null;
@@ -14,14 +13,7 @@ interface AttendanceTableProps {
   }) => void;
 }
 
-export function AttendanceTable({
-  rows,
-  userRole,
-  onRequestCorrection,
-  onSupervisorEdit
-}: AttendanceTableProps) {
-  const isSupervisor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || userRole === 'ADMIN';
-
+export function AttendanceTable({ rows, onEditStatus }: AttendanceTableProps) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-5 py-4">
@@ -39,21 +31,12 @@ export function AttendanceTable({
             {(row.holidayName || row.notes) && (
               <p className="text-xs text-slate-600">{row.holidayName || row.notes}</p>
             )}
-            <div className="flex justify-end">
-              {userRole === 'STUDENT' && row.isEffectiveWorkday && onRequestCorrection && (
-                <button
-                  type="button"
-                  onClick={() => onRequestCorrection(row.date)}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-                >
-                  Ajukan Koreksi
-                </button>
-              )}
-              {isSupervisor && onSupervisorEdit && (
+            {row.isEffectiveWorkday && onEditStatus && (
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={() =>
-                    onSupervisorEdit({
+                    onEditStatus({
                       date: row.date,
                       attendanceId: row.attendanceId,
                       status: row.status,
@@ -62,11 +45,11 @@ export function AttendanceTable({
                   }
                   className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
                 >
-                  <Edit2 className="h-3.5 w-3.5" />
-                  Ubah Status
+                  <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Ubah Status</span>
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -99,20 +82,11 @@ export function AttendanceTable({
                 </td>
                 <td className="px-5 py-3 text-xs text-slate-600">{row.notes || '-'}</td>
                 <td className="px-5 py-3 text-right">
-                  {userRole === 'STUDENT' && row.isEffectiveWorkday && onRequestCorrection && (
-                    <button
-                      type="button"
-                      onClick={() => onRequestCorrection(row.date)}
-                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
-                    >
-                      Ajukan Koreksi
-                    </button>
-                  )}
-                  {isSupervisor && onSupervisorEdit && (
+                  {row.isEffectiveWorkday && onEditStatus && (
                     <button
                       type="button"
                       onClick={() =>
-                        onSupervisorEdit({
+                        onEditStatus({
                           date: row.date,
                           attendanceId: row.attendanceId,
                           status: row.status,
@@ -121,8 +95,8 @@ export function AttendanceTable({
                       }
                       className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-600 hover:text-white"
                     >
-                      <Edit2 className="h-3.5 w-3.5" />
-                      Ubah Status
+                      <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Ubah Status</span>
                     </button>
                   )}
                 </td>

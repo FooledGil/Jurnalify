@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { BookOpenCheck, Eye, EyeOff, Loader2, LogIn } from 'lucide-react';
+import { BookOpenCheck, Eye, EyeOff, Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { getApiErrorMessage } from '../lib/apiClient';
@@ -29,7 +29,6 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting }
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -51,12 +50,6 @@ export function LoginPage() {
     }
   };
 
-  const fillDemoAccount = (email: string) => {
-    setValue('identifier', email, { shouldValidate: true });
-    setValue('password', 'Password123!', { shouldValidate: true });
-    setServerError(null);
-  };
-
   return (
     <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md">
@@ -68,7 +61,7 @@ export function LoginPage() {
             Masuk ke Jurnal PKL Smart
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Catat pekerjaan harian PKL dengan cepat dan hasilkan dokumen resmi sekolah secara otomatis.
+            Tulis catatan kegiatan harian dengan mudah dan download file Word (.docx) jurnal PKL siap cetak.
           </p>
         </div>
 
@@ -152,50 +145,18 @@ export function LoginPage() {
             </button>
           </form>
 
-          {import.meta.env.DEV && (
-            <div className="mt-6 border-t border-slate-200 pt-4">
-              <p className="text-xs font-medium text-slate-500">
-                Akun Demo Pengembangan (Password: <code className="font-mono">Password123!</code>):
-              </p>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('murid@pklsmart.id')}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  Murid PKL
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('instruktur@pklsmart.id')}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  Instruktur IDUKA
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('guru@pklsmart.id')}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  Guru Pembimbing
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('admin@pklsmart.id')}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  Admin
-                </button>
-              </div>
-            </div>
-          )}
-
-          <p className="mt-6 text-center text-sm text-slate-600">
-            Belum memiliki akun peserta PKL?{' '}
-            <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
-              Daftar di sini
+          <div className="mt-6 border-t border-slate-200 pt-5">
+            <p className="text-center text-xs font-medium text-slate-500">
+              Baru pertama kali menggunakan?
+            </p>
+            <Link
+              to="/register"
+              className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+            >
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <span>Buat Akun Murid Baru (Daftar)</span>
             </Link>
-          </p>
+          </div>
         </div>
       </div>
     </div>

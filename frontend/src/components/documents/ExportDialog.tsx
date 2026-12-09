@@ -22,9 +22,9 @@ export function ExportDialog({
 }: ExportDialogProps) {
   return (
     <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
-      <h3 className="text-sm font-bold text-slate-900">Ekspor & Unduh Dokumen Resmi</h3>
+      <h3 className="text-sm font-bold text-slate-900">Download & Ekspor Dokumen Resmi</h3>
       <p className="mt-1 text-xs text-slate-600">
-        Dokumen dihasilkan langsung dari server menggunakan template resmi sekolah agar layout tetap konsisten.
+        File Microsoft Word (.docx) atau PDF dibuat otomatis dari catatanmu dengan format tabel resmi sekolah.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2.5">
@@ -39,7 +39,7 @@ export function ExportDialog({
           ) : (
             <Download className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>Buat Dokumen DOCX</span>
+          <span>Download Dokumen DOCX (Word)</span>
         </button>
 
         <button

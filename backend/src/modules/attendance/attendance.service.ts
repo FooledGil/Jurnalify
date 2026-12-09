@@ -156,14 +156,7 @@ export async function createAttendanceRecord(
   });
 
   if (existing) {
-    if (actor.role === Role.STUDENT) {
-      throw new AppError(
-        409,
-        'ATTENDANCE_ALREADY_RECORDED',
-        'Kehadiran untuk tanggal ini sudah tercatat. Gunakan fitur Pengajuan Koreksi jika terdapat kesalahan.'
-      );
-    }
-    // Authorized supervisor/admin can update existing record via upsert
+    // Allow owning student to directly update their own attendance record for this date
     const updated = await prisma.$transaction(async (tx) => {
       const res = await tx.attendance.update({
         where: { id: existing.id },
@@ -244,22 +237,13 @@ export async function updateAttendanceRecord(
   },
   ipAddress?: string
 ) {
-  // Strict RBAC: Students cannot arbitrarily PATCH attendance status directly!
-  if (actor.role === Role.STUDENT) {
-    throw new AppError(
-      403,
-      'FORBIDDEN',
-      'Murid tidak diizinkan mengubah status kehadiran secara langsung. Silakan ajukan koreksi kehadiran.'
-    );
-  }
-
   const prisma = getPrisma();
   const existing = await prisma.attendance.findUnique({ where: { id: attendanceId } });
   if (!existing) {
     throw new AppError(404, 'ATTENDANCE_NOT_FOUND', 'Data kehadiran tidak ditemukan');
   }
 
-  // Verify supervisor owns this student
+  // Verify user owns this student profile (cross-student attempts throw 403 FORBIDDEN)
   await resolveAuthorizedStudentProfile(actor, existing.studentId);
 
   const updated = await prisma.$transaction(async (tx) => {

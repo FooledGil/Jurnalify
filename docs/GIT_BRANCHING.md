@@ -36,7 +36,8 @@ flowchart TD
   FT -->|"merge --no-ff ke develop"| MF["frontend (Milestone Frontend)"]
   MF --> DOC["docs/architecture-api-setup (Docker & Docs)"]
   DOC -->|"merge --no-ff ke develop"| FIX["fix/docker-build-and-deps (Dockerignore & Multer/ESLint)"]
-  FIX -->|"merge --no-ff ke develop"| REL["main (Rilis v1.0.1)"]
+  FIX -->|"merge --no-ff ke develop"| UX["feat/student-ux-and-onboarding (Student-Only, Guide & 1-Click DOCX)"]
+  UX -->|"merge --no-ff ke develop"| REL["main (Rilis v1.1.0)"]
 ```
 
 ---
@@ -80,3 +81,4 @@ flowchart TD
 | :--- | :--- |
 | `docs/architecture-api-setup` | Konfigurasi container (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`), `README.md` root/backend/frontend, serta seluruh panduan teknis di `docs/*.md` |
 | `fix/docker-build-and-deps` | Penambahan `.dockerignore` backend/frontend, mode non-interaktif `DEBIAN_FRONTEND=noninteractive` untuk `apt-get`, serta pembaruan `multer` v2.5 & `eslint` v10 |
+| `feat/student-ux-and-onboarding` | Penyederhanaan fokus khusus murid PKL (hapus panel/akun admin, guru, & instruktur), pendaftaran mandiri `/register`, panduan interaktif login pertama (`OnboardingGuide`), absensi langsung, dan tombol unduh 1-klik DOCX |
