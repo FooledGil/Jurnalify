@@ -1,9 +1,13 @@
+import fs from 'fs';
+import path from 'path';
 import { JournalStatus } from '@prisma/client';
+import { DOMParser } from '@xmldom/xmldom';
 import JSZip from 'jszip';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { closeDatabase, initDatabase } from '../src/config/database';
+import { env, resolveBackendPath } from '../src/config/env';
 import { setAiProviderOverride } from '../src/modules/ai/ai.service';
 import { IAiProvider } from '../src/modules/ai/ai.providers';
 import { ensureSystemTemplatesExist } from '../src/modules/projects/projects.service';
@@ -39,6 +43,11 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
   afterAll(async () => {
     setAiProviderOverride(null);
     await closeDatabase();
+    if (student1Id) {
+      const storageRoot = resolveBackendPath(env.STORAGE_ROOT_DIR);
+      fs.rmSync(path.join(storageRoot, 'attachments', student1Id), { recursive: true, force: true });
+      fs.rmSync(path.join(storageRoot, 'documents', student1Id), { recursive: true, force: true });
+    }
   });
 
   it('registers students (forcing STUDENT role), rotates HttpOnly refresh cookies, and revokes reused tokens', async () => {
@@ -557,12 +566,45 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
       const buf = dl.body as Buffer;
       expect(buf.subarray(0, 2).toString()).toBe('PK');
 
+      if (docType === 'ATTENDANCE_RECAP') {
+        const recapZip = await JSZip.loadAsync(buf);
+        const recapXml = await recapZip.file('word/document.xml')!.async('string');
+        expect(recapXml).toContain('Keterangan');
+        expect(recapXml).not.toContain('Keterngan');
+        expect(recapXml).not.toContain('hari kerja hari kerja');
+      }
+
       if (docType === 'ACTIVITY_NOTE') {
         const noteZip = await JSZip.loadAsync(buf);
         const mediaFiles = Object.keys(noteZip.files).filter((k) => k.includes('pkl_photo_'));
         expect(mediaFiles.length).toBeGreaterThanOrEqual(1);
         const noteXml = await noteZip.file('word/document.xml')!.async('string');
         expect(noteXml).not.toContain('(Diisi oleh instruktur dunia kerja)');
+        expect(noteXml).not.toContain('Jika ada');
+        expect(noteXml).toContain('Pelaksanaan Kegiatan');
+        expect(noteXml).not.toContain('Pelakasanan');
+        expect(noteXml).not.toContain('Keraja');
+
+        // Verify the uploaded image lives specifically inside Form-5 Section C (Pelaksanaan Kegiatan) box,
+        // NOT inside Agenda Kegiatan box or FORM-5 badge box!
+        const parsedNoteDoc = new DOMParser().parseFromString(noteXml, 'application/xml');
+        const noteBody = parsedNoteDoc.getElementsByTagName('w:body')[0];
+        const children = Array.from(noteBody.childNodes).filter(
+          (n): n is (typeof n & { getElementsByTagName: (name: string) => { length: number } }) =>
+            n.nodeType === 1
+        );
+        const pelaksanaanHeadingIdx = children.findIndex((c) =>
+          (c.textContent || '').includes('Pelaksanaan Kegiatan')
+        );
+        expect(pelaksanaanHeadingIdx).toBeGreaterThan(-1);
+        const pelaksanaanBoxNode = children[pelaksanaanHeadingIdx + 1];
+        expect(pelaksanaanBoxNode.getElementsByTagName('a:blip').length).toBeGreaterThanOrEqual(1);
+
+        const agendaHeadingIdx = children.findIndex((c) =>
+          (c.textContent || '').includes('Agenda Kegiatan')
+        );
+        const agendaBoxNode = children[agendaHeadingIdx + 1];
+        expect(agendaBoxNode.getElementsByTagName('a:blip').length).toBe(0);
       }
     }
 
@@ -604,4 +646,68 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
     expect(dashRes.status).toBe(200);
     expect(dashRes.body.data.stats.journalsThisMonth).toBe(11);
   }, 60000);
+
+  it('supports complete Form-1 profile + custom mid-month pklStartDate & custom workdays at registration', async () => {
+    const fullReg = await request(app).post('/api/v1/auth/register').send({
+      name: 'Rani Maulana',
+      email: 'rani.full@pklsmart.id',
+      password: 'Password123!',
+      gender: 'P',
+      nisn: '0089555666',
+      className: 'XII RPL 2',
+      expertiseProgram: 'Rekayasa Perangkat Lunak',
+      birthPlaceDate: 'Bandung, 10 Mei 2009',
+      bloodType: 'A',
+      schoolName: 'SMK Merdeka Karya',
+      schoolAddress: 'Jl. Merdeka No. 10, Bandung',
+      studentPhone: '+62 812-0000-1111',
+      parentName: 'Heri Maulana',
+      parentAddress: 'Jl. Mawar No. 5, Bandung',
+      parentPhone: '+62 813-0000-2222',
+      companyName: 'CV Kreatif Digital',
+      businessField: 'Pengembangan Web & Mobile',
+      companyAddress: 'Jl. Dago No. 25, Bandung',
+      companyPhone: '+62 22-555-7788',
+      companyLeaderName: 'Dian Pramana',
+      instructorName: 'Rizky Pratama, S.T.',
+      teacherName: 'Siti Aminah, S.Pd.',
+      city: 'Bandung',
+      pklStartDate: '2026-12-10',
+      pklEndDate: '2027-03-31',
+      activeWorkdays: [2, 3, 4, 5, 6], // Tue-Sat schedule!
+      startTime: '08:30',
+      endTime: '17:00',
+      timezone: 'Asia/Jakarta'
+    });
+    expect(fullReg.status).toBe(201);
+    const tok = fullReg.body.data.accessToken as string;
+
+    // Immediately 100% complete profile without visiting /profil first
+    const profRes = await request(app)
+      .get('/api/v1/profile')
+      .set('Authorization', `Bearer ${tok}`);
+    expect(profRes.status).toBe(200);
+    expect(profRes.body.data.completeness.percentage).toBe(100);
+    expect(profRes.body.data.completeness.isComplete).toBe(true);
+    expect(profRes.body.data.profile.pklStartDate).toBe('2026-12-10');
+    expect(profRes.body.data.profile.workSchedule.activeWorkdays).toEqual([2, 3, 4, 5, 6]);
+
+    // Preview Form-2 Attendance: starts at 2026-12-10 (NOT Dec 1!) and skips Mondays
+    const attPreview = await request(app)
+      .post('/api/v1/documents/preview')
+      .set('Authorization', `Bearer ${tok}`)
+      .send({
+        type: 'ATTENDANCE_FORM',
+        format: 'DOCX',
+        year: 2026,
+        month: 12
+      });
+    expect(attPreview.status).toBe(200);
+    const days: Array<{ date: string; shortDate: string }> = attPreview.body.data.attendanceDays;
+    expect(days.length).toBeGreaterThan(0);
+    expect(days[0].date).toBe('2026-12-10'); // First PKL day chosen during registration!
+    expect(days.some((d) => d.date < '2026-12-10')).toBe(false);
+    expect(days.some((d) => d.date === '2026-12-14')).toBe(false); // Monday is off in Tue-Sat schedule!
+    expect(days.some((d) => d.date === '2026-12-12')).toBe(true); // Saturday IS active in Tue-Sat schedule!
+  });
 });

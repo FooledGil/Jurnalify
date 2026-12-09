@@ -120,4 +120,21 @@ describe('Date localization & PKL Work Calendar Rules', () => {
     expect(outOfPeriod.isWithinPklPeriod).toBe(false);
     expect(outOfPeriod.isWorkday).toBe(false);
   });
+
+  it('respects mid-month pklStartDate (non-1st day of month) and ignores prior dates', () => {
+    const midMonthProfile = {
+      ...buildProfile({ activeWorkdays: [2, 3, 4, 5, 6] }),
+      pklStartDate: '2026-12-10',
+      pklEndDate: '2027-03-31'
+    };
+
+    const beforeStart = evaluateDateRule('2026-12-08', '2026-12-15', midMonthProfile, undefined);
+    expect(beforeStart.isWithinPklPeriod).toBe(false);
+    expect(beforeStart.isWorkday).toBe(false);
+    expect(beforeStart.scheduleLabel).toContain('Sebelum Hari Pertama PKL');
+
+    const firstDay = evaluateDateRule('2026-12-10', '2026-12-15', midMonthProfile, undefined);
+    expect(firstDay.isWithinPklPeriod).toBe(true);
+    expect(firstDay.isWorkday).toBe(true);
+  });
 });

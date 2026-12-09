@@ -59,25 +59,34 @@ export function CalendarView({ calendar, selectedDate, onSelectDay }: CalendarVi
           const dayNumber = Number(day.date.split('-')[2]);
           const isSelected = selectedDate === day.date;
 
-          let cardClass = 'border-slate-200 bg-slate-50/70 text-slate-600';
-          let icon = <Minus className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />;
-          let shortLabel = day.isHoliday ? 'Libur' : day.isWorkday ? 'Terjadwal' : 'Off';
+          let cardClass = 'border-zinc-200/80 bg-zinc-50/70 text-zinc-600';
+          let icon = <Minus className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />;
+          let shortLabel = !day.isWithinPklPeriod
+            ? 'Pra-PKL'
+            : day.isHoliday
+              ? 'Libur'
+              : day.isWorkday
+                ? 'Terjadwal'
+                : 'Off';
 
-          if (day.visualIndicator === 'COMPLETED') {
-            cardClass = 'border-emerald-200 bg-emerald-50/80 text-emerald-950';
+          if (!day.isWithinPklPeriod && day.journalStatus === 'EMPTY') {
+            cardClass = 'border-zinc-100 bg-zinc-50/40 text-zinc-400 opacity-75';
+            icon = <Minus className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />;
+          } else if (day.visualIndicator === 'COMPLETED') {
+            cardClass = 'border-emerald-200 bg-emerald-50/70 text-emerald-950';
             icon = <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />;
             shortLabel = day.journalStatus === 'APPROVED' ? 'Disetujui' : 'Selesai';
           } else if (day.visualIndicator === 'DRAFT') {
-            cardClass = 'border-amber-200 bg-amber-50/80 text-amber-950';
+            cardClass = 'border-amber-200 bg-amber-50/70 text-amber-950';
             icon = <Clock className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />;
             shortLabel = day.journalStatus === 'EMPTY' ? 'Hari Ini' : 'Draf';
           } else if (day.visualIndicator === 'MISSING') {
-            cardClass = 'border-rose-200 bg-rose-50/80 text-rose-950';
+            cardClass = 'border-rose-200 bg-rose-50/70 text-rose-950';
             icon = <AlertCircle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />;
             shortLabel = 'Kosong';
           } else if (day.isHoliday) {
-            cardClass = 'border-slate-200 bg-slate-100 text-slate-700';
-            icon = <Palmtree className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />;
+            cardClass = 'border-zinc-200 bg-zinc-100/80 text-zinc-700';
+            icon = <Palmtree className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />;
             shortLabel = 'Libur';
           }
 

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { animatePageEntrance } from '../../lib/animations';
 
 interface PageContainerProps {
   title: string;
@@ -13,15 +14,24 @@ export function PageContainer({
   actions,
   children
 }: PageContainerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    animatePageEntrance(containerRef.current);
+  }, []);
+
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div ref={containerRef} className="mx-auto w-full max-w-6xl space-y-6">
+      <div
+        data-gsap-stagger
+        className="flex flex-col gap-3 border-b border-zinc-200/70 pb-5 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 text-sm text-slate-600">{description}</p>
+            <p className="mt-1 text-sm text-zinc-500">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

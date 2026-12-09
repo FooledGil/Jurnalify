@@ -11,10 +11,32 @@ export interface RegisterPayload {
   email: string;
   username?: string;
   password: string;
-  schoolName?: string;
+  gender?: 'L' | 'P' | null;
+  nisn?: string;
   className?: string;
   expertiseProgram?: string;
+  birthPlaceDate?: string;
+  bloodType?: string;
+  schoolName?: string;
+  schoolAddress?: string;
+  studentPhone?: string;
+  parentName?: string;
+  parentAddress?: string;
+  parentPhone?: string;
   companyName?: string;
+  businessField?: string;
+  companyAddress?: string;
+  companyPhone?: string;
+  companyLeaderName?: string;
+  instructorName?: string;
+  teacherName?: string;
+  city?: string;
+  pklStartDate?: string;
+  pklEndDate?: string;
+  timezone?: string;
+  activeWorkdays?: number[];
+  startTime?: string;
+  endTime?: string;
 }
 
 export interface AuthSessionData {

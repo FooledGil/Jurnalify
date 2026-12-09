@@ -160,49 +160,49 @@ export function AttendancePage() {
           onRetry={() => void summaryQuery.refetch()}
         />
       ) : (
-        <div className="space-y-6">
+        <div data-gsap-stagger className="space-y-6">
           {/* Monthly Recap Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-              <p className="text-xs font-medium text-emerald-700">Hadir</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-950">
+            <div className="minimal-surface p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700">Hadir</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
                 {summaryQuery.data.present}
               </p>
             </div>
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
-              <p className="text-xs font-medium text-amber-700">Sakit</p>
-              <p className="mt-1 text-2xl font-bold text-amber-950">
+            <div className="minimal-surface p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-amber-700">Sakit</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
                 {summaryQuery.data.sick}
               </p>
             </div>
-            <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4">
-              <p className="text-xs font-medium text-blue-700">Izin</p>
-              <p className="mt-1 text-2xl font-bold text-blue-950">
+            <div className="minimal-surface p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-blue-700">Izin</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
                 {summaryQuery.data.permitted}
               </p>
             </div>
-            <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
-              <p className="text-xs font-medium text-rose-700">Tanpa Keterangan</p>
-              <p className="mt-1 text-2xl font-bold text-rose-950">
+            <div className="minimal-surface p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-rose-700">Tanpa Keterangan</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
                 {summaryQuery.data.absent}
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="text-xs font-medium text-slate-500">Total Hari Kerja</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+            <div className="minimal-surface p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total Hari Kerja</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
                 {summaryQuery.data.totalWorkdays}
               </p>
             </div>
-            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
-              <p className="text-xs font-medium text-indigo-700">Persentase Hadir</p>
-              <p className="mt-1 text-2xl font-bold text-indigo-950">
+            <div className="minimal-surface p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-indigo-700">Persentase Hadir</p>
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-zinc-950">
                 {summaryQuery.data.attendancePercentage}%
               </p>
             </div>
           </div>
 
           {/* 1-Click Student Attendance Card */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="minimal-surface p-5">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="h-5 w-5 text-indigo-600" aria-hidden="true" />
               <h2 className="text-base font-semibold text-slate-900">Catat Kehadiran Harian</h2>

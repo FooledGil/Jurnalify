@@ -8,14 +8,15 @@ Aplikasi **Jurnal PKL Smart** adalah platform web produktivitas untuk membantu m
 
 ## Fitur Utama
 
-- **Quick Journal Entry & Panduan Interaktif Login Pertama**: Antarmuka sederhana khusus murid PKL. Saat pengguna baru pertama kali masuk, panduan interaktif 5 langkah langsung memperkenalkan tombol-tombol utama (`Profil PKL`, `Catat & Rapikan AI`, `Kehadiran`, `Catatan Form-5`, dan `Download DOCX`).
+- **Wizard Pendaftaran 4 Langkah + Hari Pertama PKL Fleksibel**: Saat mendaftar (`/register`), murid langsung melengkapi seluruh identitas Form-1 (`StudentProfile`, sekolah, orang tua, IDUKA, pembimbing), menentukan **hari pertama mulai hadir PKL (`pklStartDate`)** (tidak harus tanggal 1 awal bulan), serta memilih **hari kerja spesifik tempat PKL (`activeWorkdays`)**.
+- **Quick Journal Entry & Panduan Atas Non-Blocking (GSAP)**: Antarmuka minimalis beraksen netral yang bersih dengan transisi GSAP terukur. Saat pengguna pertama kali masuk, panduan mengambang di bagian atas-tengah layar *(tanpa kotak modal atau latar gelap penghalang)* langsung menunjuk tombol asli di layar dengan highlight pointer beranimasi (`Profil PKL`, `Catat & Rapikan AI`, `Kehadiran`, `Catatan Form-5`, dan `Download DOCX`).
 - **Editor Jurnal Harian & Auto-Save**: Input catatan kerja harian yang ringan dengan *auto-save* berbasis *debounce* (indikasi `Menyimpan...` / `Tersimpan • HH:mm`, retry terbatas, dan perlindungan isi form saat koneksi terputus), dukungan multi-aktivitas dalam satu hari, dan lampiran foto.
 - **Penyusunan Draf AI Berbahasa Indonesia Formal**: Mengubah catatan singkat sehari-hari menjadi draf siap tabel Form-4 DOCX (Judul Kegiatan, Unit Kerja/Pekerjaan, Uraian Kegiatan) tanpa mengarang fakta/metrik baru, menjaga catatan asli murid tetap utuh, mengajukan pertanyaan klarifikasi bila perlu, dan tidak pernah otomatis menandai jurnal menjadi `COMPLETED`.
-- **Kalender PKL Sadar Zona Waktu (*Timezone-Safe*)**: Mengevaluasi jadwal kerja aktif (`activeWorkdays`), tanggal khusus (`specialWorkDates` / `customOffDates`), hari libur (`Holiday`), rentang periode PKL (`pklStartDate` s.d. `pklEndDate`), status jurnal, dan status kehadiran per tanggal `YYYY-MM-DD` sesuai zona waktu profil (`Asia/Jakarta` default).
+- **Kalender PKL Sadar Zona Waktu (*Timezone-Safe*)**: Mengevaluasi jadwal kerja aktif (`activeWorkdays`), batas tanggal mulai `pklStartDate`, tanggal khusus (`specialWorkDates` / `customOffDates`), hari libur (`Holiday`), status jurnal, dan status kehadiran per tanggal `YYYY-MM-DD` sesuai zona waktu profil (`Asia/Jakarta` default).
 - **Absensi Langsung 1-Klik**: Pencatatan status `PRESENT`, `SICK`, `PERMITTED`, `ABSENT`, `HOLIDAY`, dan `NON_WORKING_DAY` secara eksplisit langsung oleh murid (dapat diubah kapan saja pada tanggal hari kerja tanpa antrean birokrasi), dan mengisi jurnal **tidak pernah** otomatis mencatat kehadiran `PRESENT`.
 - **Riwayat Pekerjaan & Proyek Multi-Hari**: Pengelolaan proyek PKL dan *work template*. Memilih proyek aktif hanya menampilkan ringkasan pekerjaan sebelumnya sebagai referensi baca-saja (*read-only*).
-- **Catatan Kegiatan PKL (Form-5)**: Menghubungkan beberapa aktivitas harian yang sudah tercatat menjadi lembar Catatan Kegiatan terperinci lengkap dengan foto lampiran, dengan kolom **Catatan Instruktur** dikosongkan otomatis pada `.docx` agar siap ditulis atau diparaf di dunia kerja.
-- **Ekspor 1-Klik DOCX & PDF Resmi (Form 1–5 + Bundel Lengkap)**: Mengisi template OOXML resmi sekolah beserta penomoran kronologis `JournalEntry`, pemecahan tabel multi-halaman (Form-2 & Form-4), penyematan foto Form-5, tombol **Download DOCX Bulan Ini** langsung dari Dashboard, unduhan otomatis setelah dokumen selesai dibuat, kolom tanda tangan/paraf dibiarkan kosong siap cetak, serta konversi PDF melalui **LibreOffice headless** (`soffice`).
+- **Catatan Kegiatan PKL (Form-5) & Foto di Section C**: Menghubungkan beberapa aktivitas harian yang sudah tercatat menjadi lembar Catatan Kegiatan terperinci, menyematkan foto lampiran **khusus ke dalam kotak `C. Pelaksanaan Kegiatan`**, mendukung sintesis otomatis pada bundel lengkap bila foto hanya ada di jurnal harian, dan menjaga kolom **Catatan Instruktur** tetap kosong siap paraf.
+- **Ekspor 1-Klik DOCX & PDF Resmi (Form 1–5 + Bundel Lengkap)**: Engine OOXML modular ([`docx/`](file:///home/archgil/Proyek/jurnal-pkl-smart/backend/src/modules/documents/docx/docxBuilder.ts)) dengan penomoran kronologis `JournalEntry`, pemecahan tabel multi-halaman (Form-2 & Form-4), tata letak bebas luber/salah eja, tombol **Download DOCX Bulan Ini** langsung dari Dashboard, unduhan otomatis setelah dokumen selesai dibuat, serta konversi PDF melalui **LibreOffice headless** (`soffice`).
 
 ---
 
@@ -26,7 +27,7 @@ Aplikasi **Jurnal PKL Smart** adalah platform web produktivitas untuk membantu m
 | **Frontend** | React 18, TypeScript (strict), Vite 6, Tailwind CSS 3.4, React Router v6, TanStack Query v5, React Hook Form + Zod, GSAP (animasi selektif + `prefers-reduced-motion`), Lucide React, Axios (dengan *single-flight refresh token interceptor*) |
 | **Backend** | Node.js 22+, Express.js (`/api/v1`), TypeScript (strict), Prisma ORM (`@prisma/client`), Zod, JWT Access Token + Rotating `HttpOnly` Refresh Token Cookie, `bcryptjs`, Helmet, CORS, Rate Limiting, Multer (validasi magic bytes), OOXML (`jszip` + `@xmldom/xmldom`), LibreOffice headless (`soffice`), `pdf-lib` (emergency fallback) |
 | **Basis Data** | PostgreSQL (Mendukung **PostgreSQL Eksternal** maupun **Embedded Persistent PostgreSQL Lokal** berbasis `@electric-sql/pglite` + `pglite-prisma-adapter` untuk pengembangan tanpa instalasi daemon tambahan) |
-| **Pengujian** | Vitest + Supertest (Backend, 12 pengujian), Vitest + React Testing Library + jsdom (Frontend, 8 pengujian) |
+| **Pengujian** | Vitest + Supertest (Backend, 14 pengujian), Vitest + React Testing Library + jsdom (Frontend, 8 pengujian) |
 | **Kontainer** | Docker, Docker Compose (PostgreSQL 16 Alpine + Backend + Nginx Frontend) |
 
 ---
@@ -46,21 +47,22 @@ jurnal-pkl-smart/
 │   │   ├── config/              # Validasi env, dual-mode PostgreSQL/PGlite, inisialisasi DB
 │   │   ├── middlewares/         # Autentikasi JWT, RBAC, validasi Zod, error handler
 │   │   ├── modules/             # auth, profile, calendar, attendance, journals, activities,
-│   │   │                        # ai, projects, activityNotes, attachments, documents, dashboard
+│   │   │                        # ai, projects, activityNotes, attachments,
+│   │   │                        # documents/docx/ (sections Form 1-5 & textboxHelpers), dashboard
 │   │   └── utils/               # Access control, audit log, dateUtils YYYY-MM-DD, apiResponse
 │   ├── templates/               # Template DOCX resmi tersanitasi (jurnal_pkl_template.docx)
-│   ├── tests/                   # Suite pengujian Vitest + Supertest
+│   ├── tests/                   # Suite pengujian Vitest + Supertest (14 pengujian)
 │   ├── Dockerfile
 │   └── README.md
-├── frontend/                    # Aplikasi SPA React + Vite + Tailwind CSS
+├── frontend/                    # Aplikasi SPA React + Vite + Tailwind CSS + GSAP
 │   ├── src/
 │   │   ├── components/          # Komponen modular (attendance, calendar, common, dashboard,
-│   │   │                        # documents, journal, layout, notes, profile, projects, templates)
+│   │   │                        # documents, journal, layout, notes, onboarding, profile, projects, templates)
 │   │   ├── contexts/            # AuthContext & ToastContext
 │   │   ├── lib/                 # apiClient (refresh queue), dateFormat (id-ID 24j), animations
-│   │   ├── pages/               # Halaman utama aplikasi (termasuk panel bimbingan)
+│   │   ├── pages/               # Halaman utama aplikasi (Login, Register 4-step, Dashboard, dll.)
 │   │   ├── services/            # 14 modul layanan Axios terpisah
-│   │   └── __tests__/           # Suite pengujian Vitest + React Testing Library
+│   │   └── __tests__/           # Suite pengujian Vitest + React Testing Library (8 pengujian)
 │   ├── Dockerfile
 │   ├── nginx.conf
 │   └── README.md
