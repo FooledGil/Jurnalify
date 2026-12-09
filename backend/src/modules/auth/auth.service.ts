@@ -70,8 +70,8 @@ export async function registerUser(
     }
   }
 
-  // Only allow self-registration as STUDENT in public register (non-student roles created via seed or admin)
-  const effectiveRole = input.role === Role.ADMIN ? Role.STUDENT : input.role;
+  // Self-service student registration: every registered user is a STUDENT
+  const effectiveRole = Role.STUDENT;
   const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
 
   const createdUser = await prisma.$transaction(async (tx) => {

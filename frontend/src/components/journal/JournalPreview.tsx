@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
-  BadgeCheck,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  FileDown,
   HelpCircle,
   Loader2,
   RotateCcw,
   Save,
   Sparkles
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { animatePanelReveal } from '../../lib/animations';
 import type { JournalStatus, Role } from '../../types/models';
 import { ConfirmDialog } from '../common/ConfirmDialog';
@@ -56,33 +59,21 @@ export function JournalPreview({
   isGenerating = false,
   isSaving = false,
   isCompleting = false,
-  isApproving = false,
   isRevising = false,
   onSaveDraft,
   onComplete,
   onRevise,
-  onApprove,
-  userRole,
-  existingInstructorNote,
   disclaimer
 }: JournalPreviewProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [clarificationMap, setClarificationMap] = useState<Record<number, string>>({});
   const [confirmCompleteOpen, setConfirmCompleteOpen] = useState(false);
-  const [reviseReason, setReviseReason] = useState('');
-  const [showReviseInput, setShowReviseInput] = useState(false);
-  const [instructorNoteInput, setInstructorNoteInput] = useState(existingInstructorNote || '');
+  const [showOptionalDetails, setShowOptionalDetails] = useState(false);
 
   useEffect(() => {
     animatePanelReveal(panelRef.current);
   }, []);
 
-  useEffect(() => {
-    setInstructorNoteInput(existingInstructorNote || '');
-  }, [existingInstructorNote]);
-
-  const isSupervisor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || userRole === 'ADMIN';
-  const canEditBody = userRole === 'STUDENT' || userRole === 'ADMIN';
   const isCompletedOrApproved = status === 'COMPLETED' || status === 'APPROVED';
 
   const handleSubmitClarification = () => {
@@ -106,10 +97,10 @@ export function JournalPreview({
           </div>
           <div>
             <h3 className="text-base font-semibold text-slate-900">
-              Draf Jurnal Terstruktur
+              Draf Siap Masuk Tabel DOCX (Form-4)
             </h3>
             <p className="text-xs text-slate-500">
-              Periksa dan edit setiap bagian sebelum menyimpan sebagai jurnal selesai.
+              Periksa dan edit judul, unit kerja, serta uraian yang akan dicetak ke Microsoft Word.
             </p>
           </div>
         </div>
@@ -129,7 +120,7 @@ export function JournalPreview({
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Loader2 className="h-8 w-8 animate-spin text-indigo-600" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-slate-700">
-            Menyusun draf jurnal resmi dari catatan kegiatanmu...
+            Menyusun kalimat jurnal formal dari catatan kegiatanmu...
           </p>
         </div>
       ) : (
@@ -192,6 +183,7 @@ export function JournalPreview({
               </div>
             )}
 
+          {/* Core 3 DOCX Form-4 Fields */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pv-title" className="block text-xs font-semibold text-slate-700">
@@ -200,113 +192,108 @@ export function JournalPreview({
               <input
                 id="pv-title"
                 type="text"
-                disabled={!canEditBody}
                 value={fields.title}
                 onChange={(e) => onChangeField('title', e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
             <div>
               <label htmlFor="pv-unit" className="block text-xs font-semibold text-slate-700">
-                Unit Kerja / Pekerjaan
+                Unit Kerja / Pekerjaan (Kolom DOCX)
               </label>
               <input
                 id="pv-unit"
                 type="text"
-                disabled={!canEditBody}
                 value={fields.workUnit}
                 onChange={(e) => onChangeField('workUnit', e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
-          </div>
-
-          <div>
-            <label htmlFor="pv-agenda" className="block text-xs font-semibold text-slate-700">
-              Agenda Kegiatan (satu poin per baris)
-            </label>
-            <textarea
-              id="pv-agenda"
-              rows={3}
-              disabled={!canEditBody}
-              value={fields.agendaText}
-              onChange={(e) => onChangeField('agendaText', e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
-            />
           </div>
 
           <div>
             <label htmlFor="pv-impl" className="block text-xs font-semibold text-slate-700">
-              Pelaksanaan Kegiatan
+              Uraian Kegiatan untuk Tabel DOCX (Form-4)
             </label>
             <textarea
               id="pv-impl"
               rows={3}
-              disabled={!canEditBody}
               value={fields.implementation}
-              onChange={(e) => onChangeField('implementation', e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              onChange={(e) => {
+                onChangeField('implementation', e.target.value);
+                onChangeField('journalNotes', e.target.value);
+              }}
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="pv-result" className="block text-xs font-semibold text-slate-700">
-                Hasil Pekerjaan
-              </label>
-              <textarea
-                id="pv-result"
-                rows={2}
-                disabled={!canEditBody}
-                value={fields.workResult}
-                onChange={(e) => onChangeField('workResult', e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
-              />
-            </div>
-            <div>
-              <label htmlFor="pv-notes" className="block text-xs font-semibold text-slate-700">
-                Catatan Jurnal (untuk Form-4 Resmi)
-              </label>
-              <textarea
-                id="pv-notes"
-                rows={2}
-                disabled={!canEditBody}
-                value={fields.journalNotes}
-                onChange={(e) => onChangeField('journalNotes', e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
-              />
-            </div>
-          </div>
+          {/* Progressive Disclosure for Agenda & Work Result */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowOptionalDetails((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              {showOptionalDetails ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>
+                {showOptionalDetails
+                  ? 'Sembunyikan Detail Agenda & Hasil Pekerjaan'
+                  : 'Tampilkan Detail Agenda & Hasil Pekerjaan (Opsional)'}
+              </span>
+            </button>
 
-          {existingInstructorNote && !isSupervisor && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-950">
-              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                Catatan Instruktur Dunia Kerja
-              </p>
-              <p className="mt-1">{existingInstructorNote}</p>
-            </div>
-          )}
+            {showOptionalDetails && (
+              <div className="mt-3 grid gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="pv-agenda" className="block text-xs font-semibold text-slate-700">
+                    Agenda Kegiatan (satu poin per baris)
+                  </label>
+                  <textarea
+                    id="pv-agenda"
+                    rows={3}
+                    value={fields.agendaText}
+                    onChange={(e) => onChangeField('agendaText', e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pv-result" className="block text-xs font-semibold text-slate-700">
+                    Hasil Pekerjaan
+                  </label>
+                  <textarea
+                    id="pv-result"
+                    rows={3}
+                    value={fields.workResult}
+                    onChange={(e) => onChangeField('workResult', e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <div className="flex flex-wrap items-center gap-2">
-              {canEditBody && (
-                <button
-                  type="button"
-                  disabled={isSaving || isCompleting}
-                  onClick={onSaveDraft}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
-                >
-                  {isSaving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Save className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  <span>Simpan Draf</span>
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={isSaving || isCompleting}
+                onClick={onSaveDraft}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+              >
+                {isSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>Simpan Draf</span>
+              </button>
 
-              {canEditBody && onComplete && !isCompletedOrApproved && (
+              {onComplete && !isCompletedOrApproved && (
                 <button
                   type="button"
                   disabled={isSaving || isCompleting}
@@ -322,70 +309,23 @@ export function JournalPreview({
                 <button
                   type="button"
                   disabled={isRevising}
-                  onClick={() => setShowReviseInput((v) => !v)}
+                  onClick={() => onRevise('Edit ulang oleh murid')}
                   className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  <span>Buka Revisi</span>
+                  <span>{isRevising ? 'Membuka...' : 'Edit Ulang'}</span>
                 </button>
               )}
             </div>
+
+            <Link
+              to="/dokumen"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+            >
+              <FileDown className="h-4 w-4" aria-hidden="true" />
+              <span>Download DOCX</span>
+            </Link>
           </div>
-
-          {showReviseInput && onRevise && (
-            <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50/50 p-3 sm:flex-row">
-              <input
-                type="text"
-                value={reviseReason}
-                onChange={(e) => setReviseReason(e.target.value)}
-                placeholder="Alasan revisi jurnal..."
-                className="flex-1 rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm"
-              />
-              <button
-                type="button"
-                disabled={isRevising}
-                onClick={() => {
-                  onRevise(reviseReason || 'Revisi isi jurnal');
-                  setShowReviseInput(false);
-                  setReviseReason('');
-                }}
-                className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
-              >
-                {isRevising ? 'Membuka...' : 'Konfirmasi Revisi'}
-              </button>
-            </div>
-          )}
-
-          {/* Supervisor Approval Section (INSTRUCTOR / TEACHER / ADMIN only) */}
-          {isSupervisor && onApprove && (status === 'COMPLETED' || status === 'REVIEW_REQUIRED') && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-              <label
-                htmlFor="instructor-approve-note"
-                className="block text-xs font-semibold text-emerald-900"
-              >
-                Catatan Instruktur / Pembimbing (opsional)
-              </label>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <input
-                  id="instructor-approve-note"
-                  type="text"
-                  value={instructorNoteInput}
-                  onChange={(e) => setInstructorNoteInput(e.target.value)}
-                  placeholder="Berikan catatan singkat atau persetujuan..."
-                  className="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm"
-                />
-                <button
-                  type="button"
-                  disabled={isApproving}
-                  onClick={() => onApprove(instructorNoteInput)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                >
-                  <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                  <span>{isApproving ? 'Menyetujui...' : 'Setujui Jurnal'}</span>
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       )}
 

@@ -1,12 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowRight,
   Bell,
   Calendar,
   CheckCircle2,
+  ClipboardCheck,
+  FileDown,
   FileWarning,
-  Users
+  Loader2,
+  UserCheck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '../components/common/ErrorState';
@@ -15,11 +19,15 @@ import { LoadingState } from '../components/common/LoadingState';
 import { DashboardStats } from '../components/dashboard/DashboardStats';
 import { QuickJournalEntry } from '../components/dashboard/QuickJournalEntry';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { getApiErrorMessage } from '../lib/apiClient';
 import { dashboardService } from '../services/dashboard.service';
+import { documentsService } from '../services/documents.service';
 
 export function DashboardPage() {
   const { user, activeStudentId } = useAuth();
+  const toast = useToast();
+  const [downloadingDocx, setDownloadingDocx] = useState(false);
 
   const summaryQuery = useQuery({
     queryKey: ['dashboard', 'summary', activeStudentId],
@@ -29,6 +37,32 @@ export function DashboardPage() {
   const recentQuery = useQuery({
     queryKey: ['dashboard', 'recent', activeStudentId],
     queryFn: () => dashboardService.getRecentActivities({ studentId: activeStudentId, limit: 5 })
+  });
+
+  const downloadMonthDocxMutation = useMutation({
+    mutationFn: async (todayLocal: string) => {
+      const [y, m] = todayLocal.split('-').map(Number);
+      const doc = await documentsService.generate({
+        type: 'COMPLETE_BUNDLE',
+        format: 'DOCX',
+        year: y,
+        month: m,
+        includeDraftJournals: true
+      });
+      setDownloadingDocx(true);
+      try {
+        await documentsService.downloadFile(doc.id, doc.fileName || 'jurnal-pkl-lengkap.docx');
+      } finally {
+        setDownloadingDocx(false);
+      }
+      return doc;
+    },
+    onSuccess: (doc) => {
+      toast.success(`File ${doc.fileName || 'DOCX'} berhasil diunduh.`);
+    },
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err, 'Gagal membuat file DOCX. Pastikan profil & jurnal terisi.'));
+    }
   });
 
   if (summaryQuery.isLoading) {
@@ -45,7 +79,6 @@ export function DashboardPage() {
   }
 
   const summary = summaryQuery.data;
-  const isStudent = user?.role === 'STUDENT';
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
@@ -78,11 +111,6 @@ export function DashboardPage() {
                   {summary.scheduleStatus.workHours.endTime}
                 </span>
               )}
-              {!isStudent && (
-                <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">
-                  Memantau: {summary.studentName}
-                </span>
-              )}
             </div>
           </div>
 
@@ -93,9 +121,7 @@ export function DashboardPage() {
                 className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900 transition hover:bg-amber-100"
               >
                 <Bell className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                <span>
-                  {summary.notifications.pendingCount} jurnal perlu diselesaikan
-                </span>
+                <span>{summary.notifications.pendingCount} jurnal perlu diselesaikan</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             ) : (
@@ -105,7 +131,7 @@ export function DashboardPage() {
               </div>
             )}
 
-            {!summary.profileCompleteness.isComplete && isStudent && (
+            {!summary.profileCompleteness.isComplete && (
               <Link
                 to="/profil"
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-700"
@@ -120,43 +146,76 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Supervisor overview banner if INSTRUCTOR / TEACHER / ADMIN */}
-      {summary.supervisionOverview && (
-        <section className="grid gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 sm:grid-cols-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
-              <Users className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-xs text-slate-600">Peserta Bimbingan</p>
-              <p className="text-lg font-bold text-slate-900">
-                {summary.supervisionOverview.totalAssignedStudents} murid
-              </p>
-            </div>
+      {/* 3 Langkah Mudah Cetak Jurnal DOCX */}
+      <section className="grid gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 sm:grid-cols-3">
+        <div className="flex items-start gap-3 rounded-xl bg-white p-3.5 shadow-sm">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+            <UserCheck className="h-4 w-4" aria-hidden="true" />
           </div>
-          <div>
-            <p className="text-xs text-slate-600">Jurnal Menunggu Persetujuan</p>
-            <p className="text-lg font-bold text-slate-900">
-              {summary.supervisionOverview.pendingJournalApprovals} jurnal
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-slate-900">1. Identitas PKL</p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              {summary.profileCompleteness.isComplete
+                ? 'Biodata & tempat PKL sudah lengkap untuk Sampul DOCX.'
+                : `Baru ${summary.profileCompleteness.percentage}% terisi untuk kop dokumen.`}
             </p>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-xs text-slate-600">Koreksi Kehadiran</p>
-              <p className="text-lg font-bold text-slate-900">
-                {summary.supervisionOverview.pendingAttendanceCorrections} pengajuan
-              </p>
-            </div>
             <Link
-              to="/bimbingan"
-              className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              to="/profil"
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
             >
-              <span>Buka Panel</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              {summary.profileCompleteness.isComplete ? 'Sudah Lengkap ✓' : 'Lengkapi Data Form-1'}
             </Link>
           </div>
-        </section>
-      )}
+        </div>
+
+        <div className="flex items-start gap-3 rounded-xl bg-white p-3.5 shadow-sm">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+            <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-slate-900">2. Catat Kegiatan & Absen</p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              Tulis singkat di bawah & klik status hadir harianmu.
+            </p>
+            <Link
+              to="/kehadiran"
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              Buka Absen 1-Klik <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between gap-2 rounded-xl bg-white p-3.5 shadow-sm">
+          <div>
+            <p className="text-xs font-bold text-slate-900">3. Unduh File Word (.docx)</p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              Langsung jadi file Microsoft Word rapi tanpa edit tabel manual.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={downloadMonthDocxMutation.isPending || downloadingDocx}
+              onClick={() => downloadMonthDocxMutation.mutate(summary.todayLocal)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+            >
+              {downloadMonthDocxMutation.isPending || downloadingDocx ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>Download DOCX Bulan Ini</span>
+            </button>
+            <Link
+              to="/dokumen"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              Pilih Form Lain
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Unfinished Past Workdays Notice */}
       {summary.notifications.missingWorkdayCount > 0 && (
@@ -191,8 +250,8 @@ export function DashboardPage() {
         totalActivitiesRecorded={summary.stats.totalActivitiesRecorded}
       />
 
-      {/* Quick Journal Entry (primary focus for student) */}
-      {isStudent && (
+      {/* Quick Journal Entry */}
+      <div id="quick-journal-card" data-tour="quick-journal">
         <QuickJournalEntry
           todayLocal={summary.todayLocal}
           formattedToday={summary.formattedToday}
@@ -200,7 +259,7 @@ export function DashboardPage() {
           isWorkday={summary.scheduleStatus.isWorkday}
           existingTodayJournal={summary.todayJournal}
         />
-      )}
+      </div>
 
       {/* Recent Activities */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

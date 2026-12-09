@@ -447,10 +447,7 @@ export async function createHoliday(
   studentId?: string
 ) {
   const prisma = getPrisma();
-  if (input.isGlobal) {
-    if (actor.role !== Role.ADMIN) {
-      throw new AppError(403, 'FORBIDDEN', 'Hanya admin yang dapat menambahkan hari libur global');
-    }
+  if (input.isGlobal && actor.role === Role.ADMIN) {
     return prisma.holiday.create({
       data: {
         studentId: null,

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,13 +10,10 @@ import { DocumentsPage } from '../pages/DocumentsPage';
 import { attendanceService } from '../services/attendance.service';
 import { calendarService } from '../services/calendar.service';
 import { documentsService } from '../services/documents.service';
-import type { Role } from '../types/models';
-
-let mockRole: Role = 'STUDENT';
 
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({
-    user: { id: 'u-1', name: 'Pengguna Test', email: 'test@pklsmart.id', role: mockRole },
+    user: { id: 'u-1', name: 'Nadia Putri', email: 'murid@pklsmart.id', role: 'STUDENT' },
     activeStudentId: 'sp-1',
     isAuthenticated: true,
     isLoading: false
@@ -32,10 +29,7 @@ vi.mock('../services/calendar.service', () => ({
 vi.mock('../services/attendance.service', () => ({
   attendanceService: {
     getSummary: vi.fn(),
-    listCorrections: vi.fn(),
     record: vi.fn(),
-    submitCorrection: vi.fn(),
-    reviewCorrection: vi.fn(),
     updateStatus: vi.fn()
   }
 }));
@@ -63,10 +57,9 @@ function renderPage(ui: React.ReactNode) {
   );
 }
 
-describe('Calendar, Attendance RBAC & Document Preview/Download Flows', () => {
+describe('Calendar, Direct Student Attendance & Auto-Download DOCX/PDF Flows', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockRole = 'STUDENT';
   });
 
   it('renders CalendarPKL days with accessible statuses and shows selected date detail', async () => {
@@ -141,7 +134,7 @@ describe('Calendar, Attendance RBAC & Document Preview/Download Flows', () => {
     expect(screen.getByText(/Hari Libur \(Hari Raya Natal\)/i)).toBeInTheDocument();
   });
 
-  it('enforces student correction request vs instructor approval controls on AttendancePage', async () => {
+  it('allows students to directly record and edit attendance status without correction queue', async () => {
     vi.mocked(attendanceService.getSummary).mockResolvedValue({
       year: 2026,
       month: 12,
@@ -173,16 +166,13 @@ describe('Calendar, Attendance RBAC & Document Preview/Download Flows', () => {
         }
       ]
     });
-    vi.mocked(attendanceService.listCorrections).mockResolvedValue([]);
-    vi.mocked(attendanceService.submitCorrection).mockResolvedValue({
-      id: 'corr-1',
+    vi.mocked(attendanceService.updateStatus).mockResolvedValue({
+      id: 'att-7',
       studentId: 'sp-1',
       date: '2026-12-07',
-      requestedStatus: 'PRESENT',
-      reason: 'Hadir penuh di perusahaan',
-      status: 'PENDING',
-      reviewNote: null,
-      createdAt: '2026-12-08T02:00:00Z'
+      status: 'PRESENT',
+      notes: 'Hadir penuh di kantor',
+      recordedAt: '2026-12-08T02:00:00Z'
     });
 
     const user = userEvent.setup();
@@ -192,35 +182,40 @@ describe('Calendar, Attendance RBAC & Document Preview/Download Flows', () => {
       expect(screen.getByText('80%')).toBeInTheDocument();
     });
 
-    // Student sees "Ajukan Koreksi", NOT "Ubah Status"
-    expect(screen.queryByRole('button', { name: /Ubah Status/i })).not.toBeInTheDocument();
-    const reqBtns = screen.getAllByRole('button', { name: /Ajukan Koreksi/i });
-    await user.click(reqBtns[0]);
+    // No instructor correction request button; student has direct "Ubah Status"
+    expect(screen.queryByRole('button', { name: /Ajukan Koreksi/i })).not.toBeInTheDocument();
+    const editBtns = screen.getAllByRole('button', { name: /Ubah Status/i });
+    await user.click(editBtns[0]);
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/Alasan Koreksi/i), 'Hadir penuh di perusahaan');
-    await user.click(screen.getByRole('button', { name: /Kirim Pengajuan/i }));
+    const dialog = screen.getByRole('dialog');
+    await user.selectOptions(within(dialog).getByLabelText(/Status Kehadiran/i), 'PRESENT');
+    await user.type(within(dialog).getByLabelText(/Catatan \(opsional\)/i), 'Hadir penuh di kantor');
+    await user.click(within(dialog).getByRole('button', { name: /Simpan Status/i }));
+
     await waitFor(() => {
-      expect(attendanceService.submitCorrection).toHaveBeenCalledTimes(1);
+      expect(attendanceService.updateStatus).toHaveBeenCalledWith('att-7', {
+        status: 'PRESENT',
+        notes: 'Hadir penuh di kantor'
+      });
     });
   });
 
-  it('previews official Form-4 document and generates & downloads real DOCX/PDF blobs', async () => {
+  it('previews official document, generates DOCX, and auto-triggers browser download', async () => {
     vi.mocked(documentsService.getTemplates).mockResolvedValue([
       {
-        type: 'DAILY_JOURNAL',
-        code: 'FORM-4',
-        name: 'Jurnal Kegiatan PKL',
-        description: 'Tabel kegiatan harian PKL',
+        type: 'COMPLETE_BUNDLE',
+        code: 'LENGKAP',
+        name: 'Bundel Lengkap Jurnal PKL (Form 1–5)',
+        description: 'Dokumen resmi lengkap dalam satu berkas Word/PDF',
         formats: ['DOCX', 'PDF']
       }
     ]);
     vi.mocked(documentsService.preview).mockResolvedValue({
       template: {
-        type: 'DAILY_JOURNAL',
-        code: 'FORM-4',
-        name: 'Jurnal Kegiatan PKL',
-        description: 'Tabel kegiatan harian PKL',
+        type: 'COMPLETE_BUNDLE',
+        code: 'LENGKAP',
+        name: 'Bundel Lengkap Jurnal PKL (Form 1–5)',
+        description: 'Dokumen resmi lengkap',
         formats: ['DOCX', 'PDF']
       },
       period: {
@@ -264,12 +259,12 @@ describe('Calendar, Attendance RBAC & Document Preview/Download Flows', () => {
     vi.mocked(documentsService.history).mockResolvedValue({ items: [] });
     vi.mocked(documentsService.generate).mockResolvedValue({
       id: 'doc-1',
-      type: 'DAILY_JOURNAL',
-      format: 'PDF',
+      type: 'COMPLETE_BUNDLE',
+      format: 'DOCX',
       status: 'COMPLETED',
-      title: 'Jurnal Kegiatan PKL (Desember 2026)',
-      fileName: 'Jurnal_PKL_FORM-4_nadia-putri.pdf',
-      fileSize: 48120,
+      title: 'Bundel Lengkap Jurnal PKL (Desember 2026)',
+      fileName: 'Jurnal_PKL_LENGKAP_nadia-putri.docx',
+      fileSize: 94120,
       errorMessage: null,
       downloadUrl: '/api/v1/documents/doc-1/download',
       createdAt: '2026-12-08T02:00:00Z',
@@ -284,17 +279,15 @@ describe('Calendar, Attendance RBAC & Document Preview/Download Flows', () => {
       expect(screen.getByText('Membuat tabel riwayat pesanan')).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('button', { name: /Buat Dokumen PDF/i }));
-    await waitFor(() => {
-      expect(screen.getByText(/Dokumen Siap Diunduh/i)).toBeInTheDocument();
-    });
+    await user.click(screen.getByRole('button', { name: /Download Dokumen DOCX \(Word\)/i }));
 
-    await user.click(screen.getByRole('button', { name: /Unduh File \(PDF\)/i }));
     await waitFor(() => {
+      expect(documentsService.generate).toHaveBeenCalled();
       expect(documentsService.downloadFile).toHaveBeenCalledWith(
         'doc-1',
-        'Jurnal_PKL_FORM-4_nadia-putri.pdf'
+        'Jurnal_PKL_LENGKAP_nadia-putri.docx'
       );
+      expect(screen.getByText(/Dokumen Siap Diunduh/i)).toBeInTheDocument();
     });
   });
 });

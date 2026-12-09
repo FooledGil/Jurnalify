@@ -18,7 +18,7 @@ import { activityNotesService } from '../services/activityNotes.service';
 import type { ActivityNoteItem } from '../types/models';
 
 export function ActivityNotesPage() {
-  const { user, activeStudentId } = useAuth();
+  const { activeStudentId } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -27,7 +27,7 @@ export function ActivityNotesPage() {
   const [editingNote, setEditingNote] = useState<ActivityNoteItem | null>(null);
   const [deletingNote, setDeletingNote] = useState<ActivityNoteItem | null>(null);
 
-  const canCreate = user?.role === 'STUDENT' || user?.role === 'ADMIN';
+  const canCreate = true;
 
   const notesQuery = useQuery({
     queryKey: ['activity-notes', activeStudentId],
@@ -44,10 +44,7 @@ export function ActivityNotesPage() {
         implementation: values.implementation,
         workProcess: values.workProcess,
         workResult: values.workResult || null,
-        attachmentIds: values.attachmentIds,
-        ...(user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN'
-          ? { instructorNote: values.instructorNote || null }
-          : {})
+        attachmentIds: values.attachmentIds
       };
 
       if (editingNote) {
@@ -202,7 +199,7 @@ export function ActivityNotesPage() {
                     }}
                     className="rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
                   >
-                    {user?.role === 'INSTRUCTOR' ? 'Beri Catatan Instruktur' : 'Lihat / Edit'}
+                    Lihat / Edit
                   </button>
                   {canCreate && (
                     <button

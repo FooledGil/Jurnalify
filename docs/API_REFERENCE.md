@@ -93,15 +93,13 @@ Memeriksa kesiapan API server.
 
 ---
 
-## 3. Profil PKL & Bimbingan (`/api/v1/profile`, `/api/v1/students`)
+## 3. Profil PKL (`/api/v1/profile`)
 
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/profile` | Semua (RBAC) | Mengambil profil PKL peserta (parameter query `?studentId=` untuk pembimbing/admin) |
-| `PUT` | `/profile` | `STUDENT`, `ADMIN` | Memperbarui identitas Form-1, `pklStartDate`, `pklEndDate`, `timezone`, dan `workSchedule` |
-| `GET` | `/profile/document-data` | Semua (RBAC) | Mengambil ringkasan data identitas siap-cetak beserta daftar peringatan kolom yang masih kosong |
-| `GET` | `/students` | `INSTRUCTOR`, `TEACHER`, `ADMIN` | Daftar peserta PKL di bawah pengawasan pengguna saat ini |
-| `PATCH` | `/students/:studentId/assign` | `ADMIN` | Menetapkan `instructorUserId` dan/atau `teacherUserId` ke profil peserta |
+| `GET` | `/profile` | `STUDENT` (pemilik) | Mengambil profil PKL peserta saat ini |
+| `PUT` | `/profile` | `STUDENT` (pemilik) | Memperbarui identitas Form-1, `pklStartDate`, `pklEndDate`, `timezone`, dan `workSchedule` |
+| `GET` | `/profile/document-data` | `STUDENT` (pemilik) | Mengambil ringkasan data identitas siap-cetak beserta daftar peringatan kolom yang masih kosong |
 
 ---
 
@@ -113,25 +111,22 @@ Memeriksa kesiapan API server.
 | `GET` | `/calendar/day?date=2026-12-08` | Evaluasi rinci jadwal kerja dan hari libur untuk satu tanggal lokal |
 | `GET` | `/calendar/workdays` | Konfigurasi `WorkSchedule` (`activeWorkdays`, `startTime`, `endTime`, `specialWorkDates`, `customOffDates`) |
 | `PUT` | `/calendar/workdays` | Memperbarui konfigurasi hari kerja aktif & tanggal pengecualian |
-| `GET` | `/calendar/holidays?year=2026` | Daftar hari libur global & khusus murid |
-| `POST` | `/calendar/holidays` | Menambah hari libur baru (`isGlobal: true` khusus `ADMIN`) |
-| `DELETE` | `/calendar/holidays/:id` | Menghapus hari libur yang berhak dihapus oleh pengguna |
+| `GET` | `/calendar/holidays?year=2026` | Daftar hari libur nasional & hari libur khusus jadwal murid |
+| `POST` | `/calendar/holidays` | Menambah hari libur ke jadwal kalender PKL murid |
+| `DELETE` | `/calendar/holidays/:id` | Menghapus hari libur milik murid |
 
 ---
 
-## 5. Kehadiran & Pengajuan Koreksi (`/api/v1/attendance`)
+## 5. Kehadiran Harian (`/api/v1/attendance`)
 
 | Method | Endpoint | Keterangan |
 | :--- | :--- | :--- |
-| `GET` | `/attendance` | Daftar kehadiran dengan filter `month`, `year`, `startDate`, `endDate`, `status`, `studentId` |
-| `GET` | `/attendance/summary` | Rekap angka `present`, `sick`, `permitted`, `absent`, `totalWorkdays`, dan `attendanceRate` |
+| `GET` | `/attendance` | Daftar kehadiran dengan filter `month`, `year`, `startDate`, `endDate`, `status` |
+| `GET` | `/attendance/summary` | Rekap angka `present`, `sick`, `permitted`, `absent`, `totalWorkdays`, dan `attendancePercentage` |
 | `GET` | `/attendance/monthly-report` | Rekap harian bulanan siap tampil untuk tabel kehadiran |
-| `GET` | `/attendance/corrections` | Daftar pengajuan koreksi kehadiran |
-| `POST` | `/attendance/corrections` | Murid mengajukan koreksi status (`PRESENT`, `SICK`, `PERMITTED`, `ABSENT`) disertai `reason` dan opsional `proofAttachmentId` |
-| `PATCH` | `/attendance/corrections/:id` | `INSTRUCTOR` / `TEACHER` / `ADMIN` menyetujui (`APPROVED`) atau menolak (`REJECTED`) koreksi; persetujuan otomatis memperbarui tabel `Attendance` |
 | `GET` | `/attendance/:date` | Detail kehadiran satu tanggal (`YYYY-MM-DD`) |
-| `POST` | `/attendance` | Mencatat kehadiran baru secara eksplisit (`date`, `status`, `notes`) |
-| `PATCH` | `/attendance/:id` | Memperbarui catatan kehadiran |
+| `POST` | `/attendance` | Mencatat atau memperbarui kehadiran tanggal tersebut (`date`, `status`, `notes`) |
+| `PATCH` | `/attendance/:id` | Memperbarui status atau catatan kehadiran milik murid |
 
 ---
 

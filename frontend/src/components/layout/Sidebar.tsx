@@ -6,95 +6,77 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  FileSpreadsheet,
+  FileDown,
   FileText,
   FolderKanban,
   LayoutDashboard,
   LogOut,
   Settings,
   UserCheck,
-  Users,
   X
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import type { Role } from '../../types/models';
 
 export interface NavItem {
   to: string;
   label: string;
+  tourId?: string;
   icon: React.ReactNode;
-  roles: Role[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
   {
     to: '/dashboard',
     label: 'Dashboard',
-    icon: <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
+    tourId: 'nav-dashboard',
+    icon: <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
   },
   {
     to: '/jurnal',
     label: 'Jurnal Harian',
-    icon: <BookOpenCheck className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
-  },
-  {
-    to: '/kalender',
-    label: 'Kalender PKL',
-    icon: <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
-  },
-  {
-    to: '/catatan-kegiatan',
-    label: 'Catatan Kegiatan',
-    icon: <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
+    tourId: 'nav-jurnal',
+    icon: <BookOpenCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
   },
   {
     to: '/kehadiran',
     label: 'Kehadiran',
-    icon: <ClipboardCheck className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
+    tourId: 'nav-kehadiran',
+    icon: <ClipboardCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
   },
   {
-    to: '/riwayat-pekerjaan',
-    label: 'Riwayat Pekerjaan',
-    icon: <FolderKanban className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
+    to: '/catatan-kegiatan',
+    label: 'Catatan Form-5',
+    tourId: 'nav-catatan',
+    icon: <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
   },
   {
     to: '/dokumen',
-    label: 'Dokumen dan Ekspor',
-    icon: <FileSpreadsheet className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
-  },
-  {
-    to: '/bimbingan',
-    label: 'Panel Pembimbing',
-    icon: <Users className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['INSTRUCTOR', 'TEACHER', 'ADMIN']
+    label: 'Download DOCX',
+    tourId: 'nav-dokumen',
+    icon: <FileDown className="h-5 w-5 shrink-0" aria-hidden="true" />
   },
   {
     to: '/profil',
     label: 'Profil PKL',
-    icon: <UserCheck className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'ADMIN']
+    tourId: 'nav-profil',
+    icon: <UserCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+  },
+  {
+    to: '/kalender',
+    label: 'Kalender PKL',
+    icon: <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
+  },
+  {
+    to: '/riwayat-pekerjaan',
+    label: 'Proyek & Template',
+    icon: <FolderKanban className="h-5 w-5 shrink-0" aria-hidden="true" />
   },
   {
     to: '/pengaturan',
     label: 'Pengaturan',
-    icon: <Settings className="h-5 w-5 shrink-0" aria-hidden="true" />,
-    roles: ['STUDENT', 'INSTRUCTOR', 'TEACHER', 'ADMIN']
+    icon: <Settings className="h-5 w-5 shrink-0" aria-hidden="true" />
   }
 ];
-
-const ROLE_LABELS: Record<Role, string> = {
-  STUDENT: 'Murid PKL',
-  INSTRUCTOR: 'Instruktur IDUKA',
-  TEACHER: 'Guru Pembimbing',
-  ADMIN: 'Administrator'
-};
 
 interface SidebarProps {
   collapsed: boolean;
@@ -120,8 +102,6 @@ export function Sidebar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen, onCloseMobile]);
 
-  const role = user?.role ?? 'STUDENT';
-  const visibleItems = NAV_ITEMS.filter((item) => item.roles.includes(role));
   const initials = (user?.name || 'JP')
     .split(' ')
     .slice(0, 2)
@@ -138,7 +118,7 @@ export function Sidebar({
           {(!collapsed || isMobileDrawer) && (
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-900">Jurnal PKL Smart</p>
-              <p className="truncate text-[11px] text-slate-500">Produktivitas PKL SMK</p>
+              <p className="truncate text-[11px] text-slate-500">Jurnal & DOCX Otomatis</p>
             </div>
           )}
         </div>
@@ -168,10 +148,11 @@ export function Sidebar({
       </div>
 
       <nav aria-label="Navigasi utama" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {visibleItems.map((item) => (
+        {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
+            data-tour={item.tourId}
             onClick={() => {
               if (isMobileDrawer) onCloseMobile();
             }}
@@ -210,7 +191,7 @@ export function Sidebar({
           {(!collapsed || isMobileDrawer) && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
-              <p className="truncate text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+              <p className="truncate text-xs text-slate-500">Peserta PKL</p>
             </div>
           )}
         </div>

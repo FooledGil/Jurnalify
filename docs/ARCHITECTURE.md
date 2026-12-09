@@ -94,28 +94,20 @@ Untuk mencegah pergeseran tanggal akibat perbedaan UTC dan WIB/WITA/WIT (misalny
 
 ---
 
-## Matriks RBAC & Kontrol Kepemilikan
+## Kontrol Akses & Isolasi Akun Murid
 
-Otorisasi dilakukan pada tingkat resource oleh [`resolveAuthorizedStudentProfile`](file:///home/archgil/Proyek/jurnal-pkl-smart/backend/src/utils/accessControl.ts) sehingga tidak ada celah IDOR (*Insecure Direct Object Reference*):
+Aplikasi menggunakan alur mandiri khusus **peserta PKL (`STUDENT`)** tanpa akun Admin, Guru Pembimbing, atau Instruktur di antarmuka web. Setiap pendaftar baru pada `/auth/register` otomatis dibuatkan akun `STUDENT` beserta `StudentProfile` pribadi.
 
-| Fitur / Aksi | `STUDENT` | `INSTRUCTOR` | `TEACHER` | `ADMIN` |
-| :--- | :--- | :--- | :--- | :--- |
-| Lihat & ubah `StudentProfile` + jadwal kerja sendiri | Ya (hanya milik sendiri) | Baca binaan saja | Baca binaan saja | Ya (semua murid) |
-| Lihat daftar murid binaan (`/students`) | Ditolak (`403`) | Murid `instructorUserId === id` | Murid `teacherUserId === id` | Semua murid |
-| Penetapan pembimbing murid (`/students/:id/assign`) | Ditolak (`403`) | Ditolak (`403`) | Ditolak (`403`) | Ya |
-| Buat / edit jurnal & aktivitas | Ya (milik sendiri) | Terbatas (tidak menyetujui diri sendiri) | Ditolak (`allowWriteByTeacher: false`) | Ya |
-| Setujui (`approve`) atau minta revisi (`revise`) jurnal | Ditolak (`403`) | Ya (binaan) | Ya (binaan) | Ya |
-| Ajukan koreksi kehadiran | Ya (milik sendiri) | Tidak berlaku | Tidak berlaku | Ya |
-| Tinjau (`APPROVED` / `REJECTED`) koreksi kehadiran | Ditolak (`403`) | Ya (binaan) | Ya (binaan) | Ya |
-| Edit `Catatan Instruktur` pada `ActivityNote` (Form-5) | Ditolak / diabaikan secara ketat | Ya (binaan) | Ya (binaan) | Ya |
-| Buat hari libur global (`isGlobal: true`) | Ditolak (hanya khusus profil) | Khusus murid binaan | Ditolak | Ya |
+Isolasi data ditegakkan di tingkat server oleh [`resolveAuthorizedStudentProfile`](file:///home/archgil/Proyek/jurnal-pkl-smart/backend/src/utils/accessControl.ts):
+- Akun murid (`STUDENT`) hanya dapat membaca dan mengubah `StudentProfile`, `DailyJournal`, `Activity`, `Attendance`, `Project`, `WorkTemplate`, `ActivityNote`, `Attachment`, dan `GeneratedDocument` miliknya sendiri (upaya menyertakan `?studentId=` milik orang lain langsung ditolak dengan `403 FORBIDDEN`).
+- Kolom `Catatan Instruktur` dan ruang tanda tangan/`Paraf` pada dokumen DOCX ekspor sengaja dibiarkan **kosong** agar siap diisi secara langsung oleh pembimbing di tempat PKL saat dicetak.
 
 ---
 
 ## Invarian Integritas Data
 
-1. **Kehadiran Eksplisit**: Menyimpan atau menyelesaikan jurnal **tidak pernah** otomatis membuat entri `Attendance` berstatus `PRESENT`.
-2. **Draf AI Tidak Auto-Complete**: Pemanggilan endpoint AI maupun pemilihan *template* hanya menghasilkan draf berstatus `AI_GENERATED` atau `REVIEW_REQUIRED` — status `COMPLETED` hanya tercapai jika murid secara eksplisit menekan aksi penyelesaian, dan `APPROVED` hanya oleh pembimbing/admin.
+1. **Kehadiran Eksplisit**: Menyimpan atau menyelesaikan jurnal **tidak pernah** otomatis membuat entri `Attendance` berstatus `PRESENT`; namun murid bebas mencatat dan memperbarui status kehadirannya secara langsung untuk mengisi Form-2 & Rekap Form-3 DOCX.
+2. **Draf AI Tidak Auto-Complete**: Pemanggilan endpoint AI maupun pemilihan *template* hanya menghasilkan draf berstatus `AI_GENERATED` atau `REVIEW_REQUIRED` — status `COMPLETED` hanya tercapai jika murid secara eksplisit menandai jurnal selesai.
 3. **Catatan Asli Murid Terjaga**: Kolom `Activity.rawNote` selalu dipertahankan utuh saat hasil AI (`implementation`, `structuredNote`, `journalNotes`) dibuat atau diperbarui.
 4. **Proyek Tidak Menyalin Teks Kemarin**: Memilih proyek aktif hanya menampilkan aktivitas terbaru sebagai kartu konteks baca-saja (*read-only*).
 5. **Sinkronisasi Kronologis Form-4 & Riwayat Revisi**: Setiap perubahan status jurnal memanggil `syncStudentJournalEntries` untuk menghitung ulang `JournalEntry.sequenceNumber` berdasarkan urutan tanggal naik (`date ASC`), sekaligus merekam snapshot status ke `JournalRevision` dan mencatat jejak di `AuditLog`.

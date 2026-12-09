@@ -3,8 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { CalendarPlus, KeyRound, Loader2, LogOut, Trash2 } from 'lucide-react';
+import { CalendarPlus, HelpCircle, KeyRound, Loader2, LogOut, Trash2 } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
 import { PageContainer } from '../components/common/PageContainer';
+import type { AppLayoutOutletContext } from '../components/layout/AppLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { getReducedMotionSetting, setReducedMotionPreference } from '../lib/animations';
@@ -27,6 +29,7 @@ const passwordSchema = z
 
 export function SettingsPage() {
   const { user, activeStudentId, logout } = useAuth();
+  const outlet = useOutletContext<AppLayoutOutletContext | undefined>();
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -46,8 +49,7 @@ export function SettingsPage() {
 
   const holidaysQuery = useQuery({
     queryKey: ['holidays', activeStudentId],
-    queryFn: () => calendarService.listHolidays({ studentId: activeStudentId }),
-    enabled: Boolean(activeStudentId || user?.role === 'ADMIN')
+    queryFn: () => calendarService.listHolidays({ studentId: activeStudentId })
   });
 
   const addHolidayMutation = useMutation({
@@ -56,7 +58,7 @@ export function SettingsPage() {
         date: holDate,
         name: holName,
         type: holType,
-        isGlobal: user?.role === 'ADMIN' && holType === 'NATIONAL',
+        isGlobal: false,
         studentId: activeStudentId
       }),
     onSuccess: () => {
@@ -96,7 +98,7 @@ export function SettingsPage() {
   return (
     <PageContainer
       title="Pengaturan Akun & Preferensi"
-      description="Kelola keamanan akun, preferensi animasi, dan daftar hari libur khusus dunia kerja atau sekolah."
+      description="Kelola keamanan akun, panduan penggunaan aplikasi, dan daftar hari libur PKL."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Account & Preferences */}
@@ -112,13 +114,22 @@ export function SettingsPage() {
                 <dt className="text-slate-500">Email</dt>
                 <dd className="font-medium text-slate-800">{user?.email}</dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-500">Peran</dt>
-                <dd className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                  {user?.role}
-                </dd>
-              </div>
             </dl>
+          </div>
+
+          <div className="border-t border-slate-100 pt-4">
+            <h3 className="text-sm font-bold text-slate-900">Panduan Penggunaan</h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Putar ulang pengenalan singkat tombol dan fitur utama Jurnal PKL Smart kapan saja.
+            </p>
+            <button
+              type="button"
+              onClick={() => outlet?.openGuide?.()}
+              className="mt-2.5 inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+            >
+              <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Tampilkan Panduan Aplikasi</span>
+            </button>
           </div>
 
           <div className="border-t border-slate-100 pt-4">
@@ -217,78 +228,74 @@ export function SettingsPage() {
       </div>
 
       {/* Custom Holidays Manager */}
-      {(activeStudentId || user?.role === 'ADMIN') && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex items-center gap-2">
-            <CalendarPlus className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-            <h2 className="text-base font-bold text-slate-900">
-              Hari Libur Nasional & Libur Khusus Dunia Kerja
-            </h2>
-          </div>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center gap-2">
+          <CalendarPlus className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+          <h2 className="text-base font-bold text-slate-900">
+            Hari Libur Nasional & Libur Khusus Tempat PKL
+          </h2>
+        </div>
 
-          {user?.role !== 'TEACHER' && (
-            <div className="mt-4 grid gap-3 sm:grid-cols-4">
-              <input
-                type="date"
-                aria-label="Tanggal libur"
-                value={holDate}
-                onChange={(e) => setHolDate(e.target.value)}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                aria-label="Nama hari libur"
-                value={holName}
-                onChange={(e) => setHolName(e.target.value)}
-                placeholder="Nama hari libur..."
-                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-              <select
-                aria-label="Jenis hari libur"
-                value={holType}
-                onChange={(e) => setHolType(e.target.value as HolidayType)}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                <option value="COMPANY">Libur Dunia Kerja</option>
-                <option value="SCHOOL">Libur Sekolah</option>
-                <option value="SPECIAL">Jadwal Khusus</option>
-                {user?.role === 'ADMIN' && <option value="NATIONAL">Libur Nasional</option>}
-              </select>
-              <button
-                type="button"
-                disabled={!holDate || holName.trim().length < 2 || addHolidayMutation.isPending}
-                onClick={() => addHolidayMutation.mutate()}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                Tambah Libur
-              </button>
-            </div>
-          )}
+        <div className="mt-4 grid gap-3 sm:grid-cols-4">
+          <input
+            type="date"
+            aria-label="Tanggal libur"
+            value={holDate}
+            onChange={(e) => setHolDate(e.target.value)}
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            type="text"
+            aria-label="Nama hari libur"
+            value={holName}
+            onChange={(e) => setHolName(e.target.value)}
+            placeholder="Nama hari libur..."
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          />
+          <select
+            aria-label="Jenis hari libur"
+            value={holType}
+            onChange={(e) => setHolType(e.target.value as HolidayType)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            <option value="COMPANY">Libur Dunia Kerja</option>
+            <option value="SCHOOL">Libur Sekolah</option>
+            <option value="NATIONAL">Libur Nasional</option>
+            <option value="SPECIAL">Jadwal Khusus</option>
+          </select>
+          <button
+            type="button"
+            disabled={!holDate || holName.trim().length < 2 || addHolidayMutation.isPending}
+            onClick={() => addHolidayMutation.mutate()}
+            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            Tambah Libur
+          </button>
+        </div>
 
-          <div className="mt-4 divide-y divide-slate-100">
-            {(holidaysQuery.data ?? []).map((h) => (
-              <div key={h.id} className="flex items-center justify-between py-2.5 text-sm">
-                <div>
-                  <span className="font-semibold text-slate-900">{h.name}</span>
-                  <span className="ml-2 text-xs text-slate-500">
-                    {formatIndonesianDate(h.date, true)} • {h.type}
-                  </span>
-                </div>
-                {(h.studentId || user?.role === 'ADMIN') && user?.role !== 'TEACHER' && (
-                  <button
-                    type="button"
-                    onClick={() => deleteHolidayMutation.mutate(h.id)}
-                    aria-label={`Hapus libur ${h.name}`}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
+        <div className="mt-4 divide-y divide-slate-100">
+          {(holidaysQuery.data ?? []).map((h) => (
+            <div key={h.id} className="flex items-center justify-between py-2.5 text-sm">
+              <div>
+                <span className="font-semibold text-slate-900">{h.name}</span>
+                <span className="ml-2 text-xs text-slate-500">
+                  {formatIndonesianDate(h.date, true)} • {h.type}
+                </span>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+              {h.studentId && (
+                <button
+                  type="button"
+                  onClick={() => deleteHolidayMutation.mutate(h.id)}
+                  aria-label={`Hapus libur ${h.name}`}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
     </PageContainer>
   );
 }
