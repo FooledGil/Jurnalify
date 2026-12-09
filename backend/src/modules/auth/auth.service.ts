@@ -87,20 +87,43 @@ export async function registerUser(
     });
 
     if (effectiveRole === Role.STUDENT) {
+      const workdays =
+        input.activeWorkdays && input.activeWorkdays.length > 0
+          ? Array.from(new Set(input.activeWorkdays)).sort((a, b) => a - b)
+          : [1, 2, 3, 4, 5];
+
       await tx.studentProfile.create({
         data: {
           userId: user.id,
           fullName: input.name,
-          schoolName: input.schoolName ?? null,
+          gender: input.gender ?? null,
+          nisn: input.nisn ?? null,
           className: input.className ?? null,
           expertiseProgram: input.expertiseProgram ?? null,
+          birthPlaceDate: input.birthPlaceDate ?? null,
+          bloodType: input.bloodType ?? null,
+          schoolName: input.schoolName ?? null,
+          schoolAddress: input.schoolAddress ?? null,
+          studentPhone: input.studentPhone ?? null,
+          parentName: input.parentName ?? null,
+          parentAddress: input.parentAddress ?? null,
+          parentPhone: input.parentPhone ?? null,
           companyName: input.companyName ?? null,
-          timezone: 'Asia/Jakarta',
+          businessField: input.businessField ?? null,
+          companyAddress: input.companyAddress ?? null,
+          companyPhone: input.companyPhone ?? null,
+          companyLeaderName: input.companyLeaderName ?? null,
+          instructorName: input.instructorName ?? null,
+          teacherName: input.teacherName ?? null,
+          city: input.city ?? null,
+          pklStartDate: input.pklStartDate ?? null,
+          pklEndDate: input.pklEndDate ?? null,
+          timezone: input.timezone || 'Asia/Jakarta',
           workSchedule: {
             create: {
-              activeWorkdays: [1, 2, 3, 4, 5],
-              startTime: '08:00',
-              endTime: '16:00'
+              activeWorkdays: workdays,
+              startTime: input.startTime ?? '08:00',
+              endTime: input.endTime ?? '16:00'
             }
           }
         }

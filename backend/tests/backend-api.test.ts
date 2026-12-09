@@ -646,4 +646,68 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
     expect(dashRes.status).toBe(200);
     expect(dashRes.body.data.stats.journalsThisMonth).toBe(11);
   }, 60000);
+
+  it('supports complete Form-1 profile + custom mid-month pklStartDate & custom workdays at registration', async () => {
+    const fullReg = await request(app).post('/api/v1/auth/register').send({
+      name: 'Rani Maulana',
+      email: 'rani.full@pklsmart.id',
+      password: 'Password123!',
+      gender: 'P',
+      nisn: '0089555666',
+      className: 'XII RPL 2',
+      expertiseProgram: 'Rekayasa Perangkat Lunak',
+      birthPlaceDate: 'Bandung, 10 Mei 2009',
+      bloodType: 'A',
+      schoolName: 'SMK Merdeka Karya',
+      schoolAddress: 'Jl. Merdeka No. 10, Bandung',
+      studentPhone: '+62 812-0000-1111',
+      parentName: 'Heri Maulana',
+      parentAddress: 'Jl. Mawar No. 5, Bandung',
+      parentPhone: '+62 813-0000-2222',
+      companyName: 'CV Kreatif Digital',
+      businessField: 'Pengembangan Web & Mobile',
+      companyAddress: 'Jl. Dago No. 25, Bandung',
+      companyPhone: '+62 22-555-7788',
+      companyLeaderName: 'Dian Pramana',
+      instructorName: 'Rizky Pratama, S.T.',
+      teacherName: 'Siti Aminah, S.Pd.',
+      city: 'Bandung',
+      pklStartDate: '2026-12-10',
+      pklEndDate: '2027-03-31',
+      activeWorkdays: [2, 3, 4, 5, 6], // Tue-Sat schedule!
+      startTime: '08:30',
+      endTime: '17:00',
+      timezone: 'Asia/Jakarta'
+    });
+    expect(fullReg.status).toBe(201);
+    const tok = fullReg.body.data.accessToken as string;
+
+    // Immediately 100% complete profile without visiting /profil first
+    const profRes = await request(app)
+      .get('/api/v1/profile')
+      .set('Authorization', `Bearer ${tok}`);
+    expect(profRes.status).toBe(200);
+    expect(profRes.body.data.completeness.percentage).toBe(100);
+    expect(profRes.body.data.completeness.isComplete).toBe(true);
+    expect(profRes.body.data.profile.pklStartDate).toBe('2026-12-10');
+    expect(profRes.body.data.profile.workSchedule.activeWorkdays).toEqual([2, 3, 4, 5, 6]);
+
+    // Preview Form-2 Attendance: starts at 2026-12-10 (NOT Dec 1!) and skips Mondays
+    const attPreview = await request(app)
+      .post('/api/v1/documents/preview')
+      .set('Authorization', `Bearer ${tok}`)
+      .send({
+        type: 'ATTENDANCE_FORM',
+        format: 'DOCX',
+        year: 2026,
+        month: 12
+      });
+    expect(attPreview.status).toBe(200);
+    const days: Array<{ date: string; shortDate: string }> = attPreview.body.data.attendanceDays;
+    expect(days.length).toBeGreaterThan(0);
+    expect(days[0].date).toBe('2026-12-10'); // First PKL day chosen during registration!
+    expect(days.some((d) => d.date < '2026-12-10')).toBe(false);
+    expect(days.some((d) => d.date === '2026-12-14')).toBe(false); // Monday is off in Tue-Sat schedule!
+    expect(days.some((d) => d.date === '2026-12-12')).toBe(true); // Saturday IS active in Tue-Sat schedule!
+  });
 });

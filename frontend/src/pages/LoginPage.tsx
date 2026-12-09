@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { BookOpenCheck, Eye, EyeOff, Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { animatePageEntrance } from '../lib/animations';
 import { getApiErrorMessage } from '../lib/apiClient';
 
 const loginSchema = z.object({
@@ -20,6 +21,7 @@ export function LoginPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const pageRef = useRef<HTMLDivElement>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -34,6 +36,10 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { identifier: '', password: '' }
   });
+
+  useEffect(() => {
+    animatePageEntrance(pageRef.current);
+  }, []);
 
   if (isAuthenticated) {
     return <Navigate to={from} replace />;
@@ -51,21 +57,24 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
+    <div
+      ref={pageRef}
+      className="flex min-h-screen flex-col justify-center bg-[#FAFAFA] px-4 py-12 sm:px-6 lg:px-8"
+    >
       <div className="mx-auto w-full max-w-md">
-        <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
-            <BookOpenCheck className="h-6 w-6" aria-hidden="true" />
+        <div data-gsap-stagger className="flex flex-col items-center text-center">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm">
+            <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-950">
             Masuk ke Jurnal PKL Smart
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Tulis catatan kegiatan harian dengan mudah dan download file Word (.docx) jurnal PKL siap cetak.
+          <p className="mt-1.5 text-sm text-zinc-500">
+            Catat kegiatan PKL harian dengan cepat dan unduh file Word (.docx) resmi siap cetak.
           </p>
         </div>
 
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div data-gsap-stagger className="minimal-surface mt-8 p-6 sm:p-8">
           {serverError && (
             <div
               role="alert"
@@ -79,7 +88,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="login-identifier"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-xs font-medium text-zinc-700"
               >
                 Email atau Username
               </label>
@@ -89,7 +98,7 @@ export function LoginPage() {
                 autoComplete="username"
                 placeholder="nama@sekolah.sch.id"
                 {...register('identifier')}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+                className="minimal-input mt-1.5"
               />
               {errors.identifier && (
                 <p className="mt-1 text-xs text-rose-600">{errors.identifier.message}</p>
@@ -99,7 +108,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-xs font-medium text-zinc-700"
               >
                 Password
               </label>
@@ -110,13 +119,13 @@ export function LoginPage() {
                   autoComplete="current-password"
                   placeholder="Masukkan password"
                   {...register('password')}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+                  className="minimal-input pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-zinc-400 hover:text-zinc-700"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -126,11 +135,7 @@ export function LoginPage() {
               )}
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <button type="submit" disabled={isSubmitting} className="minimal-btn-primary w-full">
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -145,13 +150,13 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 border-t border-slate-200 pt-5">
-            <p className="text-center text-xs font-medium text-slate-500">
+          <div className="mt-6 border-t border-zinc-100 pt-5">
+            <p className="text-center text-xs font-medium text-zinc-500">
               Baru pertama kali menggunakan?
             </p>
             <Link
               to="/register"
-              className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              className="minimal-btn-secondary mt-2.5 w-full"
             >
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               <span>Buat Akun Murid Baru (Daftar)</span>
