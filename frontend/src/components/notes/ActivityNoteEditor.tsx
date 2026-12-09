@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   CheckSquare,
   Eye,
   ImagePlus,
   Loader2,
   Save,
-  Sparkles,
   Square,
   Trash2
 } from 'lucide-react';
@@ -15,7 +14,6 @@ import { useToast } from '../../contexts/ToastContext';
 import { getApiErrorMessage, resolveBackendAssetUrl } from '../../lib/apiClient';
 import { getLocalIsoDate } from '../../lib/dateFormat';
 import { activitiesService } from '../../services/activities.service';
-import { aiService } from '../../services/ai.service';
 import { attachmentsService } from '../../services/attachments.service';
 import type { ActivityNoteItem, AttachmentItem } from '../../types/models';
 
@@ -123,33 +121,6 @@ export function ActivityNoteEditor({
     }
   };
 
-  const aiGenerateMutation = useMutation({
-    mutationFn: async () => {
-      const chosen = allActivities.filter((a) => selectedActivityIds.includes(a.id));
-      const rawNotes =
-        chosen.length > 0
-          ? chosen.map((c) => c.rawNote)
-          : [implementation || activityName].filter((s) => s.trim().length > 1);
-      if (rawNotes.length === 0) {
-        throw new Error('Pilih minimal satu aktivitas atau tulis ringkasan pelaksanaan terlebih dahulu.');
-      }
-      return aiService.generateActivityNote({
-        rawNotes,
-        activityTitle: activityName || undefined,
-        knownWorkResult: workResult || undefined
-      });
-    },
-    onSuccess: (res) => {
-      setActivityName(res.activity_name);
-      setAgenda(res.agenda);
-      setImplementation(res.implementation);
-      setWorkProcess(res.work_process);
-      if (res.work_result) setWorkResult(res.work_result);
-      toast.success('Uraian catatan kegiatan disusun dari aktivitas tercatat.');
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err))
-  });
-
   const handleUpload = async (file: File | undefined) => {
     if (!file) return;
     setUploading(true);
@@ -187,28 +158,13 @@ export function ActivityNoteEditor({
       {/* Link existing activities */}
       {canEditBody && (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Hubungkan Aktivitas Harian yang Sudah Tercatat
-              </h3>
-              <p className="text-xs text-slate-500">
-                Pilih satu atau beberapa aktivitas agar Form-5 terisi otomatis tanpa mengetik ulang.
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={aiGenerateMutation.isPending}
-              onClick={() => aiGenerateMutation.mutate()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
-            >
-              {aiGenerateMutation.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5" />
-              )}
-              Susun Uraian dengan AI
-            </button>
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              Hubungkan Aktivitas Harian yang Sudah Tercatat
+            </h3>
+            <p className="text-xs text-slate-500">
+              Pilih satu atau beberapa aktivitas agar Form-5 terisi otomatis tanpa mengetik ulang.
+            </p>
           </div>
 
           {allActivities.length === 0 ? (

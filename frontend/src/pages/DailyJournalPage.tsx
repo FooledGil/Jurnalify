@@ -70,7 +70,7 @@ export function DailyJournalPage() {
   return (
     <PageContainer
       title="Jurnal Harian PKL"
-      description="Catat kegiatan harian berdasarkan tanggal, susun draf terstruktur dengan AI, dan simpan dengan auto-save."
+      description="Catat kegiatan harian berdasarkan tanggal, rapikan isian tabel Form-4 DOCX, dan simpan otomatis dengan auto-save."
       actions={
         <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
           <button
@@ -225,7 +225,6 @@ export function DailyJournalPage() {
             >
               <option value="">Semua Status</option>
               <option value="DRAFT">Draf</option>
-              <option value="AI_GENERATED">Draf AI</option>
               <option value="REVIEW_REQUIRED">Perlu diperiksa</option>
               <option value="COMPLETED">Selesai</option>
               <option value="APPROVED">Disetujui</option>

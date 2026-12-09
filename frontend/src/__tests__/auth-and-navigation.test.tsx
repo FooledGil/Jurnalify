@@ -194,7 +194,7 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
       expect(screen.getByText(/Selamat pagi, Nadia Putri/i)).toBeInTheDocument();
     });
 
-    // Non-blocking top-center floating text guide (NOT a blocking centered modal dialog)
+    // Spotlight overlay darkens rest of screen except targeted section & floats detailed text without modal dialog
     const guideRegion = await screen.findByRole('region', {
       name: /Panduan Penggunaan Jurnal PKL Smart/i
     });
@@ -203,11 +203,17 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
     expect(
       screen.queryByRole('dialog', { name: /Panduan Penggunaan Jurnal PKL Smart/i })
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/Selamat Datang di Jurnal PKL Smart!/i)).toBeInTheDocument();
+    expect(screen.getByTestId('guide-backdrop')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Status Jadwal Kerja & Pengingat Jurnal Harian/i)
+    ).toBeInTheDocument();
 
-    // Step forward through the guide, then close and verify persistence
+    // Step forward through detailed guide steps, then close and verify persistence
     await user.click(screen.getByRole('button', { name: /Lanjut/i }));
-    expect(screen.getByText(/Tombol Profil PKL \(Identitas & Jadwal\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Isi Kegiatan Harian Langsung \(Tanpa Ketik Ulang di Word\)/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Form-4 DOCX/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Lewati Panduan/i }));
     expect(
@@ -365,5 +371,65 @@ describe('Student Auth, Register CTA, First-Login Onboarding Guide & Navigation'
         })
       );
     });
+  });
+
+  it('darkens whole screen except targeted spotlight cutout in OnboardingGuide and removes Generate Jurnal AI button on Dashboard', async () => {
+    const spyRect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.getAttribute('data-tour') === 'dash-header') {
+          return {
+            top: 84,
+            left: 260,
+            right: 1120,
+            bottom: 204,
+            width: 860,
+            height: 120,
+            x: 260,
+            y: 84,
+            toJSON: () => ({})
+          } as DOMRect;
+        }
+        return {
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({})
+        } as DOMRect;
+      });
+
+    vi.mocked(authService.refresh).mockResolvedValue({
+      user: MOCK_STUDENT,
+      accessToken: 'tok-spotlight'
+    });
+    vi.mocked(authService.me).mockResolvedValue(MOCK_STUDENT);
+
+    try {
+      renderWithApp('/dashboard');
+
+      await waitFor(() => {
+        expect(screen.getByText(/Selamat pagi, Nadia Putri/i)).toBeInTheDocument();
+      });
+
+      const spotlight = await screen.findByTestId('guide-spotlight');
+      expect(spotlight).toBeInTheDocument();
+      expect(spotlight.style.boxShadow).toContain('9999px rgba(9, 9, 11, 0.8');
+      expect(spotlight.style.width).toBe('876px');
+      expect(spotlight.style.height).toBe('136px');
+
+      // Detailed guide tips rendered without AI buttons anywhere on Dashboard
+      expect(
+        screen.getByText(/Status Jadwal Kerja & Pengingat Jurnal Harian/i)
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Generate Jurnal/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Generate dengan AI/i })).not.toBeInTheDocument();
+    } finally {
+      spyRect.mockRestore();
+    }
   });
 });

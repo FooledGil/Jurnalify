@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Eye,
   ImagePlus,
   Layers,
   Loader2,
@@ -12,19 +13,16 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
-  Sparkles,
   Trash2
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { getApiErrorMessage, resolveBackendAssetUrl } from '../../lib/apiClient';
 import { formatTime24 } from '../../lib/dateFormat';
-import { aiService } from '../../services/ai.service';
 import { attachmentsService } from '../../services/attachments.service';
 import { JournalActivityInput, journalsService } from '../../services/journals.service';
 import { projectsService } from '../../services/projects.service';
 import type {
-  AiJournalDraftResponse,
   AttachmentItem,
   DailyJournalItem,
   JournalByDateResponse,
@@ -93,11 +91,8 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
     workResult: '',
     journalNotes: ''
   });
-  const [showAiPanel, setShowAiPanel] = useState(Boolean(existingJournal));
-  const [aiMeta, setAiMeta] = useState<Pick<
-    AiJournalDraftResponse,
-    'clarification_questions' | 'missing_information' | 'disclaimer'
-  > | null>(null);
+  const [showPreviewPanel, setShowPreviewPanel] = useState(Boolean(existingJournal));
+  const [confirmCompleteOpen, setConfirmCompleteOpen] = useState(false);
 
   const [autoSaveState, setAutoSaveState] = useState<AutoSaveStatus>('idle');
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
@@ -147,7 +142,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
         workResult: j.workResult || j.activities[0]?.workResult || '',
         journalNotes: j.journalNotes || ''
       });
-      setShowAiPanel(true);
+      setShowPreviewPanel(true);
     } else {
       setActivities([createEmptyActivity()]);
       setPreviewFields({
@@ -158,9 +153,8 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
         workResult: '',
         journalNotes: ''
       });
-      setShowAiPanel(false);
+      setShowPreviewPanel(false);
     }
-    setAiMeta(null);
     hydratedDateRef.current = `${date}:${j?.id ?? 'new'}`;
   }, [date, dayData.journal]);
 
@@ -182,37 +176,43 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
   }, [autoSaveState]);
 
   const buildJournalPayload = useCallback(
-    (overrideStatus?: 'DRAFT' | 'AI_GENERATED' | 'REVIEW_REQUIRED', overrideFields?: JournalPreviewFields) => {
+    (overrideStatus?: 'DRAFT' | 'REVIEW_REQUIRED', overrideFields?: JournalPreviewFields) => {
       const f = overrideFields ?? previewFields;
       const validActs: JournalActivityInput[] = activities
         .filter((a) => a.rawNote.trim().length > 0)
-        .map((a) => ({
-          id: a.id,
-          title: a.title.trim() || f.title.trim() || a.rawNote.trim().slice(0, 75),
-          rawNote: a.rawNote,
-          workUnit: a.workUnit.trim() || f.workUnit.trim() || null,
-          structuredNote: f.implementation.trim() || null,
-          implementation: f.implementation.trim() || null,
-          workResult: a.workResult.trim() || f.workResult.trim() || null,
-          additionalNotes: a.additionalNotes.trim() || null,
-          projectId: a.projectId || null,
-          templateId: a.templateId || null,
-          attachmentIds: a.attachments.map((att) => att.id)
-        }));
+        .map((a) => {
+          const fallbackImpl = f.implementation.trim() || a.rawNote.trim() || null;
+          return {
+            id: a.id,
+            title: a.title.trim() || f.title.trim() || a.rawNote.trim().slice(0, 75),
+            rawNote: a.rawNote,
+            workUnit: a.workUnit.trim() || f.workUnit.trim() || null,
+            structuredNote: fallbackImpl,
+            implementation: fallbackImpl,
+            workResult: a.workResult.trim() || f.workResult.trim() || null,
+            additionalNotes: a.additionalNotes.trim() || null,
+            projectId: a.projectId || null,
+            templateId: a.templateId || null,
+            attachmentIds: a.attachments.map((att) => att.id)
+          };
+        });
 
       const agendaLines = f.agendaText
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
 
+      const combinedNotes =
+        f.implementation.trim() || validActs.map((a) => a.rawNote.trim()).join('\n') || null;
+
       return {
         status: overrideStatus,
         title: f.title.trim() || validActs[0]?.title || null,
         workUnit: f.workUnit.trim() || validActs[0]?.workUnit || null,
         agenda: agendaLines,
-        implementation: f.implementation.trim() || null,
+        implementation: combinedNotes,
         workResult: f.workResult.trim() || validActs[0]?.workResult || null,
-        journalNotes: f.journalNotes.trim() || null,
+        journalNotes: f.journalNotes.trim() || combinedNotes,
         activities: validActs
       };
     },
@@ -221,7 +221,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
 
   const performSave = useCallback(
     async (
-      targetStatus?: 'DRAFT' | 'AI_GENERATED' | 'REVIEW_REQUIRED',
+      targetStatus?: 'DRAFT' | 'REVIEW_REQUIRED',
       overrideFields?: JournalPreviewFields
     ): Promise<DailyJournalItem | null> => {
       const payload = buildJournalPayload(targetStatus, overrideFields);
@@ -284,9 +284,7 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
     if (!hasNonEmptyRawNote) return;
 
     const timer = window.setTimeout(() => {
-      void performSave(
-        status === 'AI_GENERATED' || status === 'REVIEW_REQUIRED' ? status : 'DRAFT'
-      ).catch(() => {
+      void performSave(status === 'REVIEW_REQUIRED' ? status : 'DRAFT').catch(() => {
         // Limited automatic retry (1 retry after 3s) if first auto-save attempt failed
         if (retryCountRef.current < 1) {
           retryCountRef.current += 1;
@@ -352,56 +350,9 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
     }
   };
 
-  const generateAiMutation = useMutation({
-    mutationFn: async (clarificationAnswers?: Array<{ question: string; answer: string }>) => {
-      const combinedNote = activities
-        .map((a) => a.rawNote.trim())
-        .filter(Boolean)
-        .join('\n');
-      const primary = activities[0];
-      const projectObj = activeProjects.find((p) => p.id === primary?.projectId);
-
-      const aiDraft = await aiService.generateJournal({
-        rawNote: combinedNote,
-        workUnit: previewFields.workUnit || primary?.workUnit || projectObj?.workUnit || undefined,
-        projectName: projectObj?.name,
-        knownWorkResult: primary?.workResult || previewFields.workResult || undefined,
-        clarificationAnswers
-      });
-
-      const nextFields: JournalPreviewFields = {
-        title: aiDraft.activity_title,
-        workUnit: aiDraft.work_unit,
-        agendaText: aiDraft.agenda.join('\n'),
-        implementation: aiDraft.implementation,
-        workResult: aiDraft.work_result,
-        journalNotes: aiDraft.journal_notes
-      };
-
-      const targetStatus: 'AI_GENERATED' | 'REVIEW_REQUIRED' =
-        aiDraft.status_recommendation === 'REVIEW_REQUIRED' ? 'REVIEW_REQUIRED' : 'AI_GENERATED';
-
-      const saved = await performSave(targetStatus, nextFields);
-      return { aiDraft, nextFields, saved };
-    },
-    onSuccess: ({ aiDraft, nextFields }) => {
-      setPreviewFields(nextFields);
-      setShowAiPanel(true);
-      setAiMeta({
-        clarification_questions: aiDraft.clarification_questions,
-        missing_information: aiDraft.missing_information,
-        disclaimer: aiDraft.disclaimer
-      });
-      toast.success('Jurnal AI berhasil disusun sebagai draf. Periksa sebelum menyelesaikan.');
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err))
-  });
-
   const completeMutation = useMutation({
     mutationFn: async () => {
-      const saved = await performSave(
-        status === 'AI_GENERATED' || status === 'REVIEW_REQUIRED' ? status : 'DRAFT'
-      );
+      const saved = await performSave(status === 'REVIEW_REQUIRED' ? status : 'DRAFT');
       if (!saved) throw new Error('Catat minimal satu kegiatan terlebih dahulu.');
       return journalsService.complete(saved.id);
     },
@@ -458,14 +409,14 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
       workResult: '',
       journalNotes: ''
     });
-    setAiMeta(null);
+    setShowPreviewPanel(false);
     setAutoSaveState('idle');
     setSaveErrorMsg(null);
     setConfirmResetOpen(false);
     toast.info('Input formulir direset.');
   };
 
-  const hasEnoughNoteForAi = activities.some((a) => a.rawNote.trim().length >= 3);
+  const hasEnoughNoteToSave = activities.some((a) => a.rawNote.trim().length >= 3);
   const combinedRawReference = activities
     .map((a, i) => (activities.length > 1 ? `Aktivitas ${i + 1}: ${a.rawNote}` : a.rawNote))
     .filter(Boolean)
@@ -790,44 +741,81 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                disabled={!hasEnoughNoteForAi || autoSaveState === 'saving'}
-                onClick={() => void performSave('DRAFT').catch(() => undefined)}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                onClick={() => {
+                  if (!showPreviewPanel) {
+                    const first = activities[0];
+                    setPreviewFields((prev) => ({
+                      ...prev,
+                      title: prev.title || first?.title || first?.rawNote.trim().slice(0, 75) || '',
+                      workUnit: prev.workUnit || first?.workUnit || '',
+                      implementation:
+                        prev.implementation ||
+                        activities.map((a) => a.rawNote.trim()).filter(Boolean).join('\n'),
+                      workResult: prev.workResult || first?.workResult || ''
+                    }));
+                  }
+                  setShowPreviewPanel((v) => !v);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              >
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                <span>{showPreviewPanel ? 'Tutup Form-4' : 'Preview & Detail Form-4'}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={!hasEnoughNoteToSave || autoSaveState === 'saving'}
+                onClick={() =>
+                  void performSave('DRAFT')
+                    .then(() => {
+                      const first = activities[0];
+                      setPreviewFields((prev) => ({
+                        ...prev,
+                        title:
+                          prev.title || first?.title || first?.rawNote.trim().slice(0, 75) || '',
+                        workUnit: prev.workUnit || first?.workUnit || '',
+                        implementation:
+                          prev.implementation ||
+                          activities.map((a) => a.rawNote.trim()).filter(Boolean).join('\n'),
+                        workResult: prev.workResult || first?.workResult || ''
+                      }));
+                      setShowPreviewPanel(true);
+                    })
+                    .catch(() => undefined)
+                }
+                className="minimal-btn-secondary"
               >
                 <Save className="h-4 w-4" aria-hidden="true" />
                 <span>Simpan Draf</span>
               </button>
 
-              <button
-                type="button"
-                disabled={!hasEnoughNoteForAi || generateAiMutation.isPending}
-                onClick={() => generateAiMutation.mutate(undefined)}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {generateAiMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                )}
-                <span>Generate dengan AI</span>
-              </button>
+              {status !== 'COMPLETED' && status !== 'APPROVED' && (
+                <button
+                  type="button"
+                  disabled={!hasEnoughNoteToSave || autoSaveState === 'saving' || completeMutation.isPending}
+                  onClick={() => setConfirmCompleteOpen(true)}
+                  className="minimal-btn-primary"
+                >
+                  {completeMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                  )}
+                  <span>Tandai Jurnal Selesai</span>
+                </button>
+              )}
             </div>
           </div>
         )}
       </div>
 
-      {/* AI-Generated Journal Editor & Preview */}
-      {(showAiPanel || generateAiMutation.isPending || existingJournal) && (
+      {/* Form-4 Manual Review & Table Preview */}
+      {(showPreviewPanel || existingJournal) && (
         <JournalPreview
           status={status === 'EMPTY' ? 'DRAFT' : status}
           rawNoteReference={combinedRawReference}
           fields={previewFields}
           onChangeField={updatePreviewField}
-          clarificationQuestions={aiMeta?.clarification_questions}
-          missingInformation={aiMeta?.missing_information}
-          disclaimer={aiMeta?.disclaimer}
-          onRegenerateWithClarifications={(answers) => generateAiMutation.mutate(answers)}
-          isGenerating={generateAiMutation.isPending}
           isSaving={autoSaveState === 'saving'}
           isCompleting={completeMutation.isPending}
           isApproving={approveMutation.isPending}
@@ -861,6 +849,20 @@ export function JournalEditor({ date, dayData, onJournalUpdated }: JournalEditor
         confirmLabel="Ya, Reset"
         onCancel={() => setConfirmResetOpen(false)}
         onConfirm={handleResetConfirm}
+      />
+
+      <ConfirmDialog
+        open={confirmCompleteOpen}
+        variant="primary"
+        title="Selesaikan Jurnal Harian?"
+        description="Pastikan seluruh catatan kegiatan pada tanggal ini sudah benar dan lengkap sebelum ditandai sebagai Selesai."
+        confirmLabel="Ya, Tandai Selesai"
+        isLoading={completeMutation.isPending}
+        onCancel={() => setConfirmCompleteOpen(false)}
+        onConfirm={() => {
+          completeMutation.mutate();
+          setConfirmCompleteOpen(false);
+        }}
       />
     </div>
   );

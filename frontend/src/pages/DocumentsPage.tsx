@@ -243,7 +243,7 @@ export function DocumentsPage() {
                 onChange={(e) => setIncludeDrafts(e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300 text-indigo-600"
               />
-              Sertakan jurnal berstatus Draf / Draf AI
+              Sertakan jurnal berstatus Draf (yang belum ditandai Selesai)
             </label>
           </div>
         </div>
