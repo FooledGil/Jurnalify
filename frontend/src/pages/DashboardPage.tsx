@@ -91,7 +91,7 @@ export function DashboardPage() {
   return (
     <div ref={pageRef} className="mx-auto w-full max-w-6xl space-y-6">
       {/* Minimalist Editorial Header */}
-      <section data-gsap-stagger className="border-b border-zinc-200/70 pb-5">
+      <section data-tour="dash-header" data-gsap-stagger className="border-b border-zinc-200/70 pb-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-600">
@@ -156,7 +156,7 @@ export function DashboardPage() {
 
       {/* Clean Minimalist 3-Step Workflow Cards */}
       <section data-gsap-stagger className="grid gap-3 sm:grid-cols-3">
-        <div className="minimal-surface flex items-start gap-3 p-4">
+        <div data-tour="dash-profil-card" className="minimal-surface flex items-start gap-3 p-4">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
             <UserCheck className="h-4 w-4" aria-hidden="true" />
           </div>
@@ -176,7 +176,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="minimal-surface flex items-start gap-3 p-4">
+        <div data-tour="dash-absen-card" className="minimal-surface flex items-start gap-3 p-4">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
           </div>
@@ -195,7 +195,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="minimal-surface flex flex-col justify-between gap-2.5 p-4">
+        <div data-tour="download-docx-card" className="minimal-surface flex flex-col justify-between gap-2.5 p-4">
           <div>
             <p className="text-xs font-semibold text-zinc-900">3. Unduh File Word (.docx)</p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">

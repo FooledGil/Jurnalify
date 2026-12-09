@@ -5,7 +5,6 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '../contexts/ToastContext';
 import { DailyJournalPage } from '../pages/DailyJournalPage';
-import { aiService } from '../services/ai.service';
 import { attachmentsService } from '../services/attachments.service';
 import { journalsService } from '../services/journals.service';
 import { projectsService } from '../services/projects.service';
@@ -30,12 +29,6 @@ vi.mock('../services/journals.service', () => ({
     approve: vi.fn(),
     revise: vi.fn(),
     list: vi.fn()
-  }
-}));
-
-vi.mock('../services/ai.service', () => ({
-  aiService: {
-    generateJournal: vi.fn()
   }
 }));
 
@@ -215,27 +208,12 @@ describe('Daily Journal Entry, Project Context, Auto-Save, AI Generation & Photo
     });
   });
 
-  it('generates AI journal draft, preserves raw note, enables editing without auto-completing, and uploads photos', async () => {
+  it('saves structured manual Form-4 draft without AI button, preserves original note, enables preview editing, and uploads photos', async () => {
     vi.mocked(journalsService.create).mockResolvedValue({
       ...CREATED_JOURNAL,
-      status: 'AI_GENERATED',
-      title: 'Pengembangan Komponen Navigasi React',
-      implementation: 'Membuat komponen navigasi menggunakan React.'
-    });
-    vi.mocked(aiService.generateJournal).mockResolvedValue({
-      activity_title: 'Pengembangan Komponen Navigasi React',
-      work_unit: 'Pengembangan Antarmuka Aplikasi',
-      agenda: ['Membuat komponen navigasi React', 'Melakukan pengujian responsif'],
-      implementation: 'Membuat komponen navigasi menggunakan React dan menguji responsivitas.',
-      work_result: 'Komponen navigasi berhasil dibuat.',
-      journal_notes: 'Membuat komponen navigasi menggunakan React.',
-      missing_information: [],
-      clarification_questions: [],
-      original_raw_note: 'Membuat navbar React dan testing layout',
-      provider: 'deterministic-indonesian-formal',
-      used_fallback: false,
-      status_recommendation: 'AI_GENERATED',
-      disclaimer: 'Hasil AI perlu diperiksa sebelum digunakan sebagai jurnal resmi.'
+      status: 'DRAFT',
+      title: 'Membuat navbar React dan testing layout',
+      implementation: 'Membuat navbar React dan testing layout'
     });
     vi.mocked(attachmentsService.upload).mockResolvedValue({
       id: 'att-1',
@@ -258,6 +236,9 @@ describe('Daily Journal Entry, Project Context, Auto-Save, AI Generation & Photo
       expect(screen.getByLabelText(/Catatan Singkat Kegiatan/i)).toBeInTheDocument();
     });
 
+    // AI generation button MUST NOT exist anymore
+    expect(screen.queryByRole('button', { name: /Generate dengan AI/i })).not.toBeInTheDocument();
+
     await user.type(
       screen.getByLabelText(/Catatan Singkat Kegiatan/i),
       'Membuat navbar React dan testing layout'
@@ -276,17 +257,15 @@ describe('Daily Journal Entry, Project Context, Auto-Save, AI Generation & Photo
       expect(screen.getByAltText('bukti.png')).toBeInTheDocument();
     });
 
-    // Generate AI draft
-    await user.click(screen.getByRole('button', { name: /Generate dengan AI/i }));
+    // Click Simpan Draf -> saves DRAFT and reveals editable Form-4 Preview
+    await user.click(screen.getByRole('button', { name: /Simpan Draf/i }));
 
     await waitFor(() => {
-      expect(screen.getByDisplayValue('Pengembangan Komponen Navigasi React')).toBeInTheDocument();
+      expect(screen.getByLabelText(/Judul Kegiatan/i)).toBeInTheDocument();
     });
 
-    // Original raw note preserved, disclaimer shown, status NOT automatically COMPLETED
-    expect(screen.getByText(/Catatan Asli Murid \(Referensi Terjaga\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Hasil AI perlu diperiksa sebelum digunakan/i)).toBeInTheDocument();
-    expect(screen.getAllByText('Draf AI').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Catatan Kegiatan Harian/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Draf').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText('Selesai')).not.toBeInTheDocument();
   });
 });

@@ -244,34 +244,6 @@ export interface JournalByDateResponse {
   journal: DailyJournalItem | null;
 }
 
-export interface AiJournalDraftResponse {
-  activity_title: string;
-  work_unit: string;
-  agenda: string[];
-  implementation: string;
-  work_result: string;
-  journal_notes: string;
-  missing_information: string[];
-  clarification_questions: string[];
-  original_raw_note: string;
-  provider: string;
-  used_fallback: boolean;
-  status_recommendation: JournalStatus;
-  disclaimer: string;
-}
-
-export interface AiActivityNoteDraftResponse {
-  activity_name: string;
-  agenda: string;
-  implementation: string;
-  work_process: string;
-  work_result: string;
-  missing_information: string[];
-  provider: string;
-  used_fallback: boolean;
-  disclaimer: string;
-}
-
 export interface EvaluatedDayStatus {
   date: string;
   formattedDate: string;
