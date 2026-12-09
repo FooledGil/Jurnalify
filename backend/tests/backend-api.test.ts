@@ -1,9 +1,13 @@
+import fs from 'fs';
+import path from 'path';
 import { JournalStatus } from '@prisma/client';
+import { DOMParser } from '@xmldom/xmldom';
 import JSZip from 'jszip';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { closeDatabase, initDatabase } from '../src/config/database';
+import { env, resolveBackendPath } from '../src/config/env';
 import { setAiProviderOverride } from '../src/modules/ai/ai.service';
 import { IAiProvider } from '../src/modules/ai/ai.providers';
 import { ensureSystemTemplatesExist } from '../src/modules/projects/projects.service';
@@ -39,6 +43,11 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
   afterAll(async () => {
     setAiProviderOverride(null);
     await closeDatabase();
+    if (student1Id) {
+      const storageRoot = resolveBackendPath(env.STORAGE_ROOT_DIR);
+      fs.rmSync(path.join(storageRoot, 'attachments', student1Id), { recursive: true, force: true });
+      fs.rmSync(path.join(storageRoot, 'documents', student1Id), { recursive: true, force: true });
+    }
   });
 
   it('registers students (forcing STUDENT role), rotates HttpOnly refresh cookies, and revokes reused tokens', async () => {
@@ -557,12 +566,45 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
       const buf = dl.body as Buffer;
       expect(buf.subarray(0, 2).toString()).toBe('PK');
 
+      if (docType === 'ATTENDANCE_RECAP') {
+        const recapZip = await JSZip.loadAsync(buf);
+        const recapXml = await recapZip.file('word/document.xml')!.async('string');
+        expect(recapXml).toContain('Keterangan');
+        expect(recapXml).not.toContain('Keterngan');
+        expect(recapXml).not.toContain('hari kerja hari kerja');
+      }
+
       if (docType === 'ACTIVITY_NOTE') {
         const noteZip = await JSZip.loadAsync(buf);
         const mediaFiles = Object.keys(noteZip.files).filter((k) => k.includes('pkl_photo_'));
         expect(mediaFiles.length).toBeGreaterThanOrEqual(1);
         const noteXml = await noteZip.file('word/document.xml')!.async('string');
         expect(noteXml).not.toContain('(Diisi oleh instruktur dunia kerja)');
+        expect(noteXml).not.toContain('Jika ada');
+        expect(noteXml).toContain('Pelaksanaan Kegiatan');
+        expect(noteXml).not.toContain('Pelakasanan');
+        expect(noteXml).not.toContain('Keraja');
+
+        // Verify the uploaded image lives specifically inside Form-5 Section C (Pelaksanaan Kegiatan) box,
+        // NOT inside Agenda Kegiatan box or FORM-5 badge box!
+        const parsedNoteDoc = new DOMParser().parseFromString(noteXml, 'application/xml');
+        const noteBody = parsedNoteDoc.getElementsByTagName('w:body')[0];
+        const children = Array.from(noteBody.childNodes).filter(
+          (n): n is (typeof n & { getElementsByTagName: (name: string) => { length: number } }) =>
+            n.nodeType === 1
+        );
+        const pelaksanaanHeadingIdx = children.findIndex((c) =>
+          (c.textContent || '').includes('Pelaksanaan Kegiatan')
+        );
+        expect(pelaksanaanHeadingIdx).toBeGreaterThan(-1);
+        const pelaksanaanBoxNode = children[pelaksanaanHeadingIdx + 1];
+        expect(pelaksanaanBoxNode.getElementsByTagName('a:blip').length).toBeGreaterThanOrEqual(1);
+
+        const agendaHeadingIdx = children.findIndex((c) =>
+          (c.textContent || '').includes('Agenda Kegiatan')
+        );
+        const agendaBoxNode = children[agendaHeadingIdx + 1];
+        expect(agendaBoxNode.getElementsByTagName('a:blip').length).toBe(0);
       }
     }
 
