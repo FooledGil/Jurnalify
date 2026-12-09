@@ -13,7 +13,7 @@ Aplikasi **Jurnal PKL Smart** versi Flutter dibangun agar setara 1:1 dengan apli
 ## Prasyarat
 
 - Flutter SDK `>= 3.24` (Dart `>= 3.5`)
-- Backend **Jurnal PKL Smart** aktif di `http://localhost:3000/api/v1` (atau `http://10.0.2.2:3000/api/v1` dari Android Emulator)
+- Backend **Jurnal PKL Smart** aktif di `http://localhost:3000/api/v1` (atau default HP Android pada Wi-Fi lokal `http://192.168.17.86:3000/api/v1`)
 
 ## Menjalankan Secara Lokal
 
@@ -47,4 +47,4 @@ docker run --rm -v "$(pwd):/work" -w /work jurnal-pkl-flutter:3.50.2 \
 
 Selain build lokal, setiap tag versi `v*` yang didorong ke repositori GitHub [`FooledGil/Jurnalify`](https://github.com/FooledGil/Jurnalify) otomatis menjalankan workflow `.github/workflows/build-apk.yml` untuk mengompilasi Release APK dan melampirkannya ke halaman **GitHub Releases**.
 
-> Pengguna juga dapat mengubah URL Server Backend kapan saja langsung dari tombol **Atur URL Backend API** di halaman Login atau menu **Pengaturan**.
+> Pengguna juga dapat mengubah URL Server Backend kapan saja langsung dari tombol **Atur URL Backend API** di halaman Login atau menu **Pengaturan** — akhiran `/api/v1` otomatis dilengkapi dan tersedia tombol **Tes Koneksi** (`/health`) serta **Reset Default**.

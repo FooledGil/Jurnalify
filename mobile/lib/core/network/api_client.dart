@@ -10,16 +10,53 @@ const String kAccessTokenKey = 'jurnal_pkl_access_token';
 const String kRefreshTokenKey = 'jurnal_pkl_refresh_token';
 const String kApiBaseUrlKey = 'jurnal_pkl_api_base_url';
 const String kRefreshCookieName = 'jurnal_pkl_refresh';
+const String kDefaultAndroidApiBaseUrl = 'http://192.168.17.86:3000/api/v1';
+
+/// Normalizes user-entered server URLs by adding scheme and `/api/v1` suffix when missing.
+String normalizeApiBaseUrl(String rawUrl) {
+  var url = rawUrl.trim().replaceAll(RegExp(r'/+$'), '');
+  if (url.isEmpty) return '';
+
+  if (!RegExp(r'^https?://', caseSensitive: false).hasMatch(url)) {
+    final scheme =
+        url.toLowerCase().contains('trycloudflare.com') ? 'https://' : 'http://';
+    url = '$scheme$url';
+  }
+  url = url.replaceAll(RegExp(r'/+$'), '');
+
+  final path = (Uri.tryParse(url)?.path ?? '').toLowerCase();
+  if (path.endsWith('/api/v1')) {
+    return url;
+  }
+  if (path.endsWith('/api')) {
+    return '$url/v1';
+  }
+  return '$url/api/v1';
+}
 
 String getDefaultApiBaseUrl() {
   const fromEnv = String.fromEnvironment('API_BASE_URL');
   if (fromEnv.isNotEmpty) {
-    return fromEnv.replaceAll(RegExp(r'/$'), '');
+    return normalizeApiBaseUrl(fromEnv);
   }
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    return 'http://10.0.2.2:3000/api/v1';
+    return kDefaultAndroidApiBaseUrl;
   }
   return 'http://localhost:3000/api/v1';
+}
+
+class ApiHealthCheckResult {
+  const ApiHealthCheckResult({
+    required this.ok,
+    required this.normalizedUrl,
+    required this.message,
+    this.latencyMs,
+  });
+
+  final bool ok;
+  final String normalizedUrl;
+  final String message;
+  final int? latencyMs;
 }
 
 /// Extracts `jurnal_pkl_refresh=<val>` from HTTP `set-cookie` header list.
@@ -117,21 +154,80 @@ class ApiClient {
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     final savedUrl = prefs.getString(kApiBaseUrlKey);
-    if (savedUrl != null && savedUrl.trim().isNotEmpty) {
-      _baseUrl = savedUrl.trim().replaceAll(RegExp(r'/$'), '');
-      dio.options.baseUrl = _baseUrl;
+    if (savedUrl != null) {
+      final normalized = normalizeApiBaseUrl(savedUrl);
+      if (normalized.isNotEmpty) {
+        _baseUrl = normalized;
+        dio.options.baseUrl = _baseUrl;
+      }
     }
     _accessToken = prefs.getString(kAccessTokenKey);
     _refreshToken = prefs.getString(kRefreshTokenKey);
   }
 
   Future<void> setBaseUrl(String nextUrl) async {
-    final cleaned = nextUrl.trim().replaceAll(RegExp(r'/$'), '');
+    final cleaned = normalizeApiBaseUrl(nextUrl);
     if (cleaned.isEmpty) return;
     _baseUrl = cleaned;
     dio.options.baseUrl = cleaned;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(kApiBaseUrlKey, cleaned);
+  }
+
+  /// Checks `/health` against the normalized server URL without affecting the active session.
+  Future<ApiHealthCheckResult> testConnection(String rawUrl) async {
+    final normalized = normalizeApiBaseUrl(rawUrl);
+    if (normalized.isEmpty) {
+      return const ApiHealthCheckResult(
+        ok: false,
+        normalizedUrl: '',
+        message: 'Masukkan alamat server backend terlebih dahulu.',
+      );
+    }
+
+    final probe = Dio(
+      BaseOptions(
+        baseUrl: normalized,
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
+      ),
+    );
+    configurePlatformDio(probe);
+
+    final sw = Stopwatch()..start();
+    try {
+      final resp = await probe.get<dynamic>('/health');
+      sw.stop();
+      final body = resp.data;
+      final data = body is Map<String, dynamic> ? body['data'] : null;
+      final okBody = body is Map<String, dynamic> &&
+          (body['success'] == true ||
+              (data is Map<String, dynamic> && data['status'] == 'OK'));
+      if (resp.statusCode == 200 && okBody) {
+        return ApiHealthCheckResult(
+          ok: true,
+          normalizedUrl: normalized,
+          latencyMs: sw.elapsedMilliseconds,
+          message: 'Terhubung ke server (${sw.elapsedMilliseconds} ms)',
+        );
+      }
+      return ApiHealthCheckResult(
+        ok: false,
+        normalizedUrl: normalized,
+        message:
+            'Server merespons HTTP ${resp.statusCode ?? '-'} tetapi format /health tidak sesuai.',
+      );
+    } catch (e) {
+      sw.stop();
+      return ApiHealthCheckResult(
+        ok: false,
+        normalizedUrl: normalized,
+        message: getApiErrorMessage(
+          e,
+          'Tidak dapat terhubung ke server backend.',
+        ),
+      );
+    }
   }
 
   Future<void> saveSession({

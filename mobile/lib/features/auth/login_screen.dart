@@ -59,47 +59,134 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _openServerUrlDialog() async {
     final ctrl = TextEditingController(text: ApiClient.instance.baseUrl);
+    var testing = false;
+    ApiHealthCheckResult? testResult;
     try {
       final saved = await showDialog<String>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Alamat Backend API'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Gunakan http://10.0.2.2:3000/api/v1 untuk emulator Android, atau IP komputer lokal pada perangkat fisik.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: ObsidianPalette.textSecondary,
-                ),
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: const Text('Alamat Backend API'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Default HP fisik Wi-Fi lokal: $kDefaultAndroidApiBaseUrl. Akhiran /api/v1 dilengkapi otomatis bila belum ditulis.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ObsidianPalette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: ctrl,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(
+                      labelText: 'Alamat Backend API',
+                      hintText: kDefaultAndroidApiBaseUrl,
+                    ),
+                  ),
+                  if (testResult != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: (testResult!.ok
+                                ? ObsidianPalette.emerald
+                                : ObsidianPalette.rose)
+                            .withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: (testResult!.ok
+                                  ? ObsidianPalette.emerald
+                                  : ObsidianPalette.rose)
+                              .withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            testResult!.message,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: testResult!.ok
+                                  ? ObsidianPalette.emerald
+                                  : const Color(0xFFFDA4AF),
+                            ),
+                          ),
+                          if (testResult!.normalizedUrl.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              testResult!.normalizedUrl,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: ObsidianPalette.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: ctrl,
-                decoration: const InputDecoration(
-                  labelText: 'Base URL (/api/v1)',
-                  hintText: 'http://localhost:3000/api/v1',
-                ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: testing
+                    ? null
+                    : () {
+                        ctrl.text = getDefaultApiBaseUrl();
+                        setDialogState(() => testResult = null);
+                      },
+                child: const Text('Reset Default'),
+              ),
+              OutlinedButton.icon(
+                onPressed: testing
+                    ? null
+                    : () async {
+                        setDialogState(() => testing = true);
+                        final res =
+                            await ApiClient.instance.testConnection(ctrl.text);
+                        if (!ctx.mounted) return;
+                        if (res.normalizedUrl.isNotEmpty) {
+                          ctrl.text = res.normalizedUrl;
+                        }
+                        setDialogState(() {
+                          testing = false;
+                          testResult = res;
+                        });
+                      },
+                icon: testing
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.network_check_rounded, size: 16),
+                label: const Text('Tes Koneksi'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(ctx).pop(ctrl.text),
+                child: const Text('Simpan URL'),
               ),
             ],
           ),
-          actions: [
-            OutlinedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(ctrl.text),
-              child: const Text('Simpan URL'),
-            ),
-          ],
         ),
       );
       if (saved != null && saved.trim().isNotEmpty && mounted) {
         await ApiClient.instance.setBaseUrl(saved);
         if (mounted) {
+          setState(() {});
           AppToast.info(
             context,
             'URL server diatur ke ${ApiClient.instance.baseUrl}',
@@ -272,6 +359,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: const Text(
                               'Atur URL Backend API',
                               style: TextStyle(fontSize: 11.5),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Server aktif: ${ApiClient.instance.baseUrl}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: ObsidianPalette.textMuted,
                             ),
                           ),
                         ],

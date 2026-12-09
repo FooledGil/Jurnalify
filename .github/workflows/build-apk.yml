@@ -65,7 +65,8 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             VERSION="${GITHUB_REF_NAME}"
           else
-            VERSION="v1.4.1-${GITHUB_SHA::7}"
+            PUB_VER="$(awk '/^version:/ {split($2,a,"+"); print a[1]}' mobile/pubspec.yaml)"
+            VERSION="v${PUB_VER}-${GITHUB_SHA::7}"
           fi
           mkdir -p dist-apk
           cp mobile/build/app/outputs/flutter-apk/app-release.apk "dist-apk/Jurnalify-${VERSION}.apk"

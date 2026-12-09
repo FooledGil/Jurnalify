@@ -25,6 +25,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   late final _baseUrlCtrl =
       TextEditingController(text: ApiClient.instance.baseUrl);
+  bool _testingServer = false;
+  ApiHealthCheckResult? _serverCheck;
 
   String _holDate = getLocalIsoDate();
   final _holNameCtrl = TextEditingController();
@@ -267,40 +269,132 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Ubah URL backend apabila menguji di HP fisik pada jaringan Wi-Fi lokal (mis. http://192.168.1.10:3000/api/v1).',
+                      'Default HP fisik Wi-Fi lokal: $kDefaultAndroidApiBaseUrl. Akhiran /api/v1 otomatis dilengkapi bila belum ditulis.',
                       style: TextStyle(
                         fontSize: 12,
                         color: ObsidianPalette.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
+                    TextField(
+                      controller: _baseUrlCtrl,
+                      keyboardType: TextInputType.url,
+                      decoration: const InputDecoration(
+                        labelText: 'API Base URL',
+                        hintText: kDefaultAndroidApiBaseUrl,
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _baseUrlCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'API Base URL',
-                              isDense: true,
-                            ),
-                          ),
+                        OutlinedButton.icon(
+                          onPressed: _testingServer
+                              ? null
+                              : () async {
+                                  setState(() => _testingServer = true);
+                                  final res = await ApiClient.instance
+                                      .testConnection(_baseUrlCtrl.text);
+                                  if (!mounted) return;
+                                  if (res.normalizedUrl.isNotEmpty) {
+                                    _baseUrlCtrl.text = res.normalizedUrl;
+                                  }
+                                  setState(() {
+                                    _testingServer = false;
+                                    _serverCheck = res;
+                                  });
+                                },
+                          icon: _testingServer
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.network_check_rounded,
+                                  size: 16,
+                                ),
+                          label: const Text('Tes Koneksi'),
                         ),
-                        const SizedBox(width: 10),
                         ElevatedButton(
                           onPressed: () async {
                             await ApiClient.instance
                                 .setBaseUrl(_baseUrlCtrl.text);
-                            if (context.mounted) {
-                              AppToast.success(
-                                context,
-                                'URL server disimpan: ${ApiClient.instance.baseUrl}',
-                              );
-                            }
+                            if (!mounted) return;
+                            _baseUrlCtrl.text = ApiClient.instance.baseUrl;
+                            AppToast.success(
+                              context,
+                              'URL server disimpan: ${ApiClient.instance.baseUrl}',
+                            );
                           },
                           child: const Text('Terapkan'),
                         ),
+                        TextButton(
+                          onPressed: () async {
+                            final defUrl = getDefaultApiBaseUrl();
+                            _baseUrlCtrl.text = defUrl;
+                            await ApiClient.instance.setBaseUrl(defUrl);
+                            if (!mounted) return;
+                            setState(() => _serverCheck = null);
+                            AppToast.info(
+                              context,
+                              'URL server direset ke default: ${ApiClient.instance.baseUrl}',
+                            );
+                          },
+                          child: const Text('Reset Default'),
+                        ),
                       ],
                     ),
+                    if (_serverCheck != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: (_serverCheck!.ok
+                                  ? ObsidianPalette.emerald
+                                  : ObsidianPalette.rose)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: (_serverCheck!.ok
+                                    ? ObsidianPalette.emerald
+                                    : ObsidianPalette.rose)
+                                .withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _serverCheck!.message,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: _serverCheck!.ok
+                                    ? ObsidianPalette.emerald
+                                    : const Color(0xFFFDA4AF),
+                              ),
+                            ),
+                            if (_serverCheck!.normalizedUrl.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                _serverCheck!.normalizedUrl,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: ObsidianPalette.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
