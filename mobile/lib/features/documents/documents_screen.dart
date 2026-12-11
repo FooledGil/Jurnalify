@@ -841,6 +841,14 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 color: ObsidianPalette.textSecondary,
               ),
             ),
+            const SizedBox(height: 2),
+            const Text(
+              'Kolom Catatan* di DOCX dikosongkan khusus untuk pembimbing dunia kerja.',
+              style: TextStyle(
+                fontSize: 11,
+                color: ObsidianPalette.textMuted,
+              ),
+            ),
             const SizedBox(height: 8),
             if (p.journalRows.isEmpty)
               const Text(

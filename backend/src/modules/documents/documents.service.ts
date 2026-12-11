@@ -60,7 +60,7 @@ const DOCUMENT_TEMPLATES_CATALOG = [
     type: DocumentType.DAILY_JOURNAL,
     code: 'FORM-4',
     name: 'Jurnal Kegiatan PKL',
-    description: 'Tabel kegiatan harian PKL dengan nomor urut, hari/tanggal, unit kerja, dan uraian catatan.',
+    description: 'Tabel kegiatan harian PKL dengan nomor urut, hari/tanggal, uraian unit kerja/pekerjaan, dan kolom Catatan* kosong khusus pembimbing.',
     formats: [DocumentFormat.DOCX, DocumentFormat.PDF]
   },
   {

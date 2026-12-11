@@ -4,13 +4,15 @@ import JSZip from 'jszip';
 import { DocumentType } from '@prisma/client';
 import { env, resolveBackendPath } from '../../../config/env';
 import { fitImageEmu, readImageInfo } from './imageUtils';
-import { fillForm1Section } from './sections/form1Identity';
+import { buildForm1Nodes } from './sections/form1Identity';
 import { fillForm2Section } from './sections/form2Attendance';
 import { fillForm3Section } from './sections/form3Recap';
 import { buildForm4Nodes } from './sections/form4Journal';
 import { buildForm5Nodes } from './sections/form5ActivityNote';
 import type { BuildDocxPayload, EmbeddedDocxPhoto } from './types';
 import {
+  descendantsNS,
+  descendantsW,
   directChildrenW,
   elementChildren,
   escapeXml,
@@ -18,10 +20,61 @@ import {
   parseXml,
   removeNode,
   serializeXml,
+  setParagraphCompactSpacing,
+  setSectionMargins,
   XNode
 } from './xmlHelpers';
 
 export * from './types';
+
+function normalizeCoverNode(doc: XNode, coverP: XNode | undefined): void {
+  if (!coverP) return;
+  setParagraphCompactSpacing(doc, coverP, {
+    before: 0,
+    after: 0,
+    line: 20,
+    lineRule: 'exact'
+  });
+
+  const anchor = descendantsNS(coverP, NS.wp, 'anchor')[0];
+  if (anchor) {
+    anchor.setAttribute('behindDoc', '1');
+    const posH = descendantsNS(anchor, NS.wp, 'positionH')[0];
+    if (posH) {
+      const offH = descendantsNS(posH, NS.wp, 'posOffset')[0];
+      if (offH) offH.textContent = '0';
+    }
+    const posV = descendantsNS(anchor, NS.wp, 'positionV')[0];
+    if (posV) {
+      const offV = descendantsNS(posV, NS.wp, 'posOffset')[0];
+      if (offV) offV.textContent = '0';
+    }
+    const wpExt = descendantsNS(anchor, NS.wp, 'extent')[0];
+    if (wpExt) {
+      wpExt.setAttribute('cx', '7772400');
+      wpExt.setAttribute('cy', '10050000');
+    }
+    for (const aExt of descendantsNS(anchor, NS.a, 'ext')) {
+      aExt.setAttribute('cx', '7772400');
+      aExt.setAttribute('cy', '10050000');
+    }
+  }
+
+  const sectPr = descendantsW(coverP, 'sectPr')[0];
+  if (sectPr) {
+    for (const fr of directChildrenW(sectPr, 'footerReference')) {
+      removeNode(fr);
+    }
+  }
+  setSectionMargins(doc, coverP, {
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    header: 0,
+    footer: 0
+  });
+}
 
 /**
  * Ensures the final section's <w:sectPr> lives directly at the end of <w:body>
@@ -116,9 +169,10 @@ export async function buildOfficialDocx(payload: BuildDocxPayload): Promise<Buff
 
   if (payload.type === DocumentType.IDENTITY || payload.type === DocumentType.COMPLETE_BUNDLE) {
     const coverNodes = sliceClone(0, 0);
+    normalizeCoverNode(doc, coverNodes[0]);
     const form1Nodes = sliceClone(1, 37);
-    fillForm1Section(doc, form1Nodes, payload);
-    outputNodes.push(...coverNodes, ...form1Nodes);
+    const builtForm1Nodes = buildForm1Nodes(doc, form1Nodes, payload);
+    outputNodes.push(...coverNodes, ...builtForm1Nodes);
   }
 
   if (payload.type === DocumentType.ATTENDANCE_FORM || payload.type === DocumentType.COMPLETE_BUNDLE) {

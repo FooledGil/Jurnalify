@@ -534,6 +534,34 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
     expect(docXml).not.toContain('{{');
     expect(docXml).not.toContain('}}');
 
+    // Verify Form-4 puts student description in Col 2 (Unit Kerja/Pekerjaan) and leaves Col 3 (Catatan*) strictly blank,
+    // and ensure no <w:sdt> remains inside any <w:p> containing <w:sectPr> (which leaks signatures onto a blank page)
+    const parsedJournalDoc = new DOMParser().parseFromString(docXml, 'application/xml');
+    const jTables = Array.from(parsedJournalDoc.getElementsByTagName('w:tbl'));
+    expect(jTables.length).toBeGreaterThanOrEqual(2);
+    let checkedDataRows = 0;
+    for (const tbl of jTables) {
+      const trs = Array.from(tbl.childNodes).filter((n) => n.nodeType === 1 && n.nodeName === 'w:tr');
+      for (const tr of trs.slice(1)) {
+        const tcs = Array.from(tr.childNodes).filter((n) => n.nodeType === 1 && n.nodeName === 'w:tc');
+        if (tcs.length < 4) continue;
+        const seqTxt = (tcs[0].textContent || '').trim();
+        if (seqTxt.length > 0) {
+          checkedDataRows++;
+          expect((tcs[2].textContent || '').trim().length).toBeGreaterThan(0);
+          expect((tcs[3].textContent || '').trim()).toBe('');
+        }
+      }
+    }
+    expect(checkedDataRows).toBe(11);
+
+    const journalParagraphs = Array.from(parsedJournalDoc.getElementsByTagName('w:p'));
+    for (const p of journalParagraphs) {
+      if (p.getElementsByTagName('w:sectPr').length > 0) {
+        expect(p.getElementsByTagName('w:sdt').length).toBe(0);
+      }
+    }
+
     // 2. Generate IDENTITY + ATTENDANCE_FORM + ATTENDANCE_RECAP + ACTIVITY_NOTE DOCX
     for (const docType of [
       'IDENTITY',
@@ -572,6 +600,13 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
         expect(recapXml).toContain('Keterangan');
         expect(recapXml).not.toContain('Keterngan');
         expect(recapXml).not.toContain('hari kerja hari kerja');
+        expect(recapXml).not.toContain('Klik untuk mengisi');
+        const parsedRecap = new DOMParser().parseFromString(recapXml, 'application/xml');
+        for (const p of Array.from(parsedRecap.getElementsByTagName('w:p'))) {
+          if (p.getElementsByTagName('w:sectPr').length > 0) {
+            expect(p.getElementsByTagName('w:sdt').length).toBe(0);
+          }
+        }
       }
 
       if (docType === 'ACTIVITY_NOTE') {
@@ -586,12 +621,15 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
         expect(noteXml).not.toContain('Keraja');
 
         // Verify the uploaded image lives specifically inside Form-5 Section C (Pelaksanaan Kegiatan) box,
-        // NOT inside Agenda Kegiatan box or FORM-5 badge box!
+        // NOT inside Agenda Kegiatan box or FORM-5 badge box, and Box D (Catatan Instruktur) is strictly empty!
         const parsedNoteDoc = new DOMParser().parseFromString(noteXml, 'application/xml');
         const noteBody = parsedNoteDoc.getElementsByTagName('w:body')[0];
         const children = Array.from(noteBody.childNodes).filter(
-          (n): n is (typeof n & { getElementsByTagName: (name: string) => { length: number } }) =>
-            n.nodeType === 1
+          (
+            n
+          ): n is typeof n & {
+            getElementsByTagName: (name: string) => ArrayLike<{ textContent: string | null }>;
+          } => n.nodeType === 1
         );
         const pelaksanaanHeadingIdx = children.findIndex((c) =>
           (c.textContent || '').includes('Pelaksanaan Kegiatan')
@@ -605,6 +643,20 @@ describe('Jurnal PKL Smart Backend — Student Self-Service & DOCX Integration S
         );
         const agendaBoxNode = children[agendaHeadingIdx + 1];
         expect(agendaBoxNode.getElementsByTagName('a:blip').length).toBe(0);
+
+        const catatanHeadingIdx = children.findIndex((c) =>
+          (c.textContent || '').includes('Catatan Instruktur')
+        );
+        expect(catatanHeadingIdx).toBeGreaterThan(-1);
+        const catatanBoxNode = children[catatanHeadingIdx + 1];
+        // Check visible <w:t> text inside Box D (ignoring <wp:posOffset> coordinate text nodes)
+        const catatanWtText = Array.from(catatanBoxNode.getElementsByTagName('w:t'))
+          .map((t) => (t.textContent || '').trim())
+          .join('');
+        expect(catatanWtText).toBe('');
+
+        // Final body child should be w:sectPr (or no dangling blank w:p after last w:sectPr)
+        expect(children[children.length - 1].nodeName).toBe('w:sectPr');
       }
     }
 
