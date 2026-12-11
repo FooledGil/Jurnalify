@@ -168,18 +168,33 @@ export function DocumentPreview({ preview, selectedType }: DocumentPreviewProps)
                     <th className="px-3 py-2">No.</th>
                     <th className="px-3 py-2">Hari / Tanggal</th>
                     <th className="px-3 py-2">Unit Kerja / Pekerjaan</th>
-                    <th className="px-3 py-2">Catatan</th>
+                    <th className="px-3 py-2">Catatan* (Pembimbing)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06] text-zinc-200">
-                  {preview.journalRows.map((row) => (
-                    <tr key={row.sequenceNumber}>
-                      <td className="px-3 py-2 font-semibold">{row.sequenceNumber}</td>
-                      <td className="px-3 py-2 whitespace-nowrap text-zinc-300">{row.formattedDate}</td>
-                      <td className="px-3 py-2 font-medium text-white">{row.workUnit}</td>
-                      <td className="px-3 py-2 whitespace-pre-wrap text-zinc-300">{row.activityNote}</td>
-                    </tr>
-                  ))}
+                  {preview.journalRows.map((row) => {
+                    const unit = (row.workUnit || '').trim();
+                    const detail = (row.activityNote || '').trim();
+                    const showDetail =
+                      detail.length > 0 &&
+                      detail !== '-' &&
+                      detail.toLowerCase() !== unit.toLowerCase();
+                    return (
+                      <tr key={row.sequenceNumber}>
+                        <td className="px-3 py-2 font-semibold">{row.sequenceNumber}</td>
+                        <td className="px-3 py-2 whitespace-nowrap text-zinc-300">{row.formattedDate}</td>
+                        <td className="px-3 py-2">
+                          <div className="font-medium text-white">{unit || '-'}</div>
+                          {showDetail && (
+                            <div className="mt-1 whitespace-pre-wrap text-zinc-300">{detail}</div>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 italic text-zinc-500">
+                          (Kosong — diisi pembimbing di DOCX)
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

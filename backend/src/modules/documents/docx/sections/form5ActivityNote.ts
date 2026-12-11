@@ -7,13 +7,13 @@ import type {
   EmbeddedDocxPhoto
 } from '../types';
 import {
-  cleanVal,
   descendantsNS,
   descendantsW,
-  directChildrenW,
   NS,
   replaceParagraphText,
-  setSdtText,
+  setParagraphCompactSpacing,
+  setSectionMargins,
+  setSignatureInstructorParagraph,
   updateCityYearParagraph,
   updateFourHeaderSdts,
   XNode
@@ -152,49 +152,68 @@ export function fillForm5Section(
     });
   }
 
-  // Section D: Catatan Instruktur (clear placeholder "(Jika ada)" completely when empty)
+  // Section D: Catatan Instruktur (strictly empty for supervisor/pembimbing dunia kerja)
   if (catatanBox) {
-    const instrText =
-      note.instructorNote && note.instructorNote.trim().length > 0
-        ? note.instructorNote.trim()
-        : '';
-    setForm5TextboxContent(doc, catatanBox, instrText, { sizeHalfPoints: 19 });
+    setForm5TextboxContent(doc, catatanBox, '', { sizeHalfPoints: 19 });
   }
 
-  // Signature block: city/year, typo fix "Instruktur Dunia Keraja" -> "Instruktur Dunia Kerja", instructor SDT
+  // Signature block: city/year, typo fix "Instruktur Dunia Keraja" -> "Instruktur Dunia Kerja", unwrapped instructor
+  let instrLabelIdx = -1;
   for (let i = 0; i < sectionNodes.length; i++) {
     const n = sectionNodes[i];
     const txt = (n.textContent || '').trim();
     if (/^Purwakarta,/i.test(txt)) {
       if (sectionNodes[i - 1] && !(sectionNodes[i - 1].textContent || '').trim()) {
         replaceParagraphText(doc, sectionNodes[i - 1], '');
+        setParagraphCompactSpacing(doc, sectionNodes[i - 1], {
+          before: 0,
+          after: 0,
+          line: 80,
+          lineRule: 'exact'
+        });
       }
       updateCityYearParagraph(doc, n, identity.city, yearLabel);
-    } else if (/Instruktur\s+Dunia\s+Keraja/i.test(txt)) {
+      setParagraphCompactSpacing(doc, n, {
+        before: 60,
+        after: 0,
+        keepNext: true
+      });
+    } else if (/Instruktur\s+Dunia\s+Kera?ja/i.test(txt)) {
       replaceParagraphText(doc, n, 'Instruktur Dunia Kerja', {
         sizeHalfPoints: 22
+      });
+      setParagraphCompactSpacing(doc, n, {
+        before: 40,
+        after: 0,
+        keepNext: true
+      });
+      instrLabelIdx = i;
+    }
+  }
+
+  if (instrLabelIdx !== -1) {
+    for (let j = instrLabelIdx + 1; j < sectionNodes.length - 1; j++) {
+      setParagraphCompactSpacing(doc, sectionNodes[j], {
+        before: 0,
+        after: 0,
+        line: 180,
+        lineRule: 'exact',
+        keepNext: true
       });
     }
   }
 
-  const lastSdtNode = [...sectionNodes].reverse().find((n) => descendantsW(n, 'sdt').length === 1);
-  if (lastSdtNode) {
-    const sdt = descendantsW(lastSdtNode, 'sdt')[0];
-    if (sdt) {
-      setSdtText(
-        doc,
-        sdt,
-        cleanVal(identity.instructorName, '........................................'),
-        { bold: true, fontName: 'Bookman Old Style', sizeHalfPoints: 22 }
-      );
-    }
+  const lastNode = sectionNodes[sectionNodes.length - 1];
+  if (lastNode) {
+    setSignatureInstructorParagraph(doc, lastNode, identity.instructorName);
+    setSectionMargins(doc, lastNode, { top: 580, bottom: 680 });
   }
 }
 
 export function buildForm5Nodes(
   doc: XNode,
   sliceClone: (start: number, endInclusive: number) => XNode[],
-  templateFinalSectPr: XNode | null,
+  _templateFinalSectPr: XNode | null,
   identity: DocxIdentityData,
   activityNotes: DocxActivityNoteData[],
   yearLabel: string,
@@ -219,17 +238,19 @@ export function buildForm5Nodes(
   const out: XNode[] = [];
   notes.forEach((note, idx) => {
     if (idx === 0) {
-      const page1Nodes = sliceClone(109, 130);
+      // [111..130]: skip empty top spacers [109..110]; [130] carries <w:sectPr><w:type w:val="nextPage"/>
+      const page1Nodes = sliceClone(111, 130);
       fillForm5Section(doc, page1Nodes, identity, note, yearLabel, addImageToPackage);
       out.push(...page1Nodes);
     } else {
-      const contNodes = sliceClone(131, 154);
-      if (idx < notes.length - 1 && templateFinalSectPr) {
-        const lastCont = contNodes[contNodes.length - 1];
-        const pPr = directChildrenW(lastCont, 'pPr')[0] ?? doc.createElementNS(NS.w, 'w:pPr');
-        if (!lastCont.firstChild) lastCont.appendChild(pPr);
-        pPr.appendChild(templateFinalSectPr.cloneNode(true));
-      }
+      // [133..153]: skip empty top spacers [131..132] and trailing empty [154] after sectPr
+      const contNodes = sliceClone(133, 153);
+      setParagraphCompactSpacing(doc, contNodes[0], {
+        before: 0,
+        after: 0,
+        line: 40,
+        lineRule: 'exact'
+      });
       fillForm5Section(doc, contNodes, identity, note, yearLabel, addImageToPackage);
       out.push(...contNodes);
     }

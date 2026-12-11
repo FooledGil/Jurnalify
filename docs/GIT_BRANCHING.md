@@ -46,7 +46,8 @@ flowchart TD
   OBS -->|"merge --no-ff ke develop"| FLT["feat/flutter-obsidian-app (Aplikasi Flutter 1:1 Matte Obsidian Bento UI)"]
   FLT -->|"merge --no-ff ke develop"| CI["chore/github-actions-apk-release (GitHub Remote, CI/CD & Release APK)"]
   CI -->|"merge --no-ff ke develop"| LAN["feat/default-lan-backend-and-health-check (Default URL LAN Android & Tes Koneksi)"]
-  LAN -->|"merge --no-ff ke develop"| REL["main (Rilis v1.4.2)"]
+  LAN -->|"merge --no-ff ke develop"| DOCX2["fix/docx-blank-pages-and-instructor-notes (Hapus Halaman Kosong & Kosongkan Kolom Catatan* Pembimbing)"]
+  DOCX2 -->|"merge --no-ff ke develop"| REL["main (Rilis v1.4.3)"]
 ```
 
 ---
@@ -100,3 +101,4 @@ flowchart TD
 | `feat/flutter-obsidian-app` | Porting aplikasi **Flutter** (`mobile/`) yang setara 1:1 dengan web `v1.3.0`: desain **Matte Obsidian Bento UI**, 4 langkah pendaftaran profil penuh Form-1 + `pklStartDate` & `activeWorkdays`, panduan spotlight gelap 6 langkah (`OnboardingGuideOverlay`), 9 rute lengkap tanpa fitur AI, integrasi penuh `/api/v1` (dengan ekstraksi refresh token cookie `jurnal_pkl_refresh`), unggah foto & unduhan langsung DOCX/PDF, serta 11 pengujian unit/widget Flutter |
 | `chore/github-actions-apk-release` | Integrasi remote GitHub `FooledGil/Jurnalify`, penambahan workflow CI monorepo (`.github/workflows/ci.yml`), workflow build & rilis APK Android otomatis (`.github/workflows/build-apk.yml`), kenaikan versi aplikasi Android ke `1.4.1+2`, dan pembaruan dokumentasi |
 | `feat/default-lan-backend-and-health-check` | Penetapan default backend Android ke `http://192.168.17.86:3000/api/v1`, normalisasi otomatis skema & akhiran `/api/v1`, tombol `Tes Koneksi` (`/health`) + `Reset Default` di Login & Pengaturan, kenaikan versi ke `1.4.2+3`, serta dinamisasi versi artifact workflow `build-apk.yml` |
+| `fix/docx-blank-pages-and-instructor-notes` | Pengosongan kolom pembimbing/instruktur di DOCX (Form-4 `Catatan*`, Form-3 `Catatan Pembimbing Dunia Kerja`, Form-5 `Catatan Instruktur`), pemindahan uraian kegiatan murid ke Form-4 `Unit Kerja/Pekerjaan`, perbaikan unwrap `<w:sdt>` pada blok tanda tangan `<w:sectPr>`, serta eliminasi halaman kosong (Cover/Form-1, Form-4, & Form-5 multi-lembar) |

@@ -7,6 +7,8 @@ import {
   elementChildren,
   NS,
   removeNode,
+  setParagraphCompactSpacing,
+  setSectionMargins,
   XNode
 } from '../xmlHelpers';
 
@@ -114,8 +116,11 @@ function tidyPhotoPlaceholderBox(doc: XNode, pWithPhotoBox: XNode): void {
   }
 }
 
-/** Populates Form-1 (Identitas Dunia Kerja & Identitas Peserta PKL) and tidies inherited alignment bugs. */
-export function fillForm1Section(doc: XNode, nodes: XNode[], payload: BuildDocxPayload): void {
+/**
+ * Populates Form-1 (Identitas Dunia Kerja & Identitas Peserta PKL), tidies inherited alignment bugs,
+ * and compacts redundant vertical spacers so long multi-line fields never spill onto a blank Page 2/3.
+ */
+export function buildForm1Nodes(doc: XNode, nodes: XNode[], payload: BuildDocxPayload): XNode[] {
   const { identity } = payload;
   const fullNameWithGender = identity.gender
     ? `${identity.fullName} (${identity.gender})`
@@ -166,12 +171,16 @@ export function fillForm1Section(doc: XNode, nodes: XNode[], payload: BuildDocxP
     replaceTextPlaceholdersInSubtree(node, replacements);
   }
 
+  const removeIndices = new Set<number>([1, 3, 5, 15, 27, 28, 29, 34]);
+
   // nodes correspond to original indices [1..37] -> offset = index - 1:
   // rel 13 = [14] orphan "2." instructor list item
   // rel 14 = [15] "2. IDENTITAS PESERTA PKL"
-  // rel 16 = [17] "a. Nama Lengkap"
-  // rel 17 = [18] "b. NISN"
+  // rel 16..26 = [17..27] student & parent fields
+  // rel 30 = [31] spacer before Pas Foto
   // rel 31 = [32] Pas Foto 3x4 box + date
+  // rel 35 = [36] student sign name
+  // rel 36 = [37] NISN + sectPr
   if (nodes[13]) {
     if (secondaryInstructor) {
       const sdt = descendantsW(nodes[13], 'sdt')[0];
@@ -180,19 +189,55 @@ export function fillForm1Section(doc: XNode, nodes: XNode[], payload: BuildDocxP
           t.textContent = secondaryInstructor;
         }
       }
+      setParagraphCompactSpacing(doc, nodes[13], { before: 55, after: 0 });
     } else {
-      // Remove numbering property & clear runs so no empty "2." dangles on Form-1
-      const pPr = directChildrenW(nodes[13], 'pPr')[0];
-      if (pPr) {
-        for (const numPr of directChildrenW(pPr, 'numPr')) removeNode(numPr);
-      }
-      for (const r of directChildrenW(nodes[13], 'r')) removeNode(r);
-      for (const sdt of directChildrenW(nodes[13], 'sdt')) removeNode(sdt);
+      removeIndices.add(13);
     }
   }
 
-  if (nodes[14]) normalizeForm1ListParagraphLeftAlign(doc, nodes[14], true);
+  for (let i = 6; i <= 12; i++) {
+    setParagraphCompactSpacing(doc, nodes[i], { before: 55, after: 0 });
+  }
+  if (nodes[14]) {
+    normalizeForm1ListParagraphLeftAlign(doc, nodes[14], true);
+    setParagraphCompactSpacing(doc, nodes[14], { before: 130, after: 25 });
+  }
   if (nodes[16]) normalizeForm1ListParagraphLeftAlign(doc, nodes[16], false);
   if (nodes[17]) normalizeForm1ListParagraphLeftAlign(doc, nodes[17], false);
-  if (nodes[31]) tidyPhotoPlaceholderBox(doc, nodes[31]);
+  for (let i = 16; i <= 26; i++) {
+    setParagraphCompactSpacing(doc, nodes[i], { before: 55, after: 0 });
+  }
+
+  setParagraphCompactSpacing(doc, nodes[30], {
+    before: 240,
+    after: 0,
+    line: 200,
+    lineRule: 'exact'
+  });
+  if (nodes[31]) {
+    tidyPhotoPlaceholderBox(doc, nodes[31]);
+    setParagraphCompactSpacing(doc, nodes[31], { before: 0, after: 0, keepNext: true });
+  }
+  setParagraphCompactSpacing(doc, nodes[32], {
+    before: 0,
+    after: 0,
+    line: 220,
+    lineRule: 'exact',
+    keepNext: true
+  });
+  setParagraphCompactSpacing(doc, nodes[33], {
+    before: 0,
+    after: 0,
+    line: 220,
+    lineRule: 'exact',
+    keepNext: true
+  });
+  setParagraphCompactSpacing(doc, nodes[35], { before: 0, after: 0, keepNext: true });
+  setSectionMargins(doc, nodes[36], { top: 620, bottom: 700 });
+
+  return nodes.filter((_, idx) => !removeIndices.has(idx));
+}
+
+export function fillForm1Section(doc: XNode, nodes: XNode[], payload: BuildDocxPayload): void {
+  buildForm1Nodes(doc, nodes, payload);
 }
