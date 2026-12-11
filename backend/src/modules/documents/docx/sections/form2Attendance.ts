@@ -3,14 +3,15 @@ import {
   cleanVal,
   createFontRPr,
   createTextRun,
-  descendantsW,
   directChildrenW,
   elementChildren,
   NS,
   removeNode,
   replaceParagraphText,
   setCellText,
-  setSdtText,
+  setParagraphCompactSpacing,
+  setSectionMargins,
+  setSignatureInstructorParagraph,
   setTableCellMargins,
   updateCityYearParagraph,
   XNode
@@ -113,29 +114,43 @@ export function fillForm2Section(
     }
   }
 
-  if (sectionNodes[20]) replaceParagraphText(doc, sectionNodes[20], '');
-  if (sectionNodes[21]) updateCityYearParagraph(doc, sectionNodes[21], identity.city, yearLabel);
-  if (sectionNodes[23]) {
-    // Keep modest signature gap so Instructor name never overflows onto a blank extra page
-    const pPr = directChildrenW(sectionNodes[23], 'pPr')[0];
-    if (pPr) {
-      const sp = directChildrenW(pPr, 'spacing')[0] ?? doc.createElementNS(NS.w, 'w:spacing');
-      sp.setAttributeNS(NS.w, 'w:before', '0');
-      sp.setAttributeNS(NS.w, 'w:after', '0');
-      sp.setAttributeNS(NS.w, 'w:line', '180');
-      sp.setAttributeNS(NS.w, 'w:lineRule', 'exact');
-      if (!sp.parentNode) pPr.appendChild(sp);
-    }
+  setParagraphCompactSpacing(doc, sectionNodes[4], {
+    before: 20,
+    after: 0,
+    line: 100,
+    lineRule: 'exact'
+  });
+  if (sectionNodes[20]) {
+    replaceParagraphText(doc, sectionNodes[20], '');
+    setParagraphCompactSpacing(doc, sectionNodes[20], {
+      before: 20,
+      after: 0,
+      line: 100,
+      lineRule: 'exact'
+    });
   }
+  if (sectionNodes[21]) {
+    updateCityYearParagraph(doc, sectionNodes[21], identity.city, yearLabel);
+    setParagraphCompactSpacing(doc, sectionNodes[21], {
+      before: 60,
+      after: 0,
+      keepNext: true
+    });
+  }
+  setParagraphCompactSpacing(doc, sectionNodes[22], {
+    before: 40,
+    after: 0,
+    keepNext: true
+  });
+  setParagraphCompactSpacing(doc, sectionNodes[23], {
+    before: 0,
+    after: 0,
+    line: 420,
+    lineRule: 'exact',
+    keepNext: true
+  });
   if (sectionNodes[24]) {
-    const sdt = descendantsW(sectionNodes[24], 'sdt')[0];
-    if (sdt) {
-      setSdtText(
-        doc,
-        sdt,
-        cleanVal(identity.instructorName, '........................................'),
-        { bold: true, fontName: 'Bookman Old Style', sizeHalfPoints: 22 }
-      );
-    }
+    setSignatureInstructorParagraph(doc, sectionNodes[24], identity.instructorName);
+    setSectionMargins(doc, sectionNodes[24], { top: 620, bottom: 720 });
   }
 }

@@ -333,6 +333,93 @@ export function updateCityYearParagraph(
   });
 }
 
+export function setParagraphCompactSpacing(
+  doc: XNode,
+  p: XNode | undefined,
+  opts: {
+    before?: number;
+    after?: number;
+    line?: number;
+    lineRule?: 'exact' | 'auto' | 'atLeast';
+    keepNext?: boolean;
+  } = {}
+): void {
+  if (!p) return;
+  let pPr = directChildrenW(p, 'pPr')[0];
+  if (!pPr) {
+    pPr = doc.createElementNS(NS.w, 'w:pPr');
+    p.insertBefore(pPr, p.firstChild);
+  }
+  for (const sp of directChildrenW(pPr, 'spacing')) removeNode(sp);
+  const sp = doc.createElementNS(NS.w, 'w:spacing');
+  if (opts.before !== undefined) sp.setAttributeNS(NS.w, 'w:before', String(opts.before));
+  if (opts.after !== undefined) sp.setAttributeNS(NS.w, 'w:after', String(opts.after));
+  if (opts.line !== undefined) sp.setAttributeNS(NS.w, 'w:line', String(opts.line));
+  if (opts.lineRule) sp.setAttributeNS(NS.w, 'w:lineRule', opts.lineRule);
+  pPr.appendChild(sp);
+
+  if (opts.keepNext && directChildrenW(pPr, 'keepNext').length === 0) {
+    pPr.appendChild(doc.createElementNS(NS.w, 'w:keepNext'));
+  }
+}
+
+export function setSectionMargins(
+  doc: XNode,
+  nodeWithSectPr: XNode | undefined,
+  margins: {
+    top?: number;
+    bottom?: number;
+    left?: number;
+    right?: number;
+    header?: number;
+    footer?: number;
+  }
+): void {
+  if (!nodeWithSectPr) return;
+  const sectPr =
+    nodeWithSectPr.namespaceURI === NS.w && nodeWithSectPr.localName === 'sectPr'
+      ? nodeWithSectPr
+      : descendantsW(nodeWithSectPr, 'sectPr')[0];
+  if (!sectPr) return;
+
+  let pgMar = directChildrenW(sectPr, 'pgMar')[0];
+  if (!pgMar) {
+    pgMar = doc.createElementNS(NS.w, 'w:pgMar');
+    sectPr.appendChild(pgMar);
+  }
+  if (margins.top !== undefined) pgMar.setAttributeNS(NS.w, 'w:top', String(margins.top));
+  if (margins.bottom !== undefined) pgMar.setAttributeNS(NS.w, 'w:bottom', String(margins.bottom));
+  if (margins.left !== undefined) pgMar.setAttributeNS(NS.w, 'w:left', String(margins.left));
+  if (margins.right !== undefined) pgMar.setAttributeNS(NS.w, 'w:right', String(margins.right));
+  if (margins.header !== undefined) pgMar.setAttributeNS(NS.w, 'w:header', String(margins.header));
+  if (margins.footer !== undefined) pgMar.setAttributeNS(NS.w, 'w:footer', String(margins.footer));
+}
+
+/**
+ * Unwraps `<w:sdt>` controls inside a signature paragraph (including `<w:sectPr>` boundary
+ * paragraphs) and writes a plain bold run so LibreOffice/Word keep the name with its section.
+ */
+export function setSignatureInstructorParagraph(
+  doc: XNode,
+  p: XNode | undefined,
+  instructorName: string | null | undefined
+): void {
+  if (!p) return;
+  for (const sdt of directChildrenW(p, 'sdt')) removeNode(sdt);
+  for (const r of directChildrenW(p, 'r')) removeNode(r);
+  const pPr = directChildrenW(p, 'pPr')[0];
+  if (pPr) {
+    for (const tabs of directChildrenW(pPr, 'tabs')) removeNode(tabs);
+  }
+  p.appendChild(
+    createTextRun(doc, cleanVal(instructorName, '........................................'), {
+      bold: true,
+      fontName: 'Bookman Old Style',
+      sizeHalfPoints: 22
+    })
+  );
+}
+
 /**
  * Normalizes the 4-line Form-4 / Form-5 header block (Nama Murid, IDUKA, Instruktur, Pembimbing)
  * so the 4th line's colon aligns identically at the same tab stop as lines 1-3.

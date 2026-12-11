@@ -5,7 +5,10 @@ import {
   directChildrenW,
   replaceParagraphText,
   setCellText,
+  setParagraphCompactSpacing,
   setSdtText,
+  setSectionMargins,
+  setSignatureInstructorParagraph,
   setTableCellMargins,
   updateCityYearParagraph,
   XNode
@@ -88,32 +91,38 @@ export function fillForm3Section(
     });
   }
 
-  const noteLines = (recap.instructorRecapNote || '')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-
+  // Leave Catatan Pembimbing Dunia Kerja lines strictly blank in DOCX for supervisor handwriting/notes
   for (let idx = 7; idx <= 15; idx++) {
     const p = sectionNodes[idx];
     if (!p) continue;
-    const sdt = descendantsW(p, 'sdt')[0];
-    const lineIdx = idx - 7;
-    if (sdt) {
-      setSdtText(doc, sdt, noteLines[lineIdx] || '');
-    }
+    replaceParagraphText(doc, p, '', { sizeHalfPoints: 20 });
   }
 
   if (sectionNodes[17]) replaceParagraphText(doc, sectionNodes[17], '');
-  if (sectionNodes[18]) updateCityYearParagraph(doc, sectionNodes[18], identity.city, yearLabel);
+  if (sectionNodes[18]) {
+    updateCityYearParagraph(doc, sectionNodes[18], identity.city, yearLabel);
+    setParagraphCompactSpacing(doc, sectionNodes[18], {
+      before: 60,
+      after: 0,
+      keepNext: true
+    });
+  }
+  setParagraphCompactSpacing(doc, sectionNodes[19], {
+    before: 40,
+    after: 0,
+    keepNext: true
+  });
+  for (let idx = 20; idx <= 22; idx++) {
+    setParagraphCompactSpacing(doc, sectionNodes[idx], {
+      before: 0,
+      after: 0,
+      line: 200,
+      lineRule: 'exact',
+      keepNext: true
+    });
+  }
   if (sectionNodes[23]) {
-    const sdt = descendantsW(sectionNodes[23], 'sdt')[0];
-    if (sdt) {
-      setSdtText(
-        doc,
-        sdt,
-        cleanVal(identity.instructorName, '........................................'),
-        { bold: true, fontName: 'Bookman Old Style', sizeHalfPoints: 22 }
-      );
-    }
+    setSignatureInstructorParagraph(doc, sectionNodes[23], identity.instructorName);
+    setSectionMargins(doc, sectionNodes[23], { top: 680, bottom: 720 });
   }
 }

@@ -1,14 +1,13 @@
 import { formatShortSlashDate } from '../../../../utils/dateUtils';
 import type { DocxIdentityData, DocxJournalRowData } from '../types';
 import {
-  cleanVal,
-  descendantsW,
   directChildrenW,
   NS,
   removeNode,
-  replaceParagraphText,
   setCellText,
-  setSdtText,
+  setParagraphCompactSpacing,
+  setSectionMargins,
+  setSignatureInstructorParagraph,
   setTableCellMargins,
   updateCityYearParagraph,
   updateFourHeaderSdts,
@@ -21,7 +20,7 @@ function populateJournalTableRows(
   rowsData: DocxJournalRowData[],
   allowAppendExtraRows: boolean
 ): void {
-  setTableCellMargins(doc, tbl, { top: 55, bottom: 55, start: 100, end: 100 });
+  setTableCellMargins(doc, tbl, { top: 45, bottom: 45, start: 90, end: 90 });
 
   const trs = directChildrenW(tbl, 'tr');
   if (trs.length < 2) return;
@@ -57,6 +56,11 @@ function populateJournalTableRows(
     if (directChildrenW(rowTrPr, 'cantSplit').length === 0) {
       rowTrPr.appendChild(doc.createElementNS(NS.w, 'w:cantSplit'));
     }
+    for (const th of directChildrenW(rowTrPr, 'trHeight')) removeNode(th);
+    const trHeight = doc.createElementNS(NS.w, 'w:trHeight');
+    trHeight.setAttributeNS(NS.w, 'w:val', '680');
+    trHeight.setAttributeNS(NS.w, 'w:hRule', 'atLeast');
+    rowTrPr.appendChild(trHeight);
 
     const rowData = rowsData[rIdx - 1];
     const cells = directChildrenW(tr, 'tc');
@@ -75,16 +79,23 @@ function populateJournalTableRows(
         jc: 'center',
         vAlign: 'top'
       });
-      setCellText(doc, cells[2], rowData.workUnit, {
+
+      // Col 2 ("Unit Kerja/Pekerjaan", widest column): hold student's unit & work description
+      const unit = (rowData.workUnit || '').trim();
+      const detail = (rowData.activityNote || '').trim();
+      let pekerjaanText = unit;
+      if (detail && detail !== '-' && detail.toLowerCase() !== unit.toLowerCase()) {
+        pekerjaanText = unit ? `${unit}\n${detail}` : detail;
+      }
+      setCellText(doc, cells[2], pekerjaanText || '-', {
         sizeHalfPoints: 18,
         fontName: 'Bookman Old Style',
         jc: 'left',
         vAlign: 'top'
       });
-      const catatan = rowData.instructorComment
-        ? `${rowData.activityNote}\n[Catatan Instruktur: ${rowData.instructorComment}]`
-        : rowData.activityNote;
-      setCellText(doc, cells[3], catatan, {
+
+      // Col 3 ("Catatan*"): leave strictly blank for supervisor/pembimbing dunia kerja
+      setCellText(doc, cells[3], '', {
         sizeHalfPoints: 18,
         fontName: 'Bookman Old Style',
         jc: 'left',
@@ -100,28 +111,48 @@ function populateJournalTableRows(
 
 function updateForm4SignatureTail(
   doc: XNode,
-  spacerParagraph: XNode | undefined,
   cityYearParagraph: XNode | undefined,
+  instrukturLabelParagraph: XNode | undefined,
+  gap1Paragraph: XNode | undefined,
+  gap2Paragraph: XNode | undefined,
   instructorParagraph: XNode | undefined,
   identity: DocxIdentityData,
   yearLabel: string
 ): void {
-  if (spacerParagraph) replaceParagraphText(doc, spacerParagraph, '');
-  if (cityYearParagraph) updateCityYearParagraph(doc, cityYearParagraph, identity.city, yearLabel);
+  if (cityYearParagraph) {
+    updateCityYearParagraph(doc, cityYearParagraph, identity.city, yearLabel);
+    setParagraphCompactSpacing(doc, cityYearParagraph, {
+      before: 80,
+      after: 0,
+      keepNext: true
+    });
+  }
+  setParagraphCompactSpacing(doc, instrukturLabelParagraph, {
+    before: 40,
+    after: 0,
+    keepNext: true
+  });
+  setParagraphCompactSpacing(doc, gap1Paragraph, {
+    before: 0,
+    after: 0,
+    line: 200,
+    lineRule: 'exact',
+    keepNext: true
+  });
+  setParagraphCompactSpacing(doc, gap2Paragraph, {
+    before: 0,
+    after: 0,
+    line: 200,
+    lineRule: 'exact',
+    keepNext: true
+  });
   if (instructorParagraph) {
-    const sdt = descendantsW(instructorParagraph, 'sdt')[0];
-    if (sdt) {
-      setSdtText(
-        doc,
-        sdt,
-        cleanVal(identity.instructorName, '........................................'),
-        { bold: true, fontName: 'Bookman Old Style', sizeHalfPoints: 22 }
-      );
-    }
+    setSignatureInstructorParagraph(doc, instructorParagraph, identity.instructorName);
+    setSectionMargins(doc, instructorParagraph, { top: 620, bottom: 680 });
   }
 }
 
-/** Populates Form-4 (Jurnal Kegiatan PKL) across 1 or multiple pages with clean cell spacing & header colons. */
+/** Populates Form-4 (Jurnal Kegiatan PKL) across 1 or multiple pages without overflowing signatures. */
 export function buildForm4Nodes(
   doc: XNode,
   sliceClone: (start: number, endInclusive: number) => XNode[],
@@ -130,8 +161,15 @@ export function buildForm4Nodes(
   yearLabel: string
 ): XNode[] {
   if (entries.length <= 8) {
-    const page1Nodes = sliceClone(87, 93);
-    if (page1Nodes[2]) updateFourHeaderSdts(doc, page1Nodes[2], identity);
+    // [88..93]: [88]=Title, [89]=4-header SDTs, [90]=spacer, [91]=table, [92..93]=footnotes
+    const page1Nodes = sliceClone(88, 93);
+    if (page1Nodes[1]) updateFourHeaderSdts(doc, page1Nodes[1], identity);
+    setParagraphCompactSpacing(doc, page1Nodes[2], {
+      before: 0,
+      after: 0,
+      line: 80,
+      lineRule: 'exact'
+    });
     const tbl1 = page1Nodes.find((n) => n.localName === 'tbl');
     if (tbl1) populateJournalTableRows(doc, tbl1, entries, false);
 
@@ -144,39 +182,58 @@ export function buildForm4Nodes(
       }
     }
 
-    const sigTail = sliceClone(101, 108);
-    // sigTail rel 1 ([102]) spacer, rel 2 ([103]) city/year, rel 7 ([108]) instructor SDT
-    updateForm4SignatureTail(doc, sigTail[1], sigTail[2], sigTail[7], identity, yearLabel);
-    return [...page1Nodes, ...sigTail];
+    // [103..108]: 0=Purwakarta, 1=Instruktur Dunia Kerja, 2=gap1, 3=gap2, 4=gap3(dropped), 5=Instructor+sectPr
+    const sigTailRaw = sliceClone(103, 108);
+    updateForm4SignatureTail(
+      doc,
+      sigTailRaw[0],
+      sigTailRaw[1],
+      sigTailRaw[2],
+      sigTailRaw[3],
+      sigTailRaw[5],
+      identity,
+      yearLabel
+    );
+    return [
+      ...page1Nodes,
+      sigTailRaw[0],
+      sigTailRaw[1],
+      sigTailRaw[2],
+      sigTailRaw[3],
+      sigTailRaw[5]
+    ];
   }
 
-  const page1Nodes = sliceClone(87, 93);
-  if (page1Nodes[2]) updateFourHeaderSdts(doc, page1Nodes[2], identity);
+  const page1Nodes = sliceClone(88, 93);
+  if (page1Nodes[1]) updateFourHeaderSdts(doc, page1Nodes[1], identity);
+  setParagraphCompactSpacing(doc, page1Nodes[2], {
+    before: 0,
+    after: 0,
+    line: 80,
+    lineRule: 'exact'
+  });
   const tbl1 = page1Nodes.find((n) => n.localName === 'tbl');
   if (tbl1) populateJournalTableRows(doc, tbl1, entries.slice(0, 8), false);
+  setSectionMargins(doc, page1Nodes[page1Nodes.length - 1], { top: 620, bottom: 680 });
 
-  const page2Nodes = sliceClone(94, 108);
-  if (page2Nodes[2]) updateFourHeaderSdts(doc, page2Nodes[2], identity);
-  const tbl2 = page2Nodes.find((n) => n.localName === 'tbl');
+  // [94..108] -> rel 0..14: 1=[95], 3=[97], 7=[101], 8=[102], 13=[107] dropped
+  const page2Raw = sliceClone(94, 108);
+  if (page2Raw[2]) updateFourHeaderSdts(doc, page2Raw[2], identity);
+  const tbl2 = page2Raw.find((n) => n.localName === 'tbl');
   if (tbl2) populateJournalTableRows(doc, tbl2, entries.slice(8), true);
 
-  // Trim excess spacer height on signature tail [105..107] (page2Nodes rel 11..13) so signature fits cleanly on Page 2
-  for (const spacerIdx of [11, 12, 13]) {
-    const spNode = page2Nodes[spacerIdx];
-    if (spNode) {
-      const pPr = directChildrenW(spNode, 'pPr')[0];
-      if (pPr) {
-        const sp = directChildrenW(pPr, 'spacing')[0] ?? doc.createElementNS(NS.w, 'w:spacing');
-        sp.setAttributeNS(NS.w, 'w:before', '0');
-        sp.setAttributeNS(NS.w, 'w:after', '0');
-        sp.setAttributeNS(NS.w, 'w:line', '160');
-        sp.setAttributeNS(NS.w, 'w:lineRule', 'exact');
-        if (!sp.parentNode) pPr.appendChild(sp);
-      }
-    }
-  }
+  updateForm4SignatureTail(
+    doc,
+    page2Raw[9],
+    page2Raw[10],
+    page2Raw[11],
+    page2Raw[12],
+    page2Raw[14],
+    identity,
+    yearLabel
+  );
 
-  // page2Nodes rel 8 ([102]) spacer, rel 9 ([103]) city/year, rel 14 ([108]) instructor SDT
-  updateForm4SignatureTail(doc, page2Nodes[8], page2Nodes[9], page2Nodes[14], identity, yearLabel);
-  return [...page1Nodes, ...page2Nodes];
+  const droppedIndices = new Set([1, 3, 7, 8, 13]);
+  const filteredPage2 = page2Raw.filter((_, idx) => !droppedIndices.has(idx));
+  return [...page1Nodes, ...filteredPage2];
 }
